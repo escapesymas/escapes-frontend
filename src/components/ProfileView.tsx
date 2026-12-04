@@ -8,6 +8,7 @@ import { apiChangePassword, apiGetMyOrders, apiCancelEmailChange, apiExportMyDat
 import { formatOrderNumber, apiRequest } from '../lib/constants';
 import ProfileSkeleton from './ProfileSkeleton';
 import RefundRequestPanel from './RefundRequestPanel';
+import OrderMessagesPanel, { awaitsReply } from './OrderMessagesPanel';
 import ProfileUnauthenticated from './ProfileUnauthenticated';
 import AvatarCropModal from './AvatarCropModal';
 
@@ -187,7 +188,17 @@ export default function ProfileView() {
     setOrdersLoading(true);
     setOrdersError('');
     try {
-      setOrders(await apiGetMyOrders());
+      const list = await apiGetMyOrders();
+      setOrders(list);
+      // Enlace del correo de una nota (/perfil?pedido=<id>): abre ese pedido y limpia la URL.
+      const url = new URL(window.location.href);
+      const wanted = parseInt(url.searchParams.get('pedido') || '', 10);
+      if (wanted) {
+        const order = list.find((o) => o.id === wanted);
+        if (order) setSelectedOrder(order);
+        url.searchParams.delete('pedido');
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      }
     } catch (err) {
       setOrdersError(errorText(err, 'No hemos podido cargar tus pedidos.'));
     } finally {
@@ -807,6 +818,9 @@ export default function ProfileView() {
                       <span className={`text-[8px] px-1.5 py-0.5 rounded font-bold uppercase ${statusClass(order.status)}`}>
                         {statusLabel(order.status)}
                       </span>
+                      {awaitsReply(order) && (
+                        <span className="text-[8px] px-1.5 py-0.5 rounded font-bold uppercase bg-accent/15 text-accent-text">Tienes un mensaje</span>
+                      )}
                     </div>
                   </div>
                   <span className="text-foreground font-bold shrink-0">{eur(order.total)}</span>
@@ -836,7 +850,13 @@ export default function ProfileView() {
                   <span className="text-text-muted">Total</span>
                   <span className="text-accent-text font-bold">{eur(orders[0].total)}</span>
                 </div>
+                {awaitsReply(orders[0]) && (
+                  <p className="text-[10px] font-mono font-bold uppercase text-accent-text">Tienes un mensaje sobre este pedido</p>
+                )}
               </button>
+              {orders.slice(1).some(awaitsReply) && (
+                <p className="text-[10px] font-mono text-accent-text">Tienes mensajes en otros pedidos: ábrelos en el historial.</p>
+              )}
               <button type="button" onClick={() => setShowOrders(true)} className={SECONDARY}>
                 Ver Todo el Historial
               </button>
@@ -1055,6 +1075,15 @@ export default function ProfileView() {
                 </div>
               </>
             )}
+
+            <OrderMessagesPanel
+              key={`msg-${selectedOrder.id}`}
+              order={selectedOrder}
+              onUpdated={(o) => {
+                setSelectedOrder(o);
+                setOrders((list) => list.map((x) => (x.id === o.id ? o : x)));
+              }}
+            />
 
             <RefundRequestPanel
               key={selectedOrder.id}

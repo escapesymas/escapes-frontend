@@ -357,6 +357,14 @@ export interface RefundRequestView {
   resolvedAt: string | null;
 }
 
+/** Mensaje del pedido: de la tienda (nota enviada desde el panel) o respuesta del cliente. */
+export interface OrderMessage {
+  id: number;
+  from: 'shop' | 'customer';
+  text: string;
+  createdAt: string;
+}
+
 export interface OrderDetail {
   id: number;
   total: number;
@@ -369,6 +377,22 @@ export interface OrderDetail {
   refunded?: number;
   refundRequests?: RefundRequestView[];
   canRequestRefund?: boolean;
+  /** Hilo con la tienda, del más antiguo al más reciente. */
+  messages?: OrderMessage[];
+  /** Solo se contesta a un hilo que abrió la tienda. */
+  canMessage?: boolean;
+}
+
+/** Responde a los mensajes de un pedido; devuelve el hilo actualizado o el error. */
+export async function apiSendOrderMessage(orderId: number, text: string): Promise<{ messages?: OrderMessage[]; error?: string }> {
+  try {
+    const res = await apiFetch(`/orders/${orderId}/messages`, { method: 'POST', body: JSON.stringify({ text }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { error: data.error || 'No hemos podido enviar tu mensaje.' };
+    return { messages: data.messages };
+  } catch {
+    return { error: 'Error de conexión. Inténtalo de nuevo.' };
+  }
 }
 
 export interface RefundRequestPayload {
