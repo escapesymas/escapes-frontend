@@ -611,7 +611,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
       return;
     }
     if (!user && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(shippingData.email)) {
-      setOrderError('Introduce un email válido para enviarte la confirmación y la factura.');
+      setOrderError('Introduce un email válido para enviarte la confirmación del pedido.');
       trackUmami('checkout_error', { step: 'formulario', reason: 'email' });
       setIsSubmittingOrder(false);
       return;
@@ -1010,7 +1010,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
             {!user && (
               <div className="mt-4">
                 <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">
-                  Email (para confirmación y factura)
+                  Email (para la confirmación del pedido)
                 </label>
                 <input
                   type="email"

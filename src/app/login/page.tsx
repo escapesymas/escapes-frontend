@@ -306,7 +306,7 @@ function LoginPageContent() {
                       ✓ Guarda tu moto en Mi Garaje y filtra compatibilidad automática.
                     </span>
                     <span className="flex items-center gap-1.5 text-foreground">
-                      ✓ Facturas descargables y seguimiento de envíos en tiempo real.
+                      ✓ Historial de pedidos y seguimiento de envíos en tiempo real.
                     </span>
                   </div>
                 </div>
