@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import CookieSettingsButton from './CookieSettingsButton';
 import KlarnaLogo from './KlarnaLogo';
+import { KLARNA_PIE } from '../lib/klarna';
 import { POPULAR_FOOTER_BRANDS } from '../lib/motoSeo';
 
 function InstagramIcon() {
@@ -153,15 +154,15 @@ export default function Footer() {
         </div>
 
         <div className="mt-8 pt-6 border-t border-card-border/60 text-center">
-          <div className="mb-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] font-mono text-text-muted">
+          <div className="mb-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] font-mono" style={{ color: 'var(--klarna-pie-texto)' }}>
             <span className="font-bold uppercase text-foreground">Métodos de pago:</span>
             <span>Tarjeta</span>
             <span aria-hidden="true">·</span>
             <span>Bizum</span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1.5">
-              <KlarnaLogo alto={12} className="bg-white rounded px-1 py-0.5" />
-              <span>3 plazos sin intereses <span className="text-[8px]">TAE 0 %</span></span>
+              <KlarnaLogo alto={12} />
+              <span>{KLARNA_PIE} <span className="text-[8px]">TAE 0 %</span></span>
             </span>
             <Link
               href="/pago-a-plazos"

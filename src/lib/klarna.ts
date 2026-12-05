@@ -29,6 +29,23 @@ export const KLARNA_BARRA = 'Esta Navidad, paga en 3 plazos sin intereses';
 /** Versión corta para móvil, donde no cabe la de arriba. */
 export const KLARNA_BARRA_MOVIL = '3 plazos sin intereses';
 
+/** Textos del mensaje por sitio (los ajusta el editor local de herramientas/editor-klarna). */
+export const KLARNA_TAE_BARRA = 'TAE 0 %';
+export const KLARNA_TAE_TARJETA = 'TAE 0 %';
+export const KLARNA_TAE_FICHA = 'TAE 0 %';
+export const KLARNA_TAE_CARRITO = 'TAE 0 %';
+export const KLARNA_SIN_INTERESES = 'sin intereses';
+export const KLARNA_EMPUJE = 'y paga a plazos';
+export const KLARNA_CARRITO = 'o 3 plazos de {importe} sin intereses con';
+export const KLARNA_CARRITO_EMPUJE = 'Añade {importe} y paga en 3 plazos sin intereses con';
+export const KLARNA_FICHA_COMISIONES = 'Sin intereses ni comisiones';
+export const KLARNA_PIE = '3 plazos sin intereses';
+
+/** Sustituye {importe} por la cifra en euros. */
+export function conImporte(texto: string, importe: string): string {
+  return texto.replaceAll('{importe}', importe);
+}
+
 /** Texto largo para la ficha, el carrito, el checkout y la página de información. */
 export const KLARNA_LEGAL =
   'Paga en 3 plazos sin intereses con Klarna. Ejemplo de pago para una compra de 120 €: 3 pagos de 40 €, TIN 0 % TAE 0 %. ' +

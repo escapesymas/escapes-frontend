@@ -30,6 +30,17 @@
      Lo mide Header.tsx y lo actualiza cuando cambia; este valor es el de
      partida mientras se carga la página. */
   --header-h: 92px;
+
+  /* Colores del mensaje de pago a plazos (los ajusta el editor local). */
+  --klarna-barra-fondo: #eab308;
+  --klarna-barra-texto: #0f172a;
+  --klarna-logo-fondo: #ffffff;
+  --klarna-tarjeta-mensaje: #475569;
+  --klarna-tarjeta-importe: #0f172a;
+  --klarna-ficha-titulo: #0f172a;
+  --klarna-ficha-texto: #475569;
+  --klarna-carrito-texto: #475569;
+  --klarna-pie-texto: #475569;
 }
 
 @theme inline {
@@ -79,6 +90,15 @@
 
     --image-wrapper: #0a0a0b;
     --icon-box: #1e293b;
+
+    --klarna-barra-fondo: #facc15;
+    --klarna-barra-texto: #0a0a0b;
+    --klarna-tarjeta-mensaje: #94a3b8;
+    --klarna-tarjeta-importe: #f1f5f9;
+    --klarna-ficha-titulo: #f1f5f9;
+    --klarna-ficha-texto: #94a3b8;
+    --klarna-carrito-texto: #94a3b8;
+    --klarna-pie-texto: #94a3b8;
   }
 }
 

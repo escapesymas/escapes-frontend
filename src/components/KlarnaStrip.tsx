@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { trackEvent } from '../lib/umami';
-import { KLARNA_BARRA, KLARNA_BARRA_MOVIL, KLARNA_INFO_URL } from '../lib/klarna';
+import { KLARNA_BARRA, KLARNA_BARRA_MOVIL, KLARNA_INFO_URL, KLARNA_TAE_BARRA } from '../lib/klarna';
 import KlarnaLogo from './KlarnaLogo';
 
 /**
@@ -15,13 +15,16 @@ import KlarnaLogo from './KlarnaLogo';
  */
 export default function KlarnaStrip() {
   return (
-    <div className="bg-accent text-slate-950 border-b border-accent-hover/50 relative z-50">
+    <div
+      className="border-b border-accent-hover/50 relative z-50"
+      style={{ background: 'var(--klarna-barra-fondo)', color: 'var(--klarna-barra-texto)' }}
+    >
       <div className="container mx-auto max-w-6xl px-3 sm:px-4 py-1 flex items-center justify-center gap-1.5 sm:gap-2">
         <p className="min-w-0 truncate text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wide">
           <span className="hidden sm:inline">{KLARNA_BARRA}</span>
           <span className="sm:hidden">{KLARNA_BARRA_MOVIL}</span>{' '}
-          <KlarnaLogo alto={12} className="sm:!h-[14px] align-[-2px] mx-0.5" />{' '}
-          <span className="text-[9px] sm:text-[10px] font-normal">TAE 0 %</span>
+          <KlarnaLogo alto={12} chapa={false} className="sm:!h-[14px] align-[-2px] mx-0.5" />{' '}
+          <span className="text-[9px] sm:text-[10px] font-normal">{KLARNA_TAE_BARRA}</span>
         </p>
         <Link
           href={KLARNA_INFO_URL}
