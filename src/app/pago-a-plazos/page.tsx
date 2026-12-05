@@ -35,6 +35,11 @@ const PREGUNTAS = [
       'Sí. El «paga en 3 plazos» de Klarna va sin intereses: TIN 0 % y TAE 0 %. No pagamos comisión y el importe total que pagas es exactamente el del pedido.',
   },
   {
+    pregunta: '¿Sobre qué importe se calculan los plazos?',
+    respuesta:
+      'Sobre el total del pedido: productos, envío y descuentos aplicados. En las fichas y en el catálogo, el importe que se enseña es el del producto sin envío, así que puede variar un poco al llegar al paso de pago. Klarna reparte siempre el importe total del pedido.',
+  },
+  {
     pregunta: '¿Necesito tener cuenta en Klarna?',
     respuesta:
       'No. Puedes pagar con Klarna sin ser cliente. Si ya tienes cuenta, al entrar con ella verás todos tus pedidos juntos y será más rápido la próxima vez.',

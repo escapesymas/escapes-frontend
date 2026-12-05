@@ -53,6 +53,10 @@ export default function KlarnaPlazos({ amount, variant = 'compacta', desde = fal
         <p className="text-[10px] text-text-muted leading-relaxed mt-2">
           {KLARNA_LEGAL} {KLARNA_NOTA}
         </p>
+        <p className="text-[10px] text-text-muted leading-relaxed mt-1">
+          El importe de cada plazo se calcula sobre el precio del producto; al pagar se suman el envío y los descuentos y
+          Klarna reparte el total del pedido.
+        </p>
         <Link
           href={KLARNA_INFO_URL}
           className="inline-block mt-2 text-[10px] font-mono font-bold uppercase text-accent-text hover:underline"
