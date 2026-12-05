@@ -385,7 +385,7 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
                 <ul className="text-sm text-foreground space-y-1.5 list-disc pl-5">
                   <li>Entrega en {DELIVERY_ES} en España y {DELIVERY_EU} en el resto de la UE. Envío {SHIPPING_COST.toFixed(2).replace('.', ',')} €, gratis desde {FREE_SHIPPING_MIN} €.</li>
                   <li>14 días naturales para devolverlo, sin usar ni montar. Los gastos de la devolución corren por tu cuenta salvo producto defectuoso o error nuestro.</li>
-                  <li>Pago seguro con tarjeta, Bizum o Klarna (3 plazos sin intereses, TAE 0 %).</li>
+                  <li>Pago seguro con tarjeta, Bizum o Klarna (3 plazos sin intereses).</li>
                 </ul>
                 <Link href="/devoluciones" className="inline-block mt-2 text-xs text-accent-text underline">Política de devoluciones</Link>
               </Section>

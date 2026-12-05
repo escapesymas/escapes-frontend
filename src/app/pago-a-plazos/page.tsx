@@ -6,7 +6,7 @@ import { KLARNA_LEGAL, KLARNA_MAX, KLARNA_MIN, KLARNA_MIN_PEDIDO, KLARNA_NOTA } 
 export const metadata: Metadata = {
   title: 'Paga en 3 plazos sin intereses con Klarna — Escapes y Más',
   description:
-    'Paga tu compra de escapes y recambios de moto en 3 plazos sin intereses con Klarna. TIN 0 % y TAE 0 %. Cómo funciona, para quién es y cuánto puedes aplazar.',
+    'Paga tu compra de escapes y recambios de moto en 3 plazos sin intereses con Klarna. Cómo funciona, para quién es y cuánto puedes aplazar.',
   alternates: { canonical: 'https://escapesymas.com/pago-a-plazos' },
 };
 
@@ -75,8 +75,8 @@ export default function PagoAPlazosPage() {
           Paga en 3 plazos sin intereses con Klarna
         </h1>
         <p className="text-xs font-sans text-foreground/80 leading-relaxed mb-8">
-          Todos los escapes y recambios de la tienda se pueden pagar en tres plazos sin intereses, con TIN 0 % y TAE 0 %.
-          Pagas el primer plazo al confirmar el pedido y los otros dos más adelante, sin que te cueste nada.
+          Todos los escapes y recambios de la tienda se pueden pagar en tres plazos sin intereses. Pagas el primer plazo al
+          confirmar el pedido y los otros dos más adelante, sin que te cueste nada.
         </p>
 
         <div className="text-xs font-sans text-foreground/80 leading-relaxed space-y-4">

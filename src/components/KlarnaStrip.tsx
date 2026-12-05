@@ -20,7 +20,7 @@ export default function KlarnaStrip() {
         <p className="min-w-0 truncate text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wide">
           <span className="hidden sm:inline">{KLARNA_BARRA}</span>
           <span className="sm:hidden">{KLARNA_BARRA_MOVIL}</span>{' '}
-          <KlarnaLogo alto={11} className="sm:!h-[13px] align-[-2px] mx-0.5" /> · TAE 0 %
+          <KlarnaLogo alto={11} className="sm:!h-[13px] align-[-2px] mx-0.5" />
         </p>
         <Link
           href={KLARNA_INFO_URL}
