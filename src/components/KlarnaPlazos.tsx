@@ -103,15 +103,16 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
   if (falta > 0) {
     return (
       <p className={`block text-[9px] font-mono text-text-muted leading-tight ${className}`}>
-        Añade <span className="text-foreground font-bold">{formatEuro(falta)}</span> y paga a plazos
+        <span className="text-foreground font-bold">Añade {formatEuro(falta)}</span>{' '}
+        <span className="text-[8px]">y paga a plazos</span>
       </p>
     );
   }
 
   return (
     <p className={`block text-[9px] font-mono text-text-muted leading-tight ${className}`}>
-      {desde ? '3 × desde ' : '3 × '}
-      <span className="text-foreground font-bold">{formatEuro(primero)}</span> sin intereses
+      <span className="text-foreground font-bold">{desde ? '3 × desde ' : '3 × '}{formatEuro(primero)}</span>{' '}
+      <span className="text-[8px]">sin intereses</span>
     </p>
   );
 }
