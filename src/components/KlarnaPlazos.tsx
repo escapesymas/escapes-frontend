@@ -39,7 +39,7 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
     return (
       <div className={`bg-accent/10 border border-accent/30 rounded p-3 ${className}`}>
         <p className="text-xs font-mono font-bold uppercase tracking-wide text-foreground">
-          Paga en 3 plazos sin intereses con <KlarnaLogo alto={13} className="ml-1" />{' '}
+          Paga en 3 plazos sin intereses con <KlarnaLogo alto={13} className="ml-1 bg-white rounded px-1 py-px" />{' '}
           <span className="text-[9px] font-normal text-text-muted">TAE 0 %</span>
         </p>
         {falta > 0 ? (
@@ -83,12 +83,12 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
         {falta > 0 ? (
           <p className="text-[11px] font-mono text-text-muted leading-snug">
             Añade <span className="font-bold text-foreground">{formatEuro(falta)}</span> y paga en 3 plazos sin intereses con{' '}
-            <KlarnaLogo alto={11} className="mx-0.5" /> <span className="text-[9px]">TAE 0 %</span>
+            <KlarnaLogo alto={11} className="mx-0.5 bg-white rounded px-1 py-px" /> <span className="text-[9px]">TAE 0 %</span>
           </p>
         ) : (
           <p className="text-[11px] font-mono text-text-muted leading-snug">
             o 3 plazos de <span className="font-bold text-foreground">{formatEuro(primero)}</span> sin intereses con{' '}
-            <KlarnaLogo alto={11} className="mx-0.5" /> <span className="text-[9px]">TAE 0 %</span>
+            <KlarnaLogo alto={11} className="mx-0.5 bg-white rounded px-1 py-px" /> <span className="text-[9px]">TAE 0 %</span>
           </p>
         )}
         <Link
@@ -106,10 +106,11 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
       <p className={`text-[10px] font-mono text-text-muted leading-tight ${className}`}>
         <span className="block">
           <span className="text-foreground font-bold">Añade {formatEuro(falta)}</span>{' '}
-          <span className="text-[9px] whitespace-nowrap">y paga a plazos</span>
+          <span className="text-[9px]">y paga a plazos</span>
         </span>
         <span className="block whitespace-nowrap mt-0.5 text-[8px]">
-          TAE 0 % <KlarnaLogo alto={11} className="align-[-1px] ml-0.5" />
+          TAE 0 %{' '}
+          <KlarnaLogo alto={11} className="align-[-1px] ml-0.5 bg-white rounded px-1 py-px" />
         </span>
       </p>
     );
@@ -119,10 +120,11 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
     <p className={`text-[10px] font-mono text-text-muted leading-tight ${className}`}>
       <span className="block">
         <span className="text-foreground font-bold">{desde ? '3 × desde ' : '3 × '}{formatEuro(primero)}</span>{' '}
-        <span className="text-[9px] whitespace-nowrap">sin intereses</span>
+        <span className="text-[9px]">sin intereses</span>
       </span>
       <span className="block whitespace-nowrap mt-0.5 text-[8px]">
-        TAE 0 % <KlarnaLogo alto={11} className="align-[-1px] ml-0.5" />
+        TAE 0 %{' '}
+        <KlarnaLogo alto={11} className="align-[-1px] ml-0.5 bg-white rounded px-1 py-px" />
       </span>
     </p>
   );
