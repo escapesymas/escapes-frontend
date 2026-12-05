@@ -26,7 +26,9 @@ function TikTokIcon() {
 export default function Footer() {
   return (
     <footer className="bg-card border-t border-card-border mt-auto">
-      <div className="max-w-[1400px] mx-auto px-4 py-8">
+      <div className="max-w-[1400px] mx-auto px-4 pt-8 pb-24 md:pb-8">
+        {/* En móvil el botón del chat y la barra inferior se quedan sobre el pie: sin este
+           aire, el enlace de los métodos de pago quedaba debajo del chat (5/12/2026). */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
           <div>
             <h4 className="text-[10px] font-mono font-bold uppercase text-foreground tracking-wider mb-3">
