@@ -13,7 +13,7 @@ import { DELIVERY_ES } from '../lib/constants';
 import { useLiveStock } from '../lib/liveStock';
 import { flyToCart } from '../lib/flyToCart';
 import KlarnaPlazos from './KlarnaPlazos';
-import { KLARNA_MIN_TARJETA, muestraPlazos } from '../lib/klarna';
+import { KLARNA_MIN } from '../lib/klarna';
 
 interface ProductCardProps {
   product: Product;
@@ -184,8 +184,8 @@ export default function ProductCard({ product: listed, onAddToCart, onNotifyMe, 
                 {savingPct >= 1 && <span className="ml-1 px-1 rounded bg-accent/20 text-accent-text font-bold">−{savingPct} %</span>}
               </span>
             )}
-            {/* La cuota solo a partir de 60 €: por debajo no aporta nada (5/12/2026). */}
-            {muestraPlazos(importeMostrado, KLARNA_MIN_TARJETA) && (
+            {/* Pago a plazos: si el pedido no llega a 60 €, dice cuánto falta por añadir (5/12/2026). */}
+            {importeMostrado >= KLARNA_MIN && (
               <KlarnaPlazos amount={importeMostrado} desde={fromPrice} className="mt-1" />
             )}
           </div>

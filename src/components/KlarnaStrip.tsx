@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { trackEvent } from '../lib/umami';
 import { KLARNA_BARRA, KLARNA_BARRA_MOVIL, KLARNA_INFO_URL } from '../lib/klarna';
+import KlarnaLogo from './KlarnaLogo';
 
 /**
  * Barra superior con el pago a 3 plazos sin intereses de Klarna.
@@ -18,7 +19,8 @@ export default function KlarnaStrip() {
       <div className="container mx-auto max-w-6xl px-3 sm:px-4 py-1 flex items-center justify-center gap-1.5 sm:gap-2">
         <p className="min-w-0 truncate text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wide">
           <span className="hidden sm:inline">{KLARNA_BARRA}</span>
-          <span className="sm:hidden">{KLARNA_BARRA_MOVIL}</span>
+          <span className="sm:hidden">{KLARNA_BARRA_MOVIL}</span>{' '}
+          <KlarnaLogo alto={11} className="sm:!h-[13px] align-[-2px] mx-0.5" /> · TAE 0 %
         </p>
         <Link
           href={KLARNA_INFO_URL}

@@ -8,17 +8,26 @@
  * «BNPL promotion rules 101», mercado español).
  */
 
+import { FREE_SHIPPING_MIN, SHIPPING_COST } from './constants';
+
 /** Importe mínimo y máximo que admite el «paga en 3» de Klarna en España. */
 export const KLARNA_MIN = 1;
 export const KLARNA_MAX = 4500;
 
-/** En las tarjetas de producto la cuota solo se enseña a partir de este importe. */
-export const KLARNA_MIN_TARJETA = 60;
+/**
+ * Importe del pedido a partir del cual se anuncia el pago a plazos.
+ *
+ * Klarna admite desde 1 €, pero por debajo de 60 € las cuotas son tan
+ * pequeñas que no incentivan nada (y el envío, que son 19,99 €, ya se lleva
+ * media factura). A partir de aquí, el mensaje anuncia el pago a plazos; por
+ * debajo, se invita a añadir importe para llegar a él.
+ */
+export const KLARNA_MIN_PEDIDO = 60;
 
-/** Texto de la barra superior. Es de temporada: se retira cuando pase la campaña. */
-export const KLARNA_BARRA = 'Esta Navidad, paga en 3 plazos sin intereses con Klarna · TAE 0 %';
+/** Texto de la barra superior (el logotipo va aparte). Es de temporada: se retira cuando pase la campaña. */
+export const KLARNA_BARRA = 'Esta Navidad, paga en 3 plazos sin intereses';
 /** Versión corta para móvil, donde no cabe la de arriba. */
-export const KLARNA_BARRA_MOVIL = '3 plazos sin intereses con Klarna · TAE 0 %';
+export const KLARNA_BARRA_MOVIL = '3 plazos sin intereses';
 
 /** Texto largo para la ficha, el carrito, el checkout y la página de información. */
 export const KLARNA_LEGAL =
@@ -47,7 +56,14 @@ export function plazos3(importe: number): [number, number, number] | null {
   return [base / 100, base / 100, (base + resto) / 100];
 }
 
-/** ¿Tiene sentido enseñar la cuota con este importe? */
-export function muestraPlazos(importe: number, minimo = KLARNA_MIN): boolean {
-  return importe >= minimo && importe <= KLARNA_MAX;
+/**
+ * Lo que hay que sumar al producto para que el pedido llegue al importe a
+ * partir del cual se anuncia el pago a plazos. El envío estándar va dentro:
+ * un producto de 42 € con sus 19,99 € de envío ya llega a 60 €.
+ * @param precio Precio del producto.
+ * @param pedido true si el importe que se pasa ya es el total del pedido.
+ */
+export function datosPlazos(precio: number, pedido = false): { base: number; falta: number } {
+  const base = pedido ? precio : precio + (precio >= FREE_SHIPPING_MIN ? 0 : SHIPPING_COST);
+  return { base, falta: Math.max(0, Math.round((KLARNA_MIN_PEDIDO - base) * 100) / 100) };
 }

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import Header from '../../components/Header';
-import { KLARNA_LEGAL, KLARNA_MAX, KLARNA_MIN, KLARNA_NOTA } from '../../lib/klarna';
+import { KLARNA_LEGAL, KLARNA_MAX, KLARNA_MIN, KLARNA_MIN_PEDIDO, KLARNA_NOTA } from '../../lib/klarna';
 
 export const metadata: Metadata = {
   title: 'Paga en 3 plazos sin intereses con Klarna — Escapes y Más',
@@ -57,7 +57,7 @@ const PREGUNTAS = [
   {
     pregunta: '¿Cuánto puedo aplazar?',
     respuesta:
-      `En España, el pago en 3 plazos de Klarna va de ${KLARNA_MIN} € a ${KLARNA_MAX.toLocaleString('es-ES')} € por compra, y el importe mínimo y máximo puede variar según el comercio. Además está sujeto a la aprobación de Klarna: si no te lo aprueban, puedes pagar con tarjeta o Bizum sin problema.`,
+      `En España, el pago en 3 plazos de Klarna va de ${KLARNA_MIN} € a ${KLARNA_MAX.toLocaleString('es-ES')} € por compra, y el importe mínimo y máximo puede variar según el comercio. Además está sujeto a la aprobación de Klarna: si no te lo aprueban, puedes pagar con tarjeta o Bizum sin problema. En nuestra tienda lo anunciamos a partir de ${KLARNA_MIN_PEDIDO} € de pedido (productos + envío − descuentos): por debajo de esa cantidad te decimos cuánto falta por añadir.`,
   },
   {
     pregunta: '¿Es seguro pagar con Klarna aquí?',

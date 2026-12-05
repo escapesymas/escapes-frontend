@@ -1,6 +1,6 @@
-/* Escapes y Más — Service Worker v9 (v9: notificaciones push del chat con el asesor) */
+/* Escapes y Más — Service Worker v10 (v10: logotipo de Klarna para el pago a plazos) */
 
-const SW_VERSION = 'v9';
+const SW_VERSION = 'v10';
 const STATIC_CACHE = `static-${SW_VERSION}`;
 const RUNTIME_CACHE = `runtime-${SW_VERSION}`;
 const HTML_FALLBACK = '/offline';
@@ -13,6 +13,7 @@ const STATIC_ASSETS = [
   '/icon-512.png',
   '/logo-cabecera.svg',
   '/logo-cabecera-negro.svg',
+  '/klarna-logo.svg',
   '/favicon.ico',
 ];
 

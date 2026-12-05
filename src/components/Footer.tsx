@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import CookieSettingsButton from './CookieSettingsButton';
+import KlarnaLogo from './KlarnaLogo';
 import { POPULAR_FOOTER_BRANDS } from '../lib/motoSeo';
 
 function InstagramIcon() {
@@ -158,7 +159,10 @@ export default function Footer() {
             <span aria-hidden="true">·</span>
             <span>Bizum</span>
             <span aria-hidden="true">·</span>
-            <span>Klarna (3 plazos sin intereses, TAE 0 %)</span>
+            <span className="inline-flex items-center gap-1.5">
+              <KlarnaLogo alto={12} className="bg-white rounded px-1 py-0.5" />
+              <span>3 plazos sin intereses, TAE 0 %</span>
+            </span>
             <Link
               href="/pago-a-plazos"
               className="font-bold uppercase text-accent-text hover:underline"
