@@ -42,7 +42,7 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
           Paga en 3 plazos sin intereses con <KlarnaLogo alto={13} className="ml-1" />
         </p>
         {falta > 0 ? (
-          <p className="text-[11px] font-mono text-foreground mt-2">
+          <p className="text-[11px] font-mono text-foreground mt-1.5">
             Añade {formatEuro(falta)} y paga en 3 plazos sin intereses.
           </p>
         ) : (
@@ -52,7 +52,7 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
               { label: '2.º plazo', when: '30 días después', importe: primero },
               { label: '3.er plazo', when: '60 días después', importe: tercero },
             ].map((p) => (
-              <li key={p.label} className="bg-card border border-card-border rounded px-2 py-2">
+              <li key={p.label} className="bg-card border border-card-border rounded px-2 py-1.5">
                 <p className="text-[9px] font-mono font-bold uppercase text-text-muted">{p.label}</p>
                 <p className="text-sm font-mono font-bold text-foreground leading-tight mt-0.5">{formatEuro(p.importe)}</p>
                 <p className="text-[9px] font-mono text-text-muted leading-tight mt-0.5">{p.when}</p>
@@ -61,21 +61,17 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
           </ul>
         )}
         <p className="text-[10px] font-mono text-text-muted mt-2">
-          Sin intereses ni comisiones
+          Sin intereses ni comisiones ·{' '}
+          <Link href={KLARNA_INFO_URL} className="font-bold uppercase text-accent-text hover:underline">
+            Cómo funciona →
+          </Link>
         </p>
-        <p className="text-[10px] text-text-muted leading-relaxed mt-2">
-          {KLARNA_LEGAL} {KLARNA_NOTA}
+        {/* Texto legal de Klarna: va en letra pequeña, al pie del bloque, para que no estorbe. */}
+        <p className="text-[9px] leading-relaxed text-text-muted/80 mt-1.5">
+          {KLARNA_LEGAL} {KLARNA_NOTA} El importe de cada plazo se calcula sobre el precio del producto; al pagar se suman
+          el envío y los descuentos y Klarna reparte el total del pedido. El pago a plazos se anuncia a partir de{' '}
+          {KLARNA_MIN_PEDIDO} € de pedido.
         </p>
-        <p className="text-[10px] text-text-muted leading-relaxed mt-1">
-          El importe de cada plazo se calcula sobre el precio del producto; al pagar se suman el envío y los descuentos y
-          Klarna reparte el total del pedido. El pago a plazos se anuncia a partir de {KLARNA_MIN_PEDIDO} € de pedido.
-        </p>
-        <Link
-          href={KLARNA_INFO_URL}
-          className="inline-block mt-2 text-[10px] font-mono font-bold uppercase text-accent-text hover:underline"
-        >
-          Cómo funciona →
-        </Link>
       </div>
     );
   }
@@ -107,14 +103,14 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
   if (falta > 0) {
     return (
       <p className={`block text-[9px] font-mono text-text-muted leading-tight ${className}`}>
-        Añade <span className="text-foreground font-bold">{formatEuro(falta)}</span> y paga en 3 plazos
+        Añade <span className="text-foreground font-bold">{formatEuro(falta)}</span> y paga a plazos
       </p>
     );
   }
 
   return (
     <p className={`block text-[9px] font-mono text-text-muted leading-tight ${className}`}>
-      {desde ? '3 plazos desde ' : '3 plazos de '}
+      {desde ? '3 × desde ' : '3 × '}
       <span className="text-foreground font-bold">{formatEuro(primero)}</span> sin intereses
     </p>
   );
