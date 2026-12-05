@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import CookieSettingsButton from './CookieSettingsButton';
 import KlarnaLogo from './KlarnaLogo';
+import KlarnaInfoLink from './KlarnaInfoLink';
 import { KLARNA_PIE } from '../lib/klarna';
 import { POPULAR_FOOTER_BRANDS } from '../lib/motoSeo';
 
@@ -164,12 +165,12 @@ export default function Footer() {
               <KlarnaLogo alto={14} />
               <span>{KLARNA_PIE} <span className="text-[8px]">TAE 0 %</span></span>
             </span>
-            <Link
-              href="/pago-a-plazos"
+            <KlarnaInfoLink
+              placement="pie"
               className="font-bold uppercase text-accent-text hover:underline"
             >
               Cómo funciona
-            </Link>
+            </KlarnaInfoLink>
           </div>
           <div className="mb-4 flex items-center justify-center gap-2 text-[10px] font-mono text-green-600">
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

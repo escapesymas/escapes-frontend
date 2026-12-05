@@ -1,11 +1,10 @@
-import Link from 'next/link';
 import { formatEuro } from '../lib/pricing';
+import KlarnaInfoLink from './KlarnaInfoLink';
 import {
   KLARNA_CARRITO,
   KLARNA_CARRITO_EMPUJE,
   KLARNA_EMPUJE,
   KLARNA_FICHA_COMISIONES,
-  KLARNA_INFO_URL,
   KLARNA_LEGAL,
   KLARNA_MIN_PEDIDO,
   KLARNA_NOTA,
@@ -87,9 +86,9 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
         )}
         <p className="text-[11px] font-mono mt-2" style={{ color: 'var(--klarna-ficha-texto)' }}>
           {KLARNA_FICHA_COMISIONES} ·{' '}
-          <Link href={KLARNA_INFO_URL} className="font-bold uppercase text-accent-text hover:underline">
+          <KlarnaInfoLink placement="ficha" className="font-bold uppercase text-accent-text hover:underline">
             Cómo funciona →
-          </Link>
+          </KlarnaInfoLink>
         </p>
         {/* Texto legal de Klarna: va en letra pequeña, al pie del bloque, para que no estorbe. */}
         <p className="text-[10px] leading-relaxed text-text-muted/80 mt-1.5">
@@ -115,12 +114,12 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
             <span className="text-[7px]">{KLARNA_TAE_CARRITO}</span>
           </p>
         )}
-        <Link
-          href={KLARNA_INFO_URL}
+        <KlarnaInfoLink
+          placement="carrito"
           className="inline-block mt-0.5 text-[10px] font-mono font-bold uppercase text-accent-text hover:underline"
         >
           Cómo funciona →
-        </Link>
+        </KlarnaInfoLink>
       </div>
     );
   }

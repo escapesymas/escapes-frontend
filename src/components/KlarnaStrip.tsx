@@ -28,7 +28,7 @@ export default function KlarnaStrip() {
         </p>
         <Link
           href={KLARNA_INFO_URL}
-          onClick={() => trackEvent('klarna_strip_click', { placement: 'barra' })}
+          onClick={() => trackEvent('klarna_info_click', { placement: 'barra' })}
           className="shrink-0 inline-flex items-center gap-0.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase underline underline-offset-2 hover:no-underline"
         >
           <span className="hidden sm:inline">Cómo funciona</span>
