@@ -161,7 +161,7 @@ export default function Footer() {
             <span>Bizum</span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1.5">
-              <KlarnaLogo alto={12} />
+              <KlarnaLogo alto={14} />
               <span>{KLARNA_PIE} <span className="text-[8px]">TAE 0 %</span></span>
             </span>
             <Link

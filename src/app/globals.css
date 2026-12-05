@@ -93,12 +93,12 @@
 
     --klarna-barra-fondo: #facc15;
     --klarna-barra-texto: #0a0a0b;
-    --klarna-tarjeta-mensaje: #94a3b8;
-    --klarna-tarjeta-importe: #f1f5f9;
+    --klarna-tarjeta-mensaje: #e8e8e8;
+    --klarna-tarjeta-importe: #e8e8e8;
     --klarna-ficha-titulo: #f1f5f9;
-    --klarna-ficha-texto: #94a3b8;
-    --klarna-carrito-texto: #94a3b8;
-    --klarna-pie-texto: #94a3b8;
+    --klarna-ficha-texto: #e8e8e8;
+    --klarna-carrito-texto: #e8e8e8;
+    --klarna-pie-texto: #e8e8e8;
   }
 }
 

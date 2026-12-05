@@ -20,11 +20,11 @@ export default function KlarnaStrip() {
       style={{ background: 'var(--klarna-barra-fondo)', color: 'var(--klarna-barra-texto)' }}
     >
       <div className="container mx-auto max-w-6xl px-3 sm:px-4 py-1 flex items-center justify-center gap-1.5 sm:gap-2">
-        <p className="min-w-0 truncate text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wide">
-          <span className="hidden sm:inline">{KLARNA_BARRA}</span>
-          <span className="sm:hidden">{KLARNA_BARRA_MOVIL}</span>{' '}
-          <KlarnaLogo alto={12} chapa={false} className="sm:!h-[14px] align-[-2px] mx-0.5" />{' '}
-          <span className="text-[9px] sm:text-[10px] font-normal">{KLARNA_TAE_BARRA}</span>
+        <p className="min-w-0 truncate text-[12px] font-mono font-bold uppercase tracking-wide">
+          <span className="hidden sm:inline text-[12px]">{KLARNA_BARRA}</span>
+          <span className="sm:hidden text-[12px]">{KLARNA_BARRA_MOVIL}</span>{' '}
+          <KlarnaLogo alto={14} chapa={false} className="align-[-2px] mx-0.5" />{' '}
+          <span className="text-[9px] font-normal">{KLARNA_TAE_BARRA}</span>
         </p>
         <Link
           href={KLARNA_INFO_URL}
