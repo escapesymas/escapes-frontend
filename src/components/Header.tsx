@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { ShoppingCart } from 'lucide-react';
 import Link from 'next/link';
@@ -8,6 +8,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import TopAnnouncementBar from './TopAnnouncementBar';
+import KlarnaStrip from './KlarnaStrip';
 
 interface HeaderProps {
   selectedBike?: string;
@@ -26,6 +27,24 @@ export default function Header({ selectedBike, onCartClick, onTabChange, activeT
   const { user, isAuthenticated } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const headerRef = useRef<HTMLElement>(null);
+
+  // La cabecera es «sticky» y su alto cambia según lo que haya encima (la barra
+  // de Klarna, la de avisos y si el visitante la cerró). Se mide y se publica
+  // en --header-h para que los elementos que se pegan al borde superior
+  // (los filtros del catálogo, el chat, el resumen del carrito) no queden
+  // tapados por ella.
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const update = () => {
+      document.documentElement.style.setProperty('--header-h', `${Math.round(el.getBoundingClientRect().bottom)}px`);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const goToTab = (tab: string) => {
     if (onTabChange) onTabChange(tab);
@@ -43,7 +62,8 @@ export default function Header({ selectedBike, onCartClick, onTabChange, activeT
     }`;
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-background border-b border-card-border relative">
+    <header ref={headerRef} className="sticky top-0 z-50 w-full bg-background border-b border-card-border relative">
+      <KlarnaStrip />
       <TopAnnouncementBar />
       <span aria-hidden="true" className="header-sweep" />
       <div className="container mx-auto px-4 md:px-6 h-14 flex items-center justify-between gap-3">

@@ -25,6 +25,11 @@
 
   --image-wrapper: #f1f5f9;
   --icon-box: #e2e8f0;
+
+  /* Alto de la cabecera (barra de Klarna + barra de avisos + fila del logo).
+     Lo mide Header.tsx y lo actualiza cuando cambia; este valor es el de
+     partida mientras se carga la página. */
+  --header-h: 92px;
 }
 
 @theme inline {

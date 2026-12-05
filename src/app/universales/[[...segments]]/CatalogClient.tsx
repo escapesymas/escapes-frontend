@@ -449,7 +449,7 @@ function CatalogContent({
 
           {showProducts && <>
           {/* Barra de herramientas: fija en móvil al hacer scroll */}
-          <div className="sticky top-[57px] z-30 -mx-4 px-4 py-2 bg-background/95 backdrop-blur border-b border-card-border/60 flex items-center gap-2 md:static md:mx-0 md:px-0 md:border-0 md:bg-transparent">
+          <div className="sticky top-[var(--header-h)] z-30 -mx-4 px-4 py-2 bg-background/95 backdrop-blur border-b border-card-border/60 flex items-center gap-2 md:static md:mx-0 md:px-0 md:border-0 md:bg-transparent">
             <button
               type="button"
               onClick={() => setFiltersOpen(true)}

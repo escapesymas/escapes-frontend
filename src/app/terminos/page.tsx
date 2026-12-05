@@ -69,9 +69,14 @@ export default function TerminosPage() {
             <ul className="list-disc pl-5 mt-2 space-y-1">
               <li>Tarjeta de crédito o débito (Visa, Mastercard, American Express).</li>
               <li>Bizum.</li>
-              <li>Klarna (pago a plazos).</li>
+              <li>Klarna (pago a 3 plazos sin intereses, TIN 0 % y TAE 0 %).</li>
               <li>Otros métodos habilitados por Stripe en el momento de la compra.</li>
             </ul>
+            <p>
+              El pago en 3 plazos con Klarna es un producto ofrecido por Klarna Bank AB, sujeto a la aprobación de Klarna y
+              al importe mínimo y máximo que este admita. La información completa está en la{' '}
+              <a href="/pago-a-plazos" className="underline underline-offset-2">página de pago a plazos</a>.
+            </p>
             <p>
               Todos los pagos se procesan a través de conexiones seguras cifradas (SSL/TLS). Escapes y Más no almacena datos completos de tarjetas de crédito en sus sistemas.
             </p>

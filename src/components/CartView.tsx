@@ -18,6 +18,7 @@ import StripePaymentForm from './StripePaymentForm';
 import { IS_STAGING } from '../lib/appEnv';
 import OrderSuccessView from './OrderSuccessView';
 import EmptyCartView from './EmptyCartView';
+import KlarnaPlazos from './KlarnaPlazos';
 
 // Audit 2026-08-15, finding #41: hardcoded pk_live_ was committed.
 // Fix: NEVER bake a real publishable key into the bundle. The key MUST come
@@ -1062,6 +1063,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                     Envío fuera del territorio del IVA: el IGIC / IPSI y los gastos de despacho de aduana corren a cargo del destinatario.
                   </p>
                 )}
+                <KlarnaPlazos amount={total} variant="resumen" className="mt-2 pt-2 border-t border-card-border/60" />
               </div>
             </div>
 
@@ -1286,7 +1288,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
 
             {/* Order Summary */}
             <div className="lg:col-span-1">
-              <div className="bg-card border border-card-border p-6 rounded sticky top-20 shadow-md">
+              <div className="bg-card border border-card-border p-6 rounded sticky top-[calc(var(--header-h)_+_1rem)] shadow-md">
                 <h3 className="text-foreground font-mono font-bold uppercase mb-6 tracking-wider text-base italic">
                   Resumen
                 </h3>
@@ -1445,6 +1447,8 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                     </div>
                   </div>
                 </div>
+
+                <KlarnaPlazos amount={total} variant="resumen" className="mb-5" />
 
                 <button
                   onClick={() => {

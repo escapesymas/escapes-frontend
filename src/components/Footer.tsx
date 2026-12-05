@@ -152,6 +152,20 @@ export default function Footer() {
         </div>
 
         <div className="mt-8 pt-6 border-t border-card-border/60 text-center">
+          <div className="mb-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] font-mono text-text-muted">
+            <span className="font-bold uppercase text-foreground">Métodos de pago:</span>
+            <span>Tarjeta</span>
+            <span aria-hidden="true">·</span>
+            <span>Bizum</span>
+            <span aria-hidden="true">·</span>
+            <span>Klarna (3 plazos sin intereses, TAE 0 %)</span>
+            <Link
+              href="/pago-a-plazos"
+              className="font-bold uppercase text-accent-text hover:underline"
+            >
+              Cómo funciona
+            </Link>
+          </div>
           <div className="mb-4 flex items-center justify-center gap-2 text-[10px] font-mono text-green-600">
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />

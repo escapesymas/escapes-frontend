@@ -12,6 +12,8 @@ import { effectivePrice, formatEuro, optionsSummary } from '../lib/pricing';
 import { DELIVERY_ES } from '../lib/constants';
 import { useLiveStock } from '../lib/liveStock';
 import { flyToCart } from '../lib/flyToCart';
+import KlarnaPlazos from './KlarnaPlazos';
+import { KLARNA_MIN_TARJETA, muestraPlazos } from '../lib/klarna';
 
 interface ProductCardProps {
   product: Product;
@@ -38,6 +40,8 @@ export default function ProductCard({ product: listed, onAddToCart, onNotifyMe, 
   // product.price es el PVP; el ahorro se muestra frente a él.
   const savingPct = onSale ? Math.round((1 - price / product.price) * 100) : 0;
   const fromPrice = hasVariants && family!.priceMin != null && family!.priceMax != null && family!.priceMin < family!.priceMax;
+  // Importe que se enseña: con variantes, el más bajo del modelo.
+  const importeMostrado = fromPrice ? family!.priceMin! : price;
   const summary = hasVariants ? optionsSummary(family!.options) : '';
   const productSlug = product.slug || product.sku || String(product.id);
   // Hover-triggered prefetch so clicking a card feels instant without
@@ -179,6 +183,10 @@ export default function ProductCard({ product: listed, onAddToCart, onNotifyMe, 
                 PVP <span className="line-through">{formatEuro(product.price)}</span>
                 {savingPct >= 1 && <span className="ml-1 px-1 rounded bg-accent/20 text-accent-text font-bold">−{savingPct} %</span>}
               </span>
+            )}
+            {/* La cuota solo a partir de 60 €: por debajo no aporta nada (5/12/2026). */}
+            {muestraPlazos(importeMostrado, KLARNA_MIN_TARJETA) && (
+              <KlarnaPlazos amount={importeMostrado} desde={fromPrice} className="mt-1" />
             )}
           </div>
 

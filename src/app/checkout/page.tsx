@@ -1,4 +1,5 @@
 import CartView from '../../components/CartView';
+import KlarnaStrip from '../../components/KlarnaStrip';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -9,5 +10,13 @@ export const metadata: Metadata = {
 };
 
 export default function CheckoutPage() {
-  return <CartView initialStep="checkout" />;
+  return (
+    <>
+      {/* Esta página no monta la cabecera, así que la barra de Klarna va aquí (5/12/2026). */}
+      <KlarnaStrip />
+      <div className="py-4 md:py-8">
+        <CartView initialStep="checkout" />
+      </div>
+    </>
+  );
 }

@@ -22,6 +22,7 @@ import { normalizeCompat, fitsBike, bikeLabel } from '../../../components/produc
 import { effectivePrice, formatEuro } from '../../../lib/pricing';
 import { slugifyManufacturerBrand, isExcludedSupplierBrand } from '../../../lib/brandSeo';
 import { flyToCart } from '../../../lib/flyToCart';
+import KlarnaPlazos from '../../../components/KlarnaPlazos';
 
 const FrequentlyBoughtTogether = dynamic(
   () => import('../../../components/FrequentlyBoughtTogether'),
@@ -293,6 +294,9 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
               </p>
             )}
 
+            {/* Pago a 3 plazos con Klarna (5/12/2026): reparto de los plazos y texto legal. */}
+            <KlarnaPlazos amount={price} variant="detalle" />
+
             <p className="flex items-center gap-2 text-sm text-foreground">
               <span className={`w-2 h-2 rounded-full ${availability.dot}`} aria-hidden="true" />
               {availability.text}
@@ -381,7 +385,7 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
                 <ul className="text-sm text-foreground space-y-1.5 list-disc pl-5">
                   <li>Entrega en {DELIVERY_ES} en España y {DELIVERY_EU} en el resto de la UE. Envío {SHIPPING_COST.toFixed(2).replace('.', ',')} €, gratis desde {FREE_SHIPPING_MIN} €.</li>
                   <li>14 días naturales para devolverlo, sin usar ni montar. Los gastos de la devolución corren por tu cuenta salvo producto defectuoso o error nuestro.</li>
-                  <li>Pago seguro con tarjeta, Bizum o Klarna.</li>
+                  <li>Pago seguro con tarjeta, Bizum o Klarna (3 plazos sin intereses, TAE 0 %).</li>
                 </ul>
                 <Link href="/devoluciones" className="inline-block mt-2 text-xs text-accent-text underline">Política de devoluciones</Link>
               </Section>
