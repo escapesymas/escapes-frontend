@@ -161,7 +161,7 @@ export default function Footer() {
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1.5">
               <KlarnaLogo alto={12} className="bg-white rounded px-1 py-0.5" />
-              <span>3 plazos sin intereses</span>
+              <span>3 plazos sin intereses <span className="text-[8px]">TAE 0 %</span></span>
             </span>
             <Link
               href="/pago-a-plazos"
