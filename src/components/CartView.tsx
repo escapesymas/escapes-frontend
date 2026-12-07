@@ -83,7 +83,7 @@ interface ProposalItem {
 
 export default function CartView({ onContinueShopping, initialStep = 'cart' }: CartViewProps) {
   const cartCtx = useCart();
-  const { addToCart, isInitialized, isSynced } = cartCtx;
+  const { addToCart, isInitialized, isSynced, cartEmail, setCartEmail } = cartCtx;
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
 
   // Pedido preparado por un asesor en el chat. «Solo este pedido»: se paga
@@ -151,8 +151,24 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
   const [isEstimatingShipping, setIsEstimatingShipping] = useState(false);
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
+  // Productos que ya no se pueden cobrar en la cantidad pedida: se muestran
+  // con la acción de ajustarlos, para no dejar al cliente en un callejón.
+  const [stockIssues, setStockIssues] = useState<{ id: number; title: string; requested: number; available: number }[] | null>(null);
   const [completedOrder, setCompletedOrder] = useState<{ orderId: string; total?: number } | null>(null);
   const [billingDifferent, setBillingDifferent] = useState(false);
+  // Correo del visitante en el carrito: se escribe aquí (no solo al pagar) para
+  // poder avisar si deja el carrito apartado. Antes solo se avisaba a quien
+  // tenía cuenta, y eran 41 de 51 carritos abandonados los que se perdían.
+  const [emailCarrito, setEmailCarrito] = useState('');
+  useEffect(() => {
+    if (!emailCarrito && cartEmail) setEmailCarrito(cartEmail);
+  }, [cartEmail, emailCarrito]);
+  // Si ya escribió el correo en el carrito, el checkout lo lleva puesto.
+  useEffect(() => {
+    if (!user && cartEmail && !shippingData.email) {
+      setShippingData((prev) => ({ ...prev, email: cartEmail }));
+    }
+  }, [cartEmail, user, shippingData.email]);
   const [billingData, setBillingData] = useState({
     companyName: (user?.billing as { company?: string } | undefined)?.company || '',
     nif: user?.billing?.nif || '',
@@ -557,7 +573,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
             chatProposal: (() => { try { return sessionStorage.getItem('chat_proposal') || undefined; } catch { return undefined; } })(),
             cart: cart.map((i) => ({ id: i.id, quantity: i.quantity })),
             country: 'ES',
-            postcode: /^\d{5}$/.test(shippingData.postcode || '') ? shippingData.postcode : '',
+            postcode: /^\d{5}$/.test((shippingData.postcode || '').trim()) ? shippingData.postcode.trim() : '',
             promoCode: appliedPromo,
           }),
           signal: ctrl.signal,
@@ -599,7 +615,9 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
     setIsSubmittingOrder(true);
     setOrderError(null);
 
-    if (!POSTCODE_REGEX.test(shippingData.postcode)) {
+    // El código postal se acepta con espacios alrededor («28001 »): con el teclado
+    // del móvil o al pegar es lo más normal, y antes bloqueaba el checkout.
+    if (!POSTCODE_REGEX.test(shippingData.postcode.trim())) {
       setOrderError('El código postal debe tener 5 dígitos (ej. 28001).');
       trackUmami('checkout_error', { step: 'formulario', reason: 'codigo_postal' });
       setIsSubmittingOrder(false);
@@ -634,6 +652,26 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
 
       const orderData = await res.json();
       if (!res.ok) {
+        // Stock insuficiente: el servidor dice qué productos y de qué cantidad.
+        // Antes era un error genérico sin salida: el cliente tenía que quitar el
+        // artículo a mano y volver a intentarlo.
+        if (res.status === 409 && Array.isArray(orderData.stockErrors)) {
+          const errores = orderData.stockErrors as { id: number; requested: number; available: number }[];
+          const issues = errores.map((e) => {
+            const id = Number(e.id);
+            return {
+              id,
+              title: cart.find((i) => i.id === id)?.title || `Producto ${id}`,
+              requested: Number(e.requested) || 0,
+              available: Number(e.available) || 0,
+            };
+          });
+          setStockIssues(issues);
+          setOrderError('Hay que ajustar el carrito antes de pagar.');
+          trackUmami('checkout_error', { step: 'pedido', reason: 'stock_insuficiente' });
+          setIsSubmittingOrder(false);
+          return;
+        }
         throw new Error(orderData.error || 'Error al procesar el pedido');
       }
 
@@ -976,8 +1014,10 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                 <input
                   type="text"
                   required
+                  inputMode="numeric"
+                  autoComplete="postal-code"
                   value={shippingData.postcode}
-                  onChange={(e) => setShippingData({ ...shippingData, postcode: e.target.value })}
+                  onChange={(e) => setShippingData({ ...shippingData, postcode: e.target.value.trim() })}
                   placeholder="Ej. 28001"
                   className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                 />
@@ -1071,6 +1111,43 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
               <p className="text-red-500 text-xs font-mono font-bold mt-2 flex items-center gap-1">
                 <AlertCircle className="w-3.5 h-3.5" /> {orderError}
               </p>
+            )}
+            {stockIssues && stockIssues.length > 0 && (
+              <div className="bg-amber-500/10 border border-amber-500/40 rounded p-3 mt-2 space-y-2">
+                {stockIssues.map((s) => (
+                  <div key={s.id} className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-mono text-foreground flex-1">
+                      {s.title}
+                      {s.available > 0 ? ` — solo quedan ${s.available}` : ' — sin stock'}
+                    </p>
+                    {s.available > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          updateQuantity(s.id, s.available - s.requested);
+                          setStockIssues(null);
+                          setOrderError(null);
+                        }}
+                        className="shrink-0 border border-accent text-accent-text hover:bg-accent hover:text-slate-950 transition-colors px-2 py-1 rounded text-[10px] font-mono font-bold uppercase cursor-pointer"
+                      >
+                        Dejar {s.available}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          removeItem(s.id);
+                          setStockIssues(null);
+                          setOrderError(null);
+                        }}
+                        className="shrink-0 border border-red-500/50 text-red-500 hover:bg-red-500 hover:text-white transition-colors px-2 py-1 rounded text-[10px] font-mono font-bold uppercase cursor-pointer"
+                      >
+                        Quitar
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
             )}
             {!orderError && quote?.belowMinimum && (
               <p className="text-amber-600 text-xs font-mono font-bold mt-2 flex items-center gap-1">
@@ -1284,6 +1361,29 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   </div>
                 </div>
               </div>
+
+              {/* Correo para poder avisar si el carrito se queda parado. Sin él el
+                  carrito se pierde: el aviso de abandono solo llega si hay email. */}
+              {!user && (
+                <div className="bg-card border border-card-border rounded p-4">
+                  <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">
+                    Tu correo
+                  </label>
+                  <input
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    value={emailCarrito}
+                    onChange={(e) => setEmailCarrito(e.target.value.trim())}
+                    onBlur={() => setCartEmail(emailCarrito)}
+                    placeholder="tu@email.com"
+                    className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
+                  />
+                  <p className="text-[10px] font-mono text-text-muted mt-2 leading-snug">
+                    Te guardamos el carrito y te escribimos si vuelve a haber stock. Además te enviamos el 5 % de bienvenida (código BIENVENIDA5).
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Order Summary */}

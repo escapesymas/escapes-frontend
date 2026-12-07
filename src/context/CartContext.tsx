@@ -42,6 +42,12 @@ interface CartContextValue {
   restoreCart: (items: CartItem[]) => void;
   restoreLastRemoved: () => void;
   syncPrices: (unitPrices: Record<string, number>) => void;
+  /**
+   * Correo del visitante para poder avisarle si deja el carrito apartado.
+   * Para los que tienen cuenta manda el del JWT; este solo se usa en el aviso.
+   */
+  cartEmail: string;
+  setCartEmail: (email: string) => void;
   isInitialized: boolean;
   /** El carrito del servidor ya se ha cargado para la sesión actual (no lo va a sustituir). */
   isSynced: boolean;
@@ -54,6 +60,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const { showToast } = useToast();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
+  const [cartEmail, setCartEmailState] = useState('');
   const [lastRemovedItem, setLastRemovedItem] = useState<CartItem | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const [hasFetchedDB, setHasFetchedDB] = useState(false);
@@ -88,8 +95,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         console.error('Error parsing local cart:', e);
       }
     }
+    const savedEmail = localStorage.getItem('escapesymas_cart_email');
+    if (savedEmail) setCartEmailState(savedEmail);
     setIsInitialized(true);
   }, []);
+
+  // El correo del carrito se guarda en el navegador y se manda al backend con
+  // cada sincronización: es lo que permite avisar al visitante que ha dejado
+  // el carrito apartado (antes solo se avisaba a quien tenía cuenta).
+  const setCartEmail = (email: string) => {
+    const value = email.trim();
+    setCartEmailState(value);
+    try {
+      if (value) localStorage.setItem('escapesymas_cart_email', value);
+      else localStorage.removeItem('escapesymas_cart_email');
+    } catch {}
+  };
 
   // Cross-context cleanup: when the auth session changes (login OR logout),
   // drop whatever cart we had so a new user on a shared device doesn't
@@ -149,7 +170,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         await apiRequest('/cart', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionToken, items: cart }),
+          body: JSON.stringify({ sessionToken, items: cart, guestEmail: cartEmail || undefined }),
         });
       } catch (e) {
         console.error('Failed to sync cart to database:', e);
@@ -158,7 +179,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     const timeout = setTimeout(syncToDB, 250);
     return () => clearTimeout(timeout);
-  }, [cart, sessionToken, user, isInitialized, hasFetchedDB]);
+  }, [cart, sessionToken, user, isInitialized, hasFetchedDB, cartEmail]);
 
   // 10-Minute Inactivity Timer for Abandoned Cart Push Notification
   useEffect(() => {
@@ -334,6 +355,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         restoreCart,
         restoreLastRemoved,
         syncPrices,
+        cartEmail,
+        setCartEmail,
         isInitialized,
         isSynced: hasFetchedDB,
       }}
