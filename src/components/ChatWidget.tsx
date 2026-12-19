@@ -8,12 +8,13 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import {
   sendChatMessage, requestHandoff, fetchLive, sendLiveMessage, closeLive, enableChatPush, chatPushState,
-  sendLiveTyping, sendLiveImage, rateLive,
+  sendLiveTyping, sendLiveImage, rateLive, rateAi,
   type ChatPushState, type LiveOrderPayload,
   type ChatMessage, type ChatProduct, type LiveConversation, type LiveMessage,
 } from '../lib/chatApi';
 import { tiktokAddToCart, trackEvent } from '../lib/analytics';
 import ProductCardMessage from './chat/ProductCardMessage';
+import RatingForm from './RatingForm';
 import AdvisorAccountCard from './chat/AdvisorAccountCard';
 import { apiResendVerification } from '../lib/api';
 import { canAutoResume, clearPending, readPending, savePending } from '../lib/chatPending';
@@ -164,9 +165,19 @@ export default function ChatWidget() {
   // Chat con un asesor humano.
   // «Hablar con un asesor» (hay alguien conectado) o «Dejar un mensaje» (fuera de horario).
   const [offer, setOffer] = useState<{ index: number; agentName: string; kind: 'human' | 'message' } | null>(null);
-  const [rating, setRating] = useState(0);
+  // Valoración del asesor (chat en vivo) y del asistente IA (la web): la nota
+  // va de 0 a 5 y null significa «todavía no ha elegido» (no se puede enviar así).
+  const [rating, setRating] = useState<number | null>(null);
   const [ratingComment, setRatingComment] = useState('');
   const [ratingSent, setRatingSent] = useState(false);
+  const [aiRating, setAiRating] = useState<number | null>(null);
+  const [aiRatingComment, setAiRatingComment] = useState('');
+  const [aiRatingSent, setAiRatingSent] = useState(false);
+  const [aiRatingBusy, setAiRatingBusy] = useState(false);
+  const [aiRatingError, setAiRatingError] = useState<string | null>(null);
+  // Cuándo respondió el asistente por última vez (para ofrecerle valorar tras
+  // unos minutos sin escribir).
+  const [lastAiReplyAt, setLastAiReplyAt] = useState<number | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
   const photoRef = useRef<HTMLInputElement>(null);
   const lastTypingRef = useRef(0);
@@ -187,6 +198,18 @@ export default function ChatWidget() {
   const openRef = useRef(open);
   useEffect(() => { openRef.current = open; }, [open]);
   const liveActive = !!live && live.status !== 'closed';
+  // El asistente también se puede valorar: si el cliente no pasó a una persona,
+  // se le ofrece tras unos minutos sin escribir (19/12/2026).
+  const AI_IDLE_MIN = 5;
+  const [aiRatingOffer, setAiRatingOffer] = useState(false);
+  useEffect(() => {
+    if (!lastAiReplyAt || aiRatingSent) return;
+    // Si el asistente está en el chat en vivo (pasó a una persona), se le
+    // ofrece al cerrar la conversación, no aquí.
+    if (live?.aiAnswered) return;
+    const t = setTimeout(() => setAiRatingOffer(true), AI_IDLE_MIN * 60_000);
+    return () => clearTimeout(t);
+  }, [lastAiReplyAt, aiRatingSent, live?.aiAnswered]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -394,7 +417,7 @@ export default function ChatWidget() {
       },
       onOfferHuman: (agentName) => setOffer({ index: assistantIndex, agentName, kind: 'human' }),
       onOfferMessage: () => setOffer({ index: assistantIndex, agentName: '', kind: 'message' }),
-      onDone: () => setStreaming(false),
+      onDone: () => { setStreaming(false); setLastAiReplyAt(Date.now()); },
       onError: (msg) => {
         setError(msg);
         setMessages((m) => {
@@ -415,6 +438,7 @@ export default function ChatWidget() {
 
   const reset = () => {
     sessionIdRef.current = '';
+    setAiRatingOffer(false);
     setMessages([]);
     setProductsByMessage({});
     setError(null);
@@ -443,7 +467,7 @@ export default function ChatWidget() {
         offline = true;
         await requestHandoff(transcript, true, sessionIdRef.current || undefined);
       }
-      setRating(0); setRatingComment(''); setRatingSent(false);
+      setRating(null); setRatingComment(''); setRatingSent(false);
       trackEvent.chatInteraction(offline ? 'leave_message' : 'advisor');
       setOffer(null);
       lastLiveIdRef.current = 0;
@@ -480,12 +504,30 @@ export default function ChatWidget() {
   };
 
   const submitRating = async () => {
-    if (!rating) return;
+    if (rating === null) return;
     try {
       await rateLive(rating, ratingComment.trim());
       setRatingSent(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo enviar la valoración');
+    }
+  };
+
+  /** Valoración del asistente IA: la guarda en su propia conversación. */
+  const submitAiRating = async () => {
+    if (aiRating === null || !sessionIdRef.current) return;
+    setAiRatingBusy(true);
+    setAiRatingError(null);
+    try {
+      await rateAi(sessionIdRef.current, aiRating, aiRatingComment.trim());
+      setAiRatingSent(true);
+    } catch (e) {
+      // 409 = ya estaba valorada: se da por buena.
+      const msg = e instanceof Error ? e.message : 'No se pudo enviar la valoración';
+      if (String(msg).includes('ya está valorada')) setAiRatingSent(true);
+      else setAiRatingError(msg);
+    } finally {
+      setAiRatingBusy(false);
     }
   };
 
@@ -700,25 +742,34 @@ export default function ChatWidget() {
                   ratingSent ? (
                     <p className="text-xs text-center text-muted-foreground">¡Gracias por tu valoración!</p>
                   ) : (
-                    <div className="text-xs bg-card border border-card-border rounded-xl p-3 space-y-2 text-center">
-                      <p className="text-foreground font-bold">¿Qué tal te hemos atendido?</p>
-                      <div className="flex justify-center gap-1" role="radiogroup" aria-label="Valoración">
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <button key={n} type="button" onClick={() => setRating(n)} aria-label={`${n} estrella${n === 1 ? '' : 's'}`}
-                            className={`text-2xl leading-none ${n <= rating ? 'text-accent' : 'text-muted-foreground/40'}`}>★</button>
-                        ))}
-                      </div>
-                      {rating > 0 && (
-                        <>
-                          <textarea value={ratingComment} onChange={(e) => setRatingComment(e.target.value)} rows={2} maxLength={500}
-                            placeholder="Cuéntanos algo más (opcional)"
-                            className="w-full px-2 py-1.5 text-xs bg-background border border-card-border rounded-lg resize-none" />
-                          <button type="button" onClick={submitRating} className="px-3 py-1.5 rounded-lg bg-accent text-accent-foreground font-mono uppercase font-bold text-[10px]">
-                            Enviar valoración
-                          </button>
-                        </>
-                      )}
-                    </div>
+                    <RatingForm
+                      title="¿Qué tal te hemos atendido?"
+                      subtitle={live.agentName ? `A ${live.agentName}` : undefined}
+                      rating={rating}
+                      comment={ratingComment}
+                      onChangeRating={setRating}
+                      onChangeComment={setRatingComment}
+                      onSubmit={submitRating}
+                    />
+                  )
+                )}
+                {/* Si el asistente habló antes de entrar la persona, se puede valorar
+                    también al asistente (la IA cuenta como un asesor más). */}
+                {live.status === 'closed' && live.closedBy !== 'auto' && live.aiAnswered && !live.aiRated && (
+                  aiRatingSent ? (
+                    <p className="text-xs text-center text-muted-foreground">¡Gracias por valorar al asistente!</p>
+                  ) : (
+                    <RatingForm
+                      title="¿Qué tal te ha atendido el asistente?"
+                      subtitle="Al asistente de la web"
+                      rating={aiRating}
+                      comment={aiRatingComment}
+                      onChangeRating={setAiRating}
+                      onChangeComment={setAiRatingComment}
+                      onSubmit={submitAiRating}
+                      busy={aiRatingBusy}
+                      error={aiRatingError}
+                    />
                   )
                 )}
                 {liveActive && pushState === 'default' && (
@@ -835,6 +886,24 @@ export default function ChatWidget() {
                 </div>
               </div>
             ))}
+            {/* Valoración del asistente (cuando el cliente no pasó a una persona). */}
+            {!live && aiRatingOffer && (
+              aiRatingSent ? (
+                <p className="text-xs text-center text-muted-foreground">¡Gracias por valorar al asistente!</p>
+              ) : (
+                <RatingForm
+                  title="¿Qué tal te ha atendido el asistente?"
+                  subtitle="Al asistente de la web"
+                  rating={aiRating}
+                  comment={aiRatingComment}
+                  onChangeRating={setAiRating}
+                  onChangeComment={setAiRatingComment}
+                  onSubmit={submitAiRating}
+                  busy={aiRatingBusy}
+                  error={aiRatingError}
+                />
+              )
+            )}
             {!isAuthenticated && !isLoading && pendingAdvisor && (
               <AdvisorAccountCard
                 kind={pendingKind}

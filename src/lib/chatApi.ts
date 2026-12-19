@@ -220,6 +220,10 @@ export interface LiveConversation {
   offline?: boolean;
   /** Ya ha valorado la atención. */
   rated?: boolean;
+  /** El asistente de la web habló antes en esta conversación. */
+  aiAnswered?: boolean;
+  /** El asistente ya tiene su valoración. */
+  aiRated?: boolean;
   /** Posición en la cola mientras nadie la atiende. */
   queuePosition?: number | null;
   agentTyping?: boolean;
@@ -275,9 +279,21 @@ export async function sendLiveImage(file: File, caption = '') {
   return data as { message: LiveMessage };
 }
 
-/** Valoración de la atención al cerrar (1-5). */
+/** Valoración de la atención al cerrar (0-5). */
 export function rateLive(rating: number, comment: string) {
   return liveFetch<{ ok: boolean }>('/chat/live/rate', { method: 'POST', body: JSON.stringify({ rating, comment }) });
+}
+
+/**
+ * Valoración del asistente IA (0-5). La IA cuenta como un asesor: el cliente
+ * la valora igual que a una persona. La identidad es la clave de sesión de la
+ * conversación (la tiene el navegador), así que no hace falta tener cuenta.
+ */
+export function rateAi(sessionKey: string, rating: number, comment: string) {
+  return liveFetch<{ ok: boolean }>('/chat/ai/rate', {
+    method: 'POST',
+    body: JSON.stringify({ sessionKey, rating, comment }),
+  });
 }
 
 /** Conversación con el asesor y mensajes posteriores a `after`. */
