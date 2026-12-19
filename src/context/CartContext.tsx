@@ -48,6 +48,13 @@ interface CartContextValue {
    */
   cartEmail: string;
   setCartEmail: (email: string) => void;
+  /**
+   * Cupón que el cliente tiene aplicado en el carrito. Se guarda con el
+   * carrito (en el navegador y en el servidor) para que no se pierda al
+   * recargar y para que el panel del chat pueda verlo.
+   */
+  promoCode: string | null;
+  setPromoCode: (code: string | null) => void;
   isInitialized: boolean;
   /** El carrito del servidor ya se ha cargado para la sesión actual (no lo va a sustituir). */
   isSynced: boolean;
@@ -61,6 +68,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [cartEmail, setCartEmailState] = useState('');
+  const [promoCode, setPromoCodeState] = useState<string | null>(null);
   const [lastRemovedItem, setLastRemovedItem] = useState<CartItem | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const [hasFetchedDB, setHasFetchedDB] = useState(false);
@@ -97,6 +105,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
     const savedEmail = localStorage.getItem('escapesymas_cart_email');
     if (savedEmail) setCartEmailState(savedEmail);
+    const savedPromo = localStorage.getItem('escapesymas_cart_promo');
+    if (savedPromo) setPromoCodeState(savedPromo);
     setIsInitialized(true);
   }, []);
 
@@ -109,6 +119,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       if (value) localStorage.setItem('escapesymas_cart_email', value);
       else localStorage.removeItem('escapesymas_cart_email');
+    } catch {}
+  };
+
+  // El cupón aplicado se guarda con el carrito: así no se pierde al recargar
+  // y el panel (chat) puede saber si el cliente ya tiene un descuento puesto.
+  const setPromoCode = (code: string | null) => {
+    const value = (code || '').trim().toUpperCase();
+    setPromoCodeState(value || null);
+    try {
+      if (value) localStorage.setItem('escapesymas_cart_promo', value);
+      else localStorage.removeItem('escapesymas_cart_promo');
     } catch {}
   };
 
@@ -145,6 +166,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             if (data.items && Array.isArray(data.items)) {
               setCart(data.items);
             }
+            // El cupón del servidor manda (el del navegador puede ser de otra sesión).
+            if (data.promoCode) setPromoCode(data.promoCode);
           }
         }
         // Guests keep their localStorage cart as-is.
@@ -170,7 +193,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         await apiRequest('/cart', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionToken, items: cart, guestEmail: cartEmail || undefined }),
+          body: JSON.stringify({ sessionToken, items: cart, guestEmail: cartEmail || undefined, promoCode: promoCode || null }),
         });
       } catch (e) {
         console.error('Failed to sync cart to database:', e);
@@ -179,7 +202,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     const timeout = setTimeout(syncToDB, 250);
     return () => clearTimeout(timeout);
-  }, [cart, sessionToken, user, isInitialized, hasFetchedDB, cartEmail]);
+  }, [cart, sessionToken, user, isInitialized, hasFetchedDB, cartEmail, promoCode]);
 
   // 10-Minute Inactivity Timer for Abandoned Cart Push Notification
   useEffect(() => {
@@ -308,6 +331,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = () => {
     setCart([]);
+    // Sin productos no hay carrito: el cupón se va con él.
+    setPromoCode(null);
   };
 
   const clearPaidCart = () => {
@@ -317,7 +342,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       sessionStorage.removeItem('chat_proposal');
       sessionStorage.removeItem('chat_proposal_mode');
     } catch {}
-    if (!onlyProposal) setCart([]);
+    if (!onlyProposal) {
+      setCart([]);
+      setPromoCode(null);
+    }
   };
 
   const restoreCart = (items: CartItem[]) => {
@@ -357,6 +385,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         syncPrices,
         cartEmail,
         setCartEmail,
+        promoCode,
+        setPromoCode,
         isInitialized,
         isSynced: hasFetchedDB,
       }}

@@ -468,6 +468,9 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
         setPromoValue(data.value);
         setPromoSuccessMsg(`Cupón ${data.code} aplicado con éxito.`);
         setPromoRequiresAuth(false);
+        // Se guarda con el carrito: no se pierde al recargar y el panel del
+        // chat puede ver que el cliente ya tiene un descuento puesto.
+        cartCtx.setPromoCode(data.code);
       } else {
         setPromoError(data.error || 'Cupón no válido');
         setPromoRequiresAuth(Boolean(data.requiresAuth));
@@ -486,7 +489,39 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
     setPromoError(null);
     setPromoRequiresAuth(false);
     setPromoCodeInput('');
+    cartCtx.setPromoCode(null);
   };
+
+  // Al abrir el carrito, el cupón guardado se vuelve a poner. Si ha caducado o
+  // ya no vale, se quita (así el panel no enseña un descuento que el cliente
+  // no tiene). Sin importe: el mínimo de compra lo mira el presupuesto al pagar.
+  useEffect(() => {
+    const code = cartCtx.promoCode;
+    if (!code || appliedPromo) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await apiRequest('/coupons/validate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code }),
+        });
+        const data = await res.json();
+        if (cancelled) return;
+        if (data.valid) {
+          setAppliedPromo(data.code);
+          setPromoType(data.type);
+          setPromoValue(data.value);
+        } else {
+          cartCtx.setPromoCode(null);
+        }
+      } catch {
+        // Si no se puede validar, se deja como está: el presupuesto lo dirá al pagar.
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartCtx.promoCode]);
 
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
