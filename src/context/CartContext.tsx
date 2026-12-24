@@ -58,6 +58,8 @@ interface CartContextValue {
   isInitialized: boolean;
   /** El carrito del servidor ya se ha cargado para la sesión actual (no lo va a sustituir). */
   isSynced: boolean;
+  /** Identificador del carrito en el servidor (para poder cerrarlo al comprar). */
+  sessionToken: string | null;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -345,6 +347,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (!onlyProposal) {
       setCart([]);
       setPromoCode(null);
+      // El carrito del navegador se borra aquí mismo: si se deja, al volver a la
+      // tienda el cliente ve otra vez lo que ya compró y el servidor lo vuelve
+      // a apuntar como carrito abandonado (24/12/2026).
+      try { localStorage.removeItem('escapesymas_cart'); } catch {}
     }
   };
 
@@ -389,6 +395,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         setPromoCode,
         isInitialized,
         isSynced: hasFetchedDB,
+        sessionToken,
       }}
     >
       {children}

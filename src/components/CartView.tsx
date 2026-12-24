@@ -677,6 +677,9 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           cart: cart.map((item) => ({ id: item.id, quantity: item.quantity })),
+          // El token del carrito: el servidor lo cierra al crear el pedido, para
+          // que no quede en el panel como «abandonado» (24/12/2026).
+          sessionToken: cartCtx.sessionToken || undefined,
           shippingData,
           billingData: billingDifferent ? billingData : null,
           paymentMethod: 'stripe',
