@@ -188,6 +188,8 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
 
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  /** La pasarela (Stripe.js) no se ha podido cargar en este navegador. */
+  const [paymentLoadError, setPaymentLoadError] = useState<string | null>(null);
 
   // Sync profile details and saved address selector if they load later
   useEffect(() => {
@@ -746,7 +748,10 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
       if (!activeKey) {
         throw new Error('Stripe no está configurado. Falta NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY en el build.');
       }
-      setStripePromise(loadStripe(activeKey));
+      const promesa = loadStripe(activeKey);
+      promesa.catch(() => setPaymentLoadError('No se ha podido descargar el formulario de pago.'));
+      setStripePromise(promesa);
+      setPaymentLoadError(null);
       setClientSecret(piData.clientSecret);
       setStripePaymentOrderId(String(orderData.orderId));
       sessionStorage.removeItem('stripe_pending_order');
@@ -757,6 +762,35 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
       trackUmami('checkout_error', { step: 'pedido', reason: short(err instanceof Error ? err.message : 'conexion') });
     } finally {
       setIsSubmittingOrder(false);
+    }
+  };
+
+  /** Reintenta la pasarela para el mismo pedido: no se crea un pedido nuevo. */
+  const retryPayment = async () => {
+    if (!stripePaymentOrderId) return;
+    setPaymentLoadError(null);
+    setClientSecret(null);
+    try {
+      const piRes = await apiRequest('/create-payment-intent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: Number(stripePaymentOrderId),
+          amount: total,
+          currency: 'EUR',
+          customerEmail: user?.email || undefined,
+        })
+      });
+      const piData = await piRes.json();
+      if (!piRes.ok) throw new Error(piData.error || 'Error al iniciar la pasarela de pago');
+      const activeKey = getStripeKey(piData.publishableKey);
+      if (!activeKey) throw new Error('Stripe no está configurado.');
+      const promesa = loadStripe(activeKey);
+      promesa.catch(() => setPaymentLoadError('No se ha podido descargar el formulario de pago.'));
+      setStripePromise(promesa);
+      setClientSecret(piData.clientSecret);
+    } catch (err) {
+      setPaymentLoadError(err instanceof Error ? err.message : 'Error de conexión');
     }
   };
 
@@ -1645,6 +1679,8 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                 onSuccess={stripePaymentOnSuccess}
                 onError={(m) => { setPaymentError(m); trackUmami('payment_error', { reason: short(m) }); }}
                 onCancel={() => { trackUmami('payment_cancel'); setShowPaymentModal(false); }}
+                onRetry={retryPayment}
+                loadError={paymentLoadError}
               />
             </Elements>
 
