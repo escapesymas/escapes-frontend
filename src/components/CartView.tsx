@@ -16,6 +16,7 @@ import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import StripePaymentForm from './StripePaymentForm';
 import { IS_STAGING } from '../lib/appEnv';
+import { getStripeKey } from '../lib/stripeKey';
 import OrderSuccessView from './OrderSuccessView';
 import EmptyCartView from './EmptyCartView';
 import KlarnaPlazos from './KlarnaPlazos';
@@ -24,24 +25,7 @@ import KlarnaPlazos from './KlarnaPlazos';
 // Fix: NEVER bake a real publishable key into the bundle. The key MUST come
 // from NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY at build time. If it is missing we
 // surface a clear runtime error instead of silently falling back to a secret.
-const getStripeKey = (overrideKey?: string) => {
-  // Entorno de pruebas: nunca se admite una clave publicable en vivo (pk_live_), venga de donde venga.
-  if (IS_STAGING && ((overrideKey || '').startsWith('pk_live_') || (process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '').startsWith('pk_live_'))) {
-    console.error('[STRIPE] Entorno de pruebas con una clave de Stripe en vivo: bloqueada.');
-    return null;
-  }
-  if (overrideKey && typeof overrideKey === 'string' && overrideKey.startsWith('pk_')) {
-    return overrideKey;
-  }
-  const envKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_STRIPE_TEST_PUBLISHABLE_KEY;
-  if (!envKey || !envKey.startsWith('pk_')) {
-    if (typeof window !== 'undefined') {
-      console.error('[STRIPE] Falta NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY. Configúrala en el build.');
-    }
-    return null;
-  }
-  return envKey;
-};
+// La clave publicable de Stripe sale de lib/stripeKey (la comparten el carrito y «Mis pedidos»).
 
 
 

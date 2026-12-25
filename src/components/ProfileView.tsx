@@ -11,6 +11,7 @@ import RefundRequestPanel from './RefundRequestPanel';
 import OrderMessagesPanel, { awaitsReply } from './OrderMessagesPanel';
 import ProfileUnauthenticated from './ProfileUnauthenticated';
 import AvatarCropModal from './AvatarCropModal';
+import PayOrderModal from './PayOrderModal';
 
 // Lista de emojis predeterminados para avatares rápidos
 const PRESET_EMOJIS = ['🏍️', '🏁', '🛠️', '🏆', '⚡', '😎', '🔥', '🚥'];
@@ -178,6 +179,8 @@ export default function ProfileView() {
 
   // Pedidos
   const [orders, setOrders] = useState<OrderDetail[]>([]);
+  /** Pedido pendiente que se está pagando (25/12/2026: se puede pagar sin repetir la compra). */
+  const [payingOrder, setPayingOrder] = useState<OrderDetail | null>(null);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [ordersError, setOrdersError] = useState('');
   const [showOrders, setShowOrders] = useState(false);
@@ -1076,6 +1079,23 @@ export default function ProfileView() {
               </>
             )}
 
+            {(selectedOrder.status === 'pending' || selectedOrder.status === 'payment_failed') && !payingOrder && (
+              <div className="mb-4 p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl space-y-2">
+                <p className="text-xs font-mono text-foreground font-bold">Este pedido está pendiente de pago</p>
+                <p className="text-[11px] text-text-muted">
+                  Puedes pagarlo ahora sin volver a hacer la compra: se cobra el importe de este pedido
+                  ({eur(selectedOrder.total)}).
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setPayingOrder(selectedOrder)}
+                  className="w-full bg-accent text-slate-950 font-mono font-bold text-xs uppercase tracking-wider py-3 rounded-xl hover:bg-accent-hover transition-colors cursor-pointer"
+                >
+                  Pagar ahora {eur(selectedOrder.total)}
+                </button>
+              </div>
+            )}
+
             <OrderMessagesPanel
               key={`msg-${selectedOrder.id}`}
               order={selectedOrder}
@@ -1103,6 +1123,24 @@ export default function ProfileView() {
             </button>
           </div>
         </div>
+      )}
+
+      {/* Modal de pago de un pedido pendiente */}
+      {payingOrder && (
+        <PayOrderModal
+          orderId={payingOrder.id}
+          orderDate={payingOrder.createdAt}
+          total={payingOrder.total}
+          email={user?.email}
+          items={payingOrder.items.map((it) => ({ productId: it.productId, productName: it.productName, quantity: it.quantity }))}
+          onClose={() => setPayingOrder(null)}
+          onPaid={() => {
+            setPayingOrder(null);
+            setSelectedOrder(null);
+            showToast({ type: 'success', message: 'Pago recibido. Tu pedido está en marcha.' });
+            loadOrders();
+          }}
+        />
       )}
 
       {/* Modal de Imagen de Avatar Ampliada */}
