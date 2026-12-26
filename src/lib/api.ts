@@ -200,6 +200,29 @@ export async function apiVerifyEmail(token: string): Promise<SessionData> {
   return normalizeSession(data);
 }
 
+/** Pide un enlace para crear una contraseña nueva (la respuesta no revela si el email existe). */
+export async function apiForgotPassword(email: string): Promise<string> {
+  const res = await apiFetch(`/auth?action=forgot-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  const data = await res.json().catch(() => ({}));
+  return data.message || 'Si ese correo tiene cuenta, te hemos enviado un enlace.';
+}
+
+/** Crea una contraseña nueva con el token del enlace; devuelve la sesión ya iniciada. */
+export async function apiResetPassword(token: string, password: string): Promise<SessionData> {
+  const res = await apiFetch(`/auth?action=reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, password }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new AuthError(data.error || 'No se ha podido cambiar la contraseña', data.code);
+  return normalizeSession(data);
+}
+
 /** Pide otro enlace de confirmación (la respuesta no revela si el email existe). */
 export async function apiResendVerification(email: string): Promise<string> {
   const res = await apiFetch(`/auth?action=resend-verification`, {

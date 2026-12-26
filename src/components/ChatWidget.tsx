@@ -138,23 +138,9 @@ export default function ChatWidget() {
   const pathname = usePathname();
   const onProductPage = /^\/producto\/[^/]+\/?$/.test(pathname || '');
   const [open, setOpen] = useState(false);
-  const [proactiveBike, setProactiveBike] = useState<string | null>(null);
-  const [dismissedProactive, setDismissedProactive] = useState(false);
-
-  useEffect(() => {
-    if (!isAuthenticated || dismissedProactive) {
-      setProactiveBike(null);
-      return;
-    }
-    try {
-      const bike = localStorage.getItem('tg_selected_bike');
-      if (bike) {
-        const timer = setTimeout(() => setProactiveBike(bike), 45000);
-        return () => clearTimeout(timer);
-      }
-    } catch {}
-    setProactiveBike(null);
-  }, [isAuthenticated, dismissedProactive]);
+  // El aviso «Sugerencia para tu moto» que salía encima del botón a los 45 s se
+  // quitó (26/12/2026): tapaba el contenido de la página y era demasiado
+  // intrusivo. El asistente se abre con su botón, sin mensajes por su cuenta.
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [productsByMessage, setProductsByMessage] = useState<Record<number, ChatProduct[]>>({});
   const [input, setInput] = useState('');
@@ -579,28 +565,6 @@ export default function ChatWidget() {
         role="presentation"
       >
         <div className="relative">
-          {proactiveBike && !open && (
-            <div
-              className="absolute -top-12 right-0 md:-top-10 z-10 w-max max-w-[calc(100vw-2rem)] flex items-center gap-1.5 widget-pop"
-            >
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); setOpen(true); setDismissedProactive(true); }}
-                className="whitespace-nowrap bg-card border border-accent text-foreground text-[10px] font-mono uppercase font-bold px-3 py-1.5 rounded-full shadow-md animate-bounce hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
-                aria-label="Abrir sugerencia del asistente"
-              >
-                💬 Sugerencia para tu {proactiveBike?.split(' ').slice(0, 2).join(' ')}
-              </button>
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); setDismissedProactive(true); }}
-                className="w-6 h-6 flex items-center justify-center rounded-full bg-card border border-card-border text-text-muted hover:text-foreground cursor-pointer shadow-sm text-[10px]"
-                aria-label="Cerrar sugerencia"
-              >
-                ✕
-              </button>
-            </div>
-          )}
           {liveUnread > 0 ? (
             <div className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center pointer-events-none z-10">
               {liveUnread}

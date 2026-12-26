@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { apiLogin, apiRegister, apiVerifyEmail, apiGetProfile, apiUpdateProfile, apiDeleteAccount, SessionData, UserProfile, UserBilling, RegisterResult } from '../lib/api';
+import { apiLogin, apiRegister, apiVerifyEmail, apiResetPassword, apiGetProfile, apiUpdateProfile, apiDeleteAccount, SessionData, UserProfile, UserBilling, RegisterResult } from '../lib/api';
 import { apiRequest } from '../lib/constants';
 import { trackEvent as trackUmami } from '../lib/umami';
 
@@ -26,6 +26,8 @@ interface AuthContextValue extends AuthState {
   ) => Promise<RegisterResult>;
   /** Confirma el email con el token del enlace e inicia sesión. */
   verifyEmail: (token: string) => Promise<void>;
+  /** Crea una contraseña nueva con el token del enlace y deja la sesión iniciada. */
+  resetPassword: (token: string, password: string) => Promise<void>;
   logout: () => void;
   syncGarage: (newGarage: string[]) => Promise<void>;
   /**
@@ -185,6 +187,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await loadProfile(s);
   };
 
+  const resetPassword = async (token: string, password: string) => {
+    const s = await apiResetPassword(token, password);
+    persistSession(s);
+    await loadProfile(s);
+  };
+
   const logout = () => {
     localStorage.removeItem(SESSION_KEY);
     apiRequest('/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
@@ -266,6 +274,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login,
         register,
         verifyEmail,
+        resetPassword,
         logout,
         syncGarage,
         updateProfile,

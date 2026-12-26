@@ -4,12 +4,12 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { isValidRedirect } from '../../lib/constants';
-import { AuthError, apiResendVerification } from '../../lib/api';
+import { AuthError, apiResendVerification, apiForgotPassword } from '../../lib/api';
 import { Bike, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, MailCheck, Gift, Sparkles } from 'lucide-react';
 import Header from '../../components/Header';
 import BottomNav from '../../components/BottomNav';
 
-type Tab = 'login' | 'register';
+type Tab = 'login' | 'register' | 'forgot';
 
 function LoginPageContent() {
   const router = useRouter();
@@ -33,6 +33,10 @@ function LoginPageContent() {
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [showRegPass, setShowRegPass] = useState(false);
   const [showRegConfirmPass, setShowRegConfirmPass] = useState(false);
+
+  // Recuperar contraseña
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotSent, setForgotSent] = useState('');
 
   // UI state
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -135,7 +139,26 @@ function LoginPageContent() {
     }
   };
 
+  /** Pide un enlace para crear una contraseña nueva. La respuesta es siempre la misma. */
+  const handleForgot = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!forgotEmail.trim()) {
+      setError('Escribe el correo de tu cuenta.');
+      return;
+    }
+    setIsSubmitting(true);
+    setError('');
+    try {
+      setForgotSent(await apiForgotPassword(forgotEmail.trim()));
+    } catch {
+      setError('Error de conexión. Inténtalo de nuevo.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const switchTab = (t: Tab) => {
+    setForgotSent('');
     setTab(t);
     setError('');
     setSuccess('');
@@ -272,6 +295,16 @@ function LoginPageContent() {
                       {showLoginPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => { setForgotEmail(loginUsername.includes('@') ? loginUsername : ''); switchTab('forgot'); }}
+                    className="text-[10px] font-mono text-text-muted hover:text-accent underline cursor-pointer"
+                  >
+                    ¿Olvidaste tu contraseña?
+                  </button>
                 </div>
 
                 <button
@@ -462,6 +495,70 @@ function LoginPageContent() {
               </form>
             </>
           )}
+
+          {/* ── FORGOT ── */}
+          {tab === 'forgot' && (
+            <div className="space-y-4">
+              <div>
+                <h2 className="font-mono font-bold text-sm uppercase tracking-wider text-foreground">Recuperar contraseña</h2>
+                <p className="text-xs text-text-muted mt-1">
+                  Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.
+                </p>
+              </div>
+
+              {forgotSent ? (
+                <div className="space-y-3">
+                  <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded text-xs text-emerald-600 dark:text-emerald-400 flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{forgotSent}</span>
+                  </div>
+                  <p className="text-[11px] text-text-muted">
+                    Revisa la bandeja de entrada y la de spam. El enlace caduca en 1 hora y solo se puede usar una vez.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => switchTab('login')}
+                    className="w-full py-2.5 bg-accent text-slate-950 font-mono font-bold text-xs uppercase tracking-wider rounded hover:bg-accent-hover transition-all cursor-pointer"
+                  >
+                    Volver a acceder
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleForgot} className="space-y-3">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="forgot-email" className="text-[10px] font-mono font-bold uppercase tracking-wider text-text-muted">
+                      Correo de tu cuenta
+                    </label>
+                    <input
+                      id="forgot-email"
+                      type="email"
+                      autoComplete="email"
+                      value={forgotEmail}
+                      onChange={(e) => setForgotEmail(e.target.value)}
+                      placeholder="piloto@ejemplo.com"
+                      className="w-full bg-background border border-card-border rounded px-3 py-2.5 text-sm font-mono text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full py-2.5 bg-accent text-slate-950 font-mono font-bold text-xs uppercase tracking-wider rounded hover:bg-accent-hover transition-all disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                    {isSubmitting ? 'Enviando...' : 'Enviar enlace'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => switchTab('login')}
+                    className="w-full py-2 text-[10px] font-mono text-text-muted hover:text-foreground cursor-pointer"
+                  >
+                    Volver a acceder
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+
         </div>
 
         {/* Footer */}
