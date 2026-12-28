@@ -14,6 +14,7 @@ import type { Product } from '../../../types';
 import type { ManufacturerBrandLandingData } from '../../../lib/brandSeo';
 import type { BrandContent } from '../../../lib/brandContent';
 import { useT } from '../../../lib/i18n';
+import { useCategoria } from '../../../lib/i18n/catalogo';
 
 interface Props {
   data: ManufacturerBrandLandingData;
@@ -48,6 +49,7 @@ export default function MarcaLandingClient({
 }: Props) {
   const router = useRouter();
   const t = useT();
+  const categoria = useCategoria();
   const { addToCart } = useCart();
   const [selectedBike, setSelectedBike] = useState('');
   const [searchInput, setSearchInput] = useState(initialQuery);
@@ -196,7 +198,7 @@ export default function MarcaLandingClient({
                         : 'bg-background text-foreground border-card-border hover:border-accent'
                     }`}
                   >
-                    {cat.name} <span className="opacity-70">({cat.count})</span>
+                    {categoria(cat.name)} <span className="opacity-70">({cat.count})</span>
                   </Link>
                 );
               })}
@@ -257,7 +259,7 @@ export default function MarcaLandingClient({
             >
               {SORT_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {t(o.label)}
                 </option>
               ))}
             </select>
@@ -403,7 +405,7 @@ export default function MarcaLandingClient({
                     href={cat.catalogHref}
                     className="px-3 py-1.5 rounded-md bg-card border border-card-border text-xs text-foreground hover:border-accent transition-colors"
                   >
-                    {cat.parentName ? `${cat.parentName} › ${cat.name}` : cat.name}
+                    {cat.parentName ? `${categoria(cat.parentName)} › ${categoria(cat.name)}` : categoria(cat.name)}
                   </Link>
                 ))}
               </div>

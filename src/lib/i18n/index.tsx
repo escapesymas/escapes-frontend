@@ -12,11 +12,13 @@ export type Valores = Record<string, string | number>;
 
 const CLAVE = 'idioma';
 
-const rellenar = (texto: string, valores?: Valores) =>
-  valores ? texto.replace(/\{(\w+)\}/g, (hueco, k) => (k in valores ? String(valores[k]) : hueco)) : texto;
+const rellenar = (texto: string, valores?: Valores, traduceValor: (v: string) => string = (v) => v) =>
+  valores ? texto.replace(/\{(\w+)\}/g, (hueco, k) => (k in valores ? traduceValor(String(valores[k])) : hueco)) : texto;
 
 export function traducir(idioma: Idioma, texto: string, valores?: Valores): string {
-  return rellenar(idioma === 'pt' ? (PT[texto] ?? texto) : texto, valores);
+  if (idioma !== 'pt') return rellenar(texto, valores);
+  // Un valor que sea a su vez un texto del diccionario (p. ej. el plazo de entrega) también se traduce.
+  return rellenar(PT[texto] ?? texto, valores, (v) => PT[v] ?? v);
 }
 
 interface IdiomaContexto {
@@ -25,7 +27,7 @@ interface IdiomaContexto {
   t: (texto: string, valores?: Valores) => string;
 }
 
-const Contexto = createContext<IdiomaContexto>({ idioma: 'es', setIdioma: () => {}, t: rellenar });
+const Contexto = createContext<IdiomaContexto>({ idioma: 'es', setIdioma: () => {}, t: (texto, valores) => rellenar(texto, valores) });
 
 export function IdiomaProvider({ children }: { children: ReactNode }) {
   const [idioma, setEstado] = useState<Idioma>('es');

@@ -35,6 +35,7 @@ import {
 import type { Product } from '../../../../types';
 import type { MotoModelData } from '../../../../lib/motoSeo';
 import { useT } from '../../../../lib/i18n';
+import { useCategoria } from '../../../../lib/i18n/catalogo';
 
 type EnrichedProduct = Product & {
   rootCategoryId?: number;
@@ -55,6 +56,7 @@ const getServerStoredBike = () => '';
 export default function MotoModelClient({ data, faqs }: MotoModelClientProps) {
   const router = useRouter();
   const t = useT();
+  const categoria = useCategoria();
   const { addToCart } = useCart();
   const { user, isAuthenticated, syncGarage } = useAuth();
 
@@ -530,7 +532,7 @@ export default function MotoModelClient({ data, faqs }: MotoModelClientProps) {
                         : 'bg-card border border-card-border text-text-muted hover:text-foreground hover:border-accent/50'
                     }`}
                   >
-                    {cat.name} ({cat.count})
+                    {categoria(cat.name)} ({cat.count})
                   </button>
                 ))}
               </div>
