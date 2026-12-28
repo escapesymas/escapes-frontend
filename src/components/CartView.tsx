@@ -9,7 +9,8 @@ import { trackEvent as trackUmami, short } from '../lib/umami';
 import { useCart, CartItem, CartProductInput } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import Link from 'next/link';
-import { MARKETING_TIERS, MAX_CART_DISCOUNT, FREE_SHIPPING_MIN, DELIVERY_ES, DELIVERY_EU, PHONE_REGEX, POSTCODE_REGEX, getImageUrl, formatOrderNumber, apiRequest } from '../lib/constants';
+import { MARKETING_TIERS, MAX_CART_DISCOUNT, FREE_SHIPPING_MIN, DELIVERY_ES, DELIVERY_EU, PHONE_REGEX, getImageUrl, formatOrderNumber, apiRequest } from '../lib/constants';
+import { PaisEnvio, MENSAJE_DESTINO, paisDeCp, cpCompleto, errorDestino } from '../lib/envio';
 import { Product } from '../types';
 import CartProgressBar from './CartProgressBar';
 import { Elements } from '@stripe/react-stripe-js';
@@ -128,6 +129,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
     address1: user?.billing?.address_1 || '',
     city: user?.billing?.city || '',
     postcode: user?.billing?.postcode || '',
+    country: paisDeCp(user?.billing?.postcode),
     phone: user?.billing?.phone || '',
     nif: user?.billing?.nif || '',
   });
@@ -190,6 +192,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
         address1: firstAddr.address_1,
         city: firstAddr.city,
         postcode: firstAddr.postcode,
+        country: paisDeCp(firstAddr.postcode),
         phone: firstAddr.phone,
         nif: firstAddr.nif || '',
       });
@@ -202,6 +205,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
         address1: user.billing?.address_1 || '',
         city: user.billing?.city || '',
         postcode: user.billing?.postcode || '',
+        country: paisDeCp(user.billing?.postcode),
         phone: user.billing?.phone || '',
         nif: user.billing?.nif || '',
       });
@@ -523,7 +527,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            country: 'ES', // Default country for now
+            country: shippingData.country,
             zipCode: shippingData.postcode,
             subtotalEur: subtotal
           })
@@ -548,7 +552,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
     }, 500);
     
     return () => clearTimeout(timeout);
-  }, [shippingData.postcode, subtotal, isCheckingOut]);
+  }, [shippingData.postcode, shippingData.country, subtotal, isCheckingOut]);
 
   // Marketing Tier Logic
   const getTier = (amount: number) => {
@@ -579,8 +583,9 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
   // Importes del servidor (/api/cart/quote): el mismo cálculo que cobra el pedido,
   // con el impuesto del código postal (Canarias, Ceuta y Melilla sin IVA). El
   // cálculo local de arriba solo se usa hasta que llega la respuesta.
-  const quoteKey = JSON.stringify([cart.map((i) => [i.id, i.quantity]), shippingData.postcode, appliedPromo, proposalAgent]);
-  const [serverQuote, setServerQuote] = useState<{ key: string; subtotal: number; discount: number; discountCapped?: boolean; shipping: number; total: number; taxRate: number; taxLabel: string; belowMinimum?: boolean; minimumMessage?: string | null; promo?: { code: string; valid: boolean; error?: string; note?: string } | null } | null>(null);
+  const quoteKey = JSON.stringify([cart.map((i) => [i.id, i.quantity]), shippingData.postcode, shippingData.country, appliedPromo, proposalAgent]);
+  // `destino`: el servidor dice si el código postal se puede enviar (España peninsular, Baleares y Portugal continental).
+  const [serverQuote, setServerQuote] = useState<{ key: string; subtotal: number; discount: number; discountCapped?: boolean; shipping: number; total: number; taxRate: number; taxLabel: string; belowMinimum?: boolean; minimumMessage?: string | null; destino?: { permitido: boolean; mensaje?: string }; promo?: { code: string; valid: boolean; error?: string; note?: string } | null } | null>(null);
   useEffect(() => {
     if (cart.length === 0) return;
     const ctrl = new AbortController();
@@ -593,8 +598,8 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
             // Precios pactados con el asesor del chat (los aplica el servidor).
             chatProposal: (() => { try { return sessionStorage.getItem('chat_proposal') || undefined; } catch { return undefined; } })(),
             cart: cart.map((i) => ({ id: i.id, quantity: i.quantity })),
-            country: 'ES',
-            postcode: /^\d{5}$/.test((shippingData.postcode || '').trim()) ? shippingData.postcode.trim() : '',
+            country: shippingData.country,
+            postcode: cpCompleto(shippingData.country, shippingData.postcode) ? shippingData.postcode.replace(/\s/g, '') : '',
             promoCode: appliedPromo,
           }),
           signal: ctrl.signal,
@@ -610,6 +615,8 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
     return () => { clearTimeout(t); ctrl.abort(); };
   }, [quoteKey]);
   const quote = serverQuote && serverQuote.key === quoteKey ? serverQuote : null;
+  // Destino no admitido: primero lo que se ve en el formulario (CP de Canarias, Ceuta…) y, si no, lo que diga el servidor.
+  const destinoError = errorDestino(shippingData.country, shippingData.postcode) ?? (quote?.destino && !quote.destino.permitido ? (quote.destino.mensaje ?? MENSAJE_DESTINO) : null);
 
   const isFreeShipping = quote ? quote.shipping === 0 : localFreeShipping;
   const shippingCost = quote ? quote.shipping : baseShippingCost;
@@ -638,9 +645,19 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
 
     // El código postal se acepta con espacios alrededor («28001 »): con el teclado
     // del móvil o al pegar es lo más normal, y antes bloqueaba el checkout.
-    if (!POSTCODE_REGEX.test(shippingData.postcode.trim())) {
-      setOrderError('El código postal debe tener 5 dígitos (ej. 28001).');
+    if (!cpCompleto(shippingData.country, shippingData.postcode)) {
+      setOrderError(shippingData.country === 'PT'
+        ? 'El código postal de Portugal tiene el formato 1000-001.'
+        : 'El código postal debe tener 5 dígitos (ej. 28001).');
       trackUmami('checkout_error', { step: 'formulario', reason: 'codigo_postal' });
+      setIsSubmittingOrder(false);
+      return;
+    }
+    // Destino fuera de la zona de envío (Canarias, Ceuta, Melilla, Madeira, Azores…).
+    const msgDestino = errorDestino(shippingData.country, shippingData.postcode);
+    if (msgDestino) {
+      setOrderError(msgDestino);
+      trackUmami('checkout_error', { step: 'formulario', reason: 'destino' });
       setIsSubmittingOrder(false);
       return;
     }
@@ -894,6 +911,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                         address1: addr.address_1,
                         city: addr.city,
                         postcode: addr.postcode,
+                        country: paisDeCp(addr.postcode),
                         phone: addr.phone,
                         nif: addr.nif || '',
                       });
@@ -925,6 +943,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                       address1: '',
                       city: '',
                       postcode: '',
+                      country: 'ES',
                       phone: '',
                       nif: '',
                     });
@@ -1053,6 +1072,18 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
               />
             </div>
 
+            <div>
+              <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">País</label>
+              <select
+                value={shippingData.country}
+                onChange={(e) => setShippingData({ ...shippingData, country: e.target.value as PaisEnvio })}
+                className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground focus:outline-none focus:border-accent"
+              >
+                <option value="ES">España</option>
+                <option value="PT">Portugal</option>
+              </select>
+            </div>
+
             <div className="grid grid-cols-3 gap-4">
               <div className="col-span-2">
                 <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">Ciudad</label>
@@ -1074,11 +1105,14 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   autoComplete="postal-code"
                   value={shippingData.postcode}
                   onChange={(e) => setShippingData({ ...shippingData, postcode: e.target.value.trim() })}
-                  placeholder="Ej. 28001"
+                  placeholder={shippingData.country === 'PT' ? 'Ej. 1000-001' : 'Ej. 28001'}
                   className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                 />
               </div>
             </div>
+            {destinoError && (
+              <p role="alert" className="text-red-500 text-xs font-mono font-bold">{destinoError}</p>
+            )}
 
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -1088,7 +1122,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   required
                   value={shippingData.phone}
                   onChange={(e) => setShippingData({ ...shippingData, phone: e.target.value })}
-                  placeholder="Ej. 600123456"
+                  placeholder={shippingData.country === 'PT' ? 'Ej. 912345678' : 'Ej. 600123456'}
                   className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                 />
               </div>
@@ -1163,6 +1197,11 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
               </div>
             </div>
 
+            {destinoError && (
+              <p role="alert" className="text-red-500 text-xs font-mono font-bold mt-2 flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5" /> {destinoError}
+              </p>
+            )}
             {orderError && (
               <p className="text-red-500 text-xs font-mono font-bold mt-2 flex items-center gap-1">
                 <AlertCircle className="w-3.5 h-3.5" /> {orderError}
@@ -1213,7 +1252,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
 
             <button
               type="submit"
-              disabled={isSubmittingOrder || !!quote?.belowMinimum}
+              disabled={isSubmittingOrder || !!quote?.belowMinimum || !!destinoError}
               className="w-full bg-accent text-slate-950 font-mono font-bold uppercase tracking-wider py-4 rounded hover:bg-accent-hover transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {isSubmittingOrder ? (
@@ -1386,7 +1425,10 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                       Entrega en {DELIVERY_ES.replace(' laborables', '')}
                     </h4>
                     <p className="text-[9px] text-text-muted leading-tight mt-0.5">
-                      Días laborables en España; {DELIVERY_EU} en el resto de la UE.
+                      Días laborables en España peninsular y Baleares; {DELIVERY_EU} a Portugal.
+                    </p>
+                    <p className="text-[9px] text-text-muted leading-tight mt-0.5">
+                      Solo enviamos a España peninsular, Baleares y Portugal continental.
                     </p>
                   </div>
                 </div>

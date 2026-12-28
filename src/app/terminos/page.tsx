@@ -85,10 +85,10 @@ export default function TerminosPage() {
           <section>
             <h2 className="font-mono text-sm font-bold uppercase text-foreground mb-2">6. Envío y entrega</h2>
             <p>
-              Los plazos de entrega indicados son orientativos y dependen de la disponibilidad del producto y de la dirección de envío. Los pedidos se procesan en un plazo de 24 a 72 horas hábiles tras la confirmación del pago y la entrega estimada es de 5 a 10 días laborables en España y de 6 a 12 días laborables en el resto de la Unión Europea.
+              Los plazos de entrega indicados son orientativos y dependen de la disponibilidad del producto y de la dirección de envío. Los pedidos se procesan en un plazo de 24 a 72 horas hábiles tras la confirmación del pago y la entrega estimada es de 5 a 10 días laborables en España peninsular y Baleares y de 6 a 12 días laborables en Portugal continental.
             </p>
             <p>
-              Escapes y Más envía a la Península Ibérica, Baleares, Canarias, Ceuta, Melilla y a países seleccionados de la Unión Europea. Los gastos y plazos de envío pueden variar según el destino.
+              Escapes y Más envía a España peninsular, Baleares y Portugal continental. No se realizan envíos a Canarias, Ceuta, Melilla, Madeira, Azores, Andorra ni a otros países. Los gastos y plazos de envío pueden variar según el destino.
             </p>
             <p>
               En caso de demora significativa imputable a Escapes y Más, el cliente tendrá derecho a resolver el contrato y obtener el reembolso íntegro de los importes abonados.
@@ -133,7 +133,7 @@ export default function TerminosPage() {
             </p>
           </section>
 
-          <p className="text-foreground/60 italic mt-8">Última actualización: junio de 2026.</p>
+          <p className="text-foreground/60 italic mt-8">Última actualización: 28 de diciembre de 2026.</p>
         </div>
       </main>
     </div>
