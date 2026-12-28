@@ -6,7 +6,7 @@ export const revalidate = 1800;
 
 export { default } from '../../marcas/page';
 
-const titulo = 'Marcas de Escapes, Peças e Equipamento de Mota — Catálogo | Escapes e Mais';
+const titulo = 'Marcas de Escapes, Peças e Equipamento de Mota — Catálogo | Escapes y Más';
 const descripcion =
   'Diretório completo de mais de 200 fabricantes de escapes, travões, kits de transmissão, capacetes e pneus de mota: IXIL, Yasuni, Tecnigas, Yoshimura, Brembo, Arai, AFAM e Michelin.';
 
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     languages: idiomasAlternos('/marcas', '/pt/marcas'),
   },
   openGraph: {
-    title: 'Marcas de Escapes, Peças e Equipamento de Mota | Escapes e Mais',
+    title: 'Marcas de Escapes, Peças e Equipamento de Mota | Escapes y Más',
     description:
       'Explore mais de 200 fabricantes de escapes, peças e acessórios de mota com stock em tempo real, garantia de 3 anos e portes grátis a partir de 200 €.',
     url: `${BASE_URL}/pt/marcas`,

@@ -27,7 +27,7 @@ export async function generateMetadata({
 
   if ('missing' in res) {
     return {
-      title: 'Modelo de mota não encontrado — Escapes e Mais',
+      title: 'Modelo de mota não encontrado — Escapes y Más',
       robots: { index: false, follow: false },
     };
   }
@@ -50,13 +50,13 @@ export async function generateMetadata({
   let description: string;
 
   if (totalPrimaryEscapes > 0) {
-    title = `Escapes ${fullName}${anos} — Silenciosos e Peças | Escapes e Mais`;
+    title = `Escapes ${fullName}${anos} — Silenciosos e Peças | Escapes y Más`;
     description = `Compre escapes completos, silenciosos (homologados e de competição) e ${totalProducts} peças compatíveis com ${fullName}${anos}. Stock real e portes grátis a partir de ${FREE_SHIPPING_MIN} €.`;
   } else if (totalEscapes > 0) {
-    title = `Peças e Acessórios de Escape ${fullName}${anos} | Escapes e Mais`;
+    title = `Peças e Acessórios de Escape ${fullName}${anos} | Escapes y Más`;
     description = `${totalProducts} peças verificadas e acessórios de escape compatíveis com ${fullName}${anos}: travões, motor, transmissão e manutenção. Portes grátis a partir de ${FREE_SHIPPING_MIN} €.`;
   } else {
-    title = `Peças e Acessórios para ${fullName}${anos} | Escapes e Mais`;
+    title = `Peças e Acessórios para ${fullName}${anos} | Escapes y Más`;
     description = `Catálogo de ${totalProducts} peças específicas compatíveis com ${fullName}${anos}. Compatibilidade verificada por ano e portes grátis a partir de ${FREE_SHIPPING_MIN} €.`;
   }
 

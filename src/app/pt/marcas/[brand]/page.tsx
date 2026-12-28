@@ -28,7 +28,7 @@ export async function generateMetadata({
 
   if ('missing' in data || 'redirectTo' in data) {
     return {
-      title: 'Marca não encontrada · Escapes e Mais',
+      title: 'Marca não encontrada · Escapes y Más',
       robots: { index: false, follow: true },
     };
   }
@@ -40,20 +40,14 @@ export async function generateMetadata({
   const rutaPt = `/pt${rutaEs}`;
   const canonical = !filtered && !outOfRange && page > 1 ? `${rutaPt}?page=${page}` : rutaPt;
   const pageSuffix = !filtered && page > 1 ? ` · Página ${page}` : '';
-
-  const topCatsText = brand.topCategories
-    .slice(0, 3)
-    .map((c) => c.name)
-    .join(', ');
-
   const title = brand.isEscapeSpecialist
-    ? `Escapes ${brand.name} para Mota${pageSuffix} — Silenciosos e Coletores | Escapes e Mais`
-    : `${brand.name} Mota${pageSuffix} — Catálogo${topCatsText ? ` (${topCatsText})` : ''} | Escapes e Mais`;
+    ? `Escapes ${brand.name} para Mota${pageSuffix} — Silenciosos e Coletores | Escapes y Más`
+    : `${brand.name} Mota${pageSuffix} — Catálogo | Escapes y Más`;
 
   const modelos = brand.modelCount.toLocaleString('pt-PT');
   const description = brand.isEscapeSpecialist
     ? `Compre escapes completos, silenciosos e coletores ${brand.name} para mota (${modelos} modelos disponíveis). Preços com IVA, stock real e portes grátis a partir de ${FREE_SHIPPING_MIN} €.`
-    : `Catálogo ${brand.name} para mota na Escapes e Mais: ${modelos} modelos${topCatsText ? ` em ${topCatsText.toLowerCase()}` : ''} com preços com IVA, garantia de 3 anos e portes grátis a partir de ${FREE_SHIPPING_MIN} €.`;
+    : `Catálogo ${brand.name} para mota na Escapes y Más: ${modelos} modelos com preços com IVA, garantia de 3 anos e portes grátis a partir de ${FREE_SHIPPING_MIN} €.`;
 
   return {
     title,
@@ -64,7 +58,7 @@ export async function generateMetadata({
       title,
       description,
       url: `${BASE_URL}${canonical}`,
-      siteName: 'Escapes e Mais',
+      siteName: 'Escapes y Más',
       locale: 'pt_PT',
     },
     ...(filtered || outOfRange ? { robots: { index: false, follow: true } } : {}),

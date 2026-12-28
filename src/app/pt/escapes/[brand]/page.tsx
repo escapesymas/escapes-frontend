@@ -16,7 +16,7 @@ export async function generateMetadata({
 
   if ('missing' in res) {
     return {
-      title: 'Marca não encontrada — Escapes e Mais',
+      title: 'Marca não encontrada — Escapes y Más',
       robots: { index: false, follow: false },
     };
   }
@@ -36,12 +36,12 @@ export async function generateMetadata({
       : '';
 
   return {
-    title: `Escapes para ${brand.name} — Silenciosos Homologados e Peças por Modelo | Escapes e Mais`,
+    title: `Escapes para ${brand.name} — Silenciosos Homologados e Peças por Modelo | Escapes y Más`,
     description: `Catálogo de ${escapeMention}peças compatíveis para ${brand.activeModelCount} modelos de ${brand.name}. Escolha o seu modelo e ano com portes grátis a partir de 200 €.`,
     alternates: { canonical: `${BASE_URL}${rutaPt}`, languages: idiomasAlternos(rutaEs, rutaPt) },
     ...(!hasActiveModels ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
-      title: `Escapes e Peças para ${brand.name} | Escapes e Mais`,
+      title: `Escapes e Peças para ${brand.name} | Escapes y Más`,
       description: `Procure o seu modelo de ${brand.name}: escapes completos, silenciosos (homologados e de competição) e peças específicas com stock real.`,
       url: `${BASE_URL}${rutaPt}`,
       type: 'website',

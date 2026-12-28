@@ -51,7 +51,7 @@ export async function generateMetadata({
   const [{ segments = [] }, sp] = await Promise.all([params, searchParams]);
   if (segments[0] === 'buscar') {
     const q = decodeURIComponent(segments[1] || '');
-    return { title: `${q ? `“${q}” · ` : ''}Pesquisar — Escapes e Mais`, robots: { index: false, follow: true } };
+    return { title: `${q ? `“${q}” · ` : ''}Pesquisar — Escapes y Más`, robots: { index: false, follow: true } };
   }
   const cats = await fetchCategories();
   const parent = segments[0] ? cats.find((c) => c.slug === segments[0]) : undefined;
@@ -68,16 +68,16 @@ export async function generateMetadata({
   let title: string;
   let description: string;
   if (copy) {
-    title = `${copy.title}${pageSuffix} | Escapes e Mais`;
+    title = `${copy.title}${pageSuffix} | Escapes y Más`;
     description = copy.description;
   } else if (sub && parent) {
-    title = `${sub.name} · ${parent.name} para Mota${pageSuffix} — Escapes e Mais`;
-    description = `${sub.name} (${parent.name}) para a sua mota: primeiras marcas, preços com IVA, stock em tempo real e portes grátis a partir de 200 € na Escapes e Mais.`;
+    title = `${sub.name} · ${parent.name} para Mota${pageSuffix} — Escapes y Más`;
+    description = `${sub.name} (${parent.name}) para a sua mota: primeiras marcas, preços com IVA, stock em tempo real e portes grátis a partir de 200 € na Escapes y Más.`;
   } else if (parent) {
-    title = `${parent.name} para Mota${pageSuffix} — Catálogo e Promoções | Escapes e Mais`;
-    description = `Compre ${parent.name.toLowerCase()} para mota na Escapes e Mais: preços com IVA incluído, stock em tempo real, garantia de 3 anos e portes grátis a partir de 200 €.`;
+    title = `${parent.name} para Mota${pageSuffix} — Catálogo e Promoções | Escapes y Más`;
+    description = `Compre ${parent.name.toLowerCase()} para mota na Escapes y Más: preços com IVA incluído, stock em tempo real, garantia de 3 anos e portes grátis a partir de 200 €.`;
   } else {
-    title = `Catálogo de Peças, Escapes, Capacetes e Acessórios de Mota${pageSuffix} — Escapes e Mais`;
+    title = `Catálogo de Peças, Escapes, Capacetes e Acessórios de Mota${pageSuffix} — Escapes y Más`;
     description = 'Explore o nosso catálogo completo de peças, escapes, capacetes, travões, pneus e equipamento para mota com portes grátis a partir de 200 €.';
   }
 
@@ -90,7 +90,7 @@ export async function generateMetadata({
       title,
       description,
       url: `${BASE_URL}${canonical}`,
-      siteName: 'Escapes e Mais',
+      siteName: 'Escapes y Más',
       locale: 'pt_PT',
     },
     // Las combinaciones de filtros no se indexan (igual que en la versión española).

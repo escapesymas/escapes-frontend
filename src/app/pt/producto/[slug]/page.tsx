@@ -19,11 +19,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const product = await fetchProductBySlug(slug);
   const sku = product?.sku || slug;
   const traduccion = product && product.id ? await fetchTraduccionProducto(sku) : null;
-  if (!product || product.redirectTo || product.redirectToPath || product.missing || !traduccion?.name) {
+  if (!product || product.redirectTo || product.redirectToPath || product.missing) {
     return {
       title: 'Produto não encontrado · Escapes y Más',
       robots: { index: false, follow: true },
       description: 'Procure escapes e peças para a sua mota na Escapes y Más.',
+    };
+  }
+  // Existe pero aún sin traducir: se titula con su nombre y no se indexa.
+  if (!traduccion?.name) {
+    return {
+      title: `${cleanProductTitle(product.name)} | Escapes y Más`,
+      robots: { index: false, follow: true },
     };
   }
 
