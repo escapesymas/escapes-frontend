@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { MessageSquare, User, Trophy, ChevronRight } from 'lucide-react';
+import { useT } from '../lib/i18n';
 
 interface Thread {
   id: string;
@@ -56,6 +57,7 @@ const THREADS: Thread[] = [
 ];
 
 export default function PaddockFeed({ selectedBike }: PaddockFeedProps) {
+  const t = useT();
   // Ordenar o priorizar hilos relacionados con la marca/moto seleccionada
   const sortedThreads = selectedBike
     ? [...THREADS].sort((a, b) => {
@@ -71,16 +73,16 @@ export default function PaddockFeed({ selectedBike }: PaddockFeedProps) {
       <div className="flex items-center justify-between mb-4 px-4 md:px-0">
         <div>
           <h3 className="text-[10px] font-mono font-bold text-text-muted uppercase tracking-wider">
-            Foro Paddock &mdash; Hilos Candentes
+            {t('Foro Paddock')} &mdash; {t('Hilos Candentes')}
           </h3>
           {selectedBike && (
             <p className="text-[9px] font-mono text-badge-text font-bold uppercase mt-0.5">
-              Priorizando temas de {selectedBike.split(' ')[0]}
+              {t('Priorizando temas de {moto}', { moto: selectedBike.split(' ')[0] })}
             </p>
           )}
         </div>
         <span className="text-[9px] font-mono font-bold uppercase text-accent-text hover:underline cursor-pointer">
-          Ver Paddock
+          {t('Ver Paddock')}
         </span>
       </div>
 
@@ -107,20 +109,20 @@ export default function PaddockFeed({ selectedBike }: PaddockFeedProps) {
                     </div>
                     <div className="flex flex-col">
                       <span className="text-[9px] font-mono font-bold text-foreground leading-none">{thread.author}</span>
-                      <span className="text-[8px] font-mono text-text-muted uppercase tracking-tighter leading-none mt-0.5">{thread.rank}</span>
+                      <span className="text-[8px] font-mono text-text-muted uppercase tracking-tighter leading-none mt-0.5">{t(thread.rank)}</span>
                     </div>
                   </div>
                   <span className="text-[8px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-tag text-tag-text border border-tag-border">
-                    {thread.category}
+                    {t(thread.category)}
                   </span>
                 </div>
 
                 {/* Título e Intro */}
                 <h4 className="font-mono text-xs font-bold uppercase text-foreground hover:text-accent-text cursor-pointer line-clamp-1 mb-1.5 transition-colors">
-                  {thread.title}
+                  {t(thread.title)}
                 </h4>
                 <p className="text-[10px] text-text-muted line-clamp-2 leading-relaxed mb-3">
-                  {thread.excerpt}
+                  {t(thread.excerpt)}
                 </p>
               </div>
 
@@ -128,7 +130,7 @@ export default function PaddockFeed({ selectedBike }: PaddockFeedProps) {
               <div className="pt-3 border-t border-card-border/60 flex items-center justify-between">
                 <div className="flex items-center gap-3 text-[9px] font-mono text-text-muted">
                   <span className="flex items-center gap-1 hover:text-foreground cursor-pointer transition-colors">
-                    <MessageSquare className="w-3 h-3" /> {thread.replies} Respuestas
+                    <MessageSquare className="w-3 h-3" /> {t('{n} Respuestas', { n: thread.replies })}
                   </span>
                   <span className="flex items-center gap-1 hover:text-foreground cursor-pointer transition-colors">
                     <Trophy className="w-3 h-3" /> +{thread.xp} XP

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { FilterOptions } from '../../types';
 import { CatalogUrlState, colorSwatch } from '../../lib/catalogParams';
+import { useT } from '../../lib/i18n';
 
 type Updates = Partial<Pick<CatalogUrlState, 'brands' | 'minPrice' | 'maxPrice' | 'inStock' | 'attrs'>>;
 
@@ -22,10 +23,11 @@ const checkbox = 'rounded border-card-border bg-select-bg text-accent w-3 h-3 po
 const VISIBLE = 12;
 
 function MoreButton({ total, open, onClick }: { total: number; open: boolean; onClick: () => void }) {
+  const t = useT();
   if (total <= VISIBLE) return null;
   return (
     <button type="button" onClick={onClick} className="mt-1.5 text-[10px] font-mono text-accent-text hover:underline bg-transparent border-0 p-0 cursor-pointer text-left">
-      {open ? 'Ver menos' : `Ver todos (${total})`}
+      {open ? t('Ver menos') : t('Ver todos ({n})', { n: total })}
     </button>
   );
 }
@@ -35,6 +37,7 @@ function Count({ n }: { n?: number }) {
 }
 
 export default function CatalogFilters({ options, state, onChange, onClear }: Props) {
+  const t = useT();
   const [brandQuery, setBrandQuery] = useState('');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const toggle = (key: string) => setExpanded((e) => ({ ...e, [key]: !e[key] }));
@@ -78,7 +81,7 @@ export default function CatalogFilters({ options, state, onChange, onClear }: Pr
         const values = visible(`a:${key}`, [...allValues], (v) => (state.attrs[key] || []).includes(v.value));
         return (
         <div key={key}>
-          <h4 className={heading}>{key}</h4>
+          <h4 className={heading}>{t(key)}</h4>
           {key === 'Talla' || key === 'Tamaño' ? (
             <div className="flex flex-wrap gap-1.5">
               {values.map(({ value, count }) => {
@@ -89,7 +92,7 @@ export default function CatalogFilters({ options, state, onChange, onClear }: Pr
                     type="button"
                     onClick={() => toggleAttr(key, value)}
                     aria-pressed={active}
-                    title={count != null ? `${count} modelos` : undefined}
+                    title={count != null ? t('{n} modelos', { n: count }) : undefined}
                     className={`px-2.5 py-1 text-[9px] font-mono font-bold uppercase rounded border transition-all cursor-pointer ${
                       active ? 'bg-accent text-slate-950 border-accent' : 'bg-card text-text-muted border-card-border hover:border-accent hover:text-foreground'
                     }`}
@@ -122,19 +125,19 @@ export default function CatalogFilters({ options, state, onChange, onClear }: Pr
       })}
 
       <div>
-        <h4 className={heading}>Marcas</h4>
+        <h4 className={heading}>{t('Marcas')}</h4>
         {brands.length > 8 && (
           <input
             type="search"
             value={brandQuery}
             onChange={(e) => setBrandQuery(e.target.value)}
-            placeholder="Buscar marca…"
-            aria-label="Buscar marca"
+            placeholder={t('Buscar marca…')}
+            aria-label={t('Buscar marca')}
             className="w-full mb-2 px-2 py-1 text-[10px] font-mono bg-select-bg border border-card-border rounded focus:outline-none focus:border-accent"
           />
         )}
         {brands.length === 0 ? (
-          <p className="text-[10px] font-mono text-text-muted">No hay marcas para estos filtros.</p>
+          <p className="text-[10px] font-mono text-text-muted">{t('No hay marcas para estos filtros.')}</p>
         ) : (
           <div className="flex flex-col gap-1.5 max-h-52 overflow-y-auto pr-1 no-scrollbar">
             {visible('brands', brands, (b) => state.brands.includes(b)).map((brand) => {
@@ -153,7 +156,7 @@ export default function CatalogFilters({ options, state, onChange, onClear }: Pr
       </div>
 
       <div>
-        <h4 className={heading}>Precio (€)</h4>
+        <h4 className={heading}>{t('Precio (€)')}</h4>
         <form
           className="flex items-center gap-1.5"
           onSubmit={(e) => {
@@ -164,14 +167,14 @@ export default function CatalogFilters({ options, state, onChange, onClear }: Pr
           <input
             type="number" inputMode="numeric" min={0} value={minInput}
             onChange={(e) => setMinInput(e.target.value)}
-            placeholder={String(options?.price_min ?? 0)} aria-label="Precio mínimo"
+            placeholder={String(options?.price_min ?? 0)} aria-label={t('Precio mínimo')}
             className="w-full px-2 py-1 text-[10px] font-mono bg-select-bg border border-card-border rounded focus:outline-none focus:border-accent"
           />
           <span className="text-text-muted text-[10px]">–</span>
           <input
             type="number" inputMode="numeric" min={0} value={maxInput}
             onChange={(e) => setMaxInput(e.target.value)}
-            placeholder={String(options?.price_max ?? '')} aria-label="Precio máximo"
+            placeholder={String(options?.price_max ?? '')} aria-label={t('Precio máximo')}
             className="w-full px-2 py-1 text-[10px] font-mono bg-select-bg border border-card-border rounded focus:outline-none focus:border-accent"
           />
           <button type="submit" className="px-2 py-1 text-[9px] font-mono font-bold uppercase rounded bg-accent text-slate-950 cursor-pointer">
@@ -182,7 +185,7 @@ export default function CatalogFilters({ options, state, onChange, onClear }: Pr
 
       <button type="button" onClick={() => onChange({ inStock: !state.inStock })} aria-pressed={state.inStock} className={checkRow}>
         <input type="checkbox" checked={state.inStock} readOnly tabIndex={-1} className={checkbox} />
-        Solo con stock
+        {t('Solo con stock')}
       </button>
 
       <button
@@ -190,7 +193,7 @@ export default function CatalogFilters({ options, state, onChange, onClear }: Pr
         onClick={onClear}
         className="w-full py-1 text-[9px] font-mono font-bold uppercase tracking-wider text-center text-text-muted hover:text-foreground border border-dashed border-card-border rounded bg-transparent cursor-pointer"
       >
-        Limpiar filtros
+        {t('Limpiar filtros')}
       </button>
     </div>
   );

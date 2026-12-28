@@ -9,6 +9,8 @@ import { getBreadcrumbSchema, getItemListSchema, jsonLd } from '../../../compone
 import { effectivePrice } from '../../../lib/pricing';
 import { fetchBrandsDirectory, POPULAR_FOOTER_MANUFACTURER_BRANDS } from '../../../lib/brandSeo';
 
+import { T } from '../../../lib/i18n/T';
+
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
@@ -321,7 +323,7 @@ export default async function CatalogPage({
           <div className="flex justify-center items-center h-screen bg-background">
             <div className="flex flex-col items-center gap-4">
               <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs font-mono text-text-muted">Cargando catálogo...</p>
+              <p className="text-xs font-mono text-text-muted"><T texto="Cargando catálogo..." /></p>
             </div>
           </div>
         }
@@ -343,9 +345,9 @@ export default async function CatalogPage({
       {categoryCopy && (
         <section aria-labelledby="categoria-texto" className="max-w-[1400px] w-full mx-auto px-4 pb-16 -mt-6 flex flex-col gap-3">
           <h2 id="categoria-texto" className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
-            {categoryCopy.heading}
+            <T texto={categoryCopy.heading} />
           </h2>
-          <p className="text-sm text-text-muted leading-relaxed max-w-3xl">{categoryCopy.text}</p>
+          <p className="text-sm text-text-muted leading-relaxed max-w-3xl"><T texto={categoryCopy.text} /></p>
           <div className="flex flex-wrap gap-2">
             {categoryCopy.brands.map((b) => (
               <Link

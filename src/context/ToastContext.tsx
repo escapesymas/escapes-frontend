@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
+import { useT } from '../lib/i18n';
 
 export interface ToastAction {
   label: string;
@@ -51,6 +52,7 @@ function ToastProgress({ duration }: { duration: number }) {
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const t = useT();
   const [toasts, setToasts] = useState<Toast[]>([]);
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
@@ -109,13 +111,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 toast.type === 'info' ? 'bg-blue-400' :
                 'bg-accent'
               }`} />
-              <span className="flex-1 text-white">{toast.message}</span>
+              <span className="flex-1 text-white">{t(toast.message)}</span>
               {toast.action && (
                 <button
                   onClick={() => { toast.action!.onClick(); dismissToast(toast.id); }}
                   className="bg-accent text-slate-950 font-mono font-bold uppercase text-[10px] px-3 py-1.5 rounded hover:bg-accent-hover transition-colors cursor-pointer shrink-0"
                 >
-                  {toast.action.label}
+                  {t(toast.action.label)}
                 </button>
               )}
               <button

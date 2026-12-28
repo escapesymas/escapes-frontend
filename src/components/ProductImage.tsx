@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { Package } from 'lucide-react';
+import { useT } from '../lib/i18n';
 
 interface ProductImageProps {
   src: string;
@@ -31,6 +32,7 @@ export default function ProductImage({
   src, alt, className = '', wrapperClassName = '', priority,
   srcDesktop, srcMobile, srcCardDesktop, srcCardMobile,
 }: ProductImageProps) {
+  const t = useT();
   const [failed, setFailed] = useState(false);
   // Si la imagen ya falló antes de hidratar (SSR + carga prioritaria), React no
   // recibe el onError: se comprueba tras montar.
@@ -52,7 +54,7 @@ export default function ProductImage({
         <div className="w-16 h-16 rounded bg-icon-box flex items-center justify-center border border-card-border">
           <Package className="w-8 h-8 text-text-muted" />
         </div>
-        <span className="text-[9px] font-mono uppercase text-text-muted">Imagen no disponible</span>
+        <span className="text-[9px] font-mono uppercase text-text-muted">{t('Imagen no disponible')}</span>
       </div>
     );
   }

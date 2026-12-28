@@ -8,6 +8,7 @@ import { AuthError, apiResendVerification, apiForgotPassword } from '../../lib/a
 import { Bike, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, MailCheck, Gift, Sparkles } from 'lucide-react';
 import Header from '../../components/Header';
 import BottomNav from '../../components/BottomNav';
+import { useT } from '../../lib/i18n';
 
 type Tab = 'login' | 'register' | 'forgot';
 
@@ -15,6 +16,7 @@ function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login, register, isAuthenticated, isLoading: authLoading } = useAuth();
+  const t = useT();
 
   const [tab, setTab] = useState<Tab>('login');
 
@@ -53,7 +55,7 @@ function LoginPageContent() {
       setResendMsg(await apiResendVerification(pendingEmail));
       setResendState('sent');
     } catch (err) {
-      setResendMsg(err instanceof Error ? err.message : 'No se pudo reenviar el correo.');
+      setResendMsg(err instanceof Error ? t(err.message) : t('No se pudo reenviar el correo.'));
       setResendState('idle');
     }
   };
@@ -70,14 +72,14 @@ function LoginPageContent() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!loginUsername.trim() || !loginPassword.trim()) {
-      setError('Completa todos los campos.');
+      setError(t('Completa todos los campos.'));
       return;
     }
     setIsSubmitting(true);
     setError('');
     try {
       await login(loginUsername.trim(), loginPassword);
-      setSuccess('¡Sesión iniciada!');
+      setSuccess(t('¡Sesión iniciada!'));
       setTimeout(() => router.replace(isValidRedirect(searchParams.get('from'))), 600);
     } catch (err) {
       if (err instanceof AuthError && err.code === 'email_not_verified') {
@@ -85,7 +87,7 @@ function LoginPageContent() {
         setResendState('idle');
         setResendMsg('');
       }
-      setError(err instanceof Error ? err.message : 'Error al iniciar sesión.');
+      setError(err instanceof Error ? t(err.message) : t('Error al iniciar sesión.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -102,15 +104,15 @@ function LoginPageContent() {
       !regPassword.trim() ||
       !regConfirmPassword.trim()
     ) {
-      setError('Por favor, completa todos los campos.');
+      setError(t('Por favor, completa todos los campos.'));
       return;
     }
     if (regPassword.length < 8) {
-      setError('La contraseña debe tener al menos 8 caracteres.');
+      setError(t('La contraseña debe tener al menos 8 caracteres.'));
       return;
     }
     if (regPassword !== regConfirmPassword) {
-      setError('Las contraseñas no coinciden.');
+      setError(t('Las contraseñas no coinciden.'));
       return;
     }
     setIsSubmitting(true);
@@ -130,10 +132,10 @@ function LoginPageContent() {
       setLoginPassword('');
       setPendingEmail(r.email);
       setResendState('idle');
-      setResendMsg(r.emailSent ? '' : 'No hemos podido enviar el correo ahora mismo: pulsa «Reenviar correo» en unos minutos.');
+      setResendMsg(r.emailSent ? '' : t('No hemos podido enviar el correo ahora mismo: pulsa «Reenviar correo» en unos minutos.'));
       setSuccess('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al crear la cuenta.');
+      setError(err instanceof Error ? t(err.message) : t('Error al crear la cuenta.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -143,7 +145,7 @@ function LoginPageContent() {
   const handleForgot = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!forgotEmail.trim()) {
-      setError('Escribe el correo de tu cuenta.');
+      setError(t('Escribe el correo de tu cuenta.'));
       return;
     }
     setIsSubmitting(true);
@@ -151,15 +153,15 @@ function LoginPageContent() {
     try {
       setForgotSent(await apiForgotPassword(forgotEmail.trim()));
     } catch {
-      setError('Error de conexión. Inténtalo de nuevo.');
+      setError(t('Error de conexión. Inténtalo de nuevo.'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const switchTab = (t: Tab) => {
+  const switchTab = (tb: Tab) => {
     setForgotSent('');
-    setTab(t);
+    setTab(tb);
     setError('');
     setSuccess('');
     setPendingEmail(null);
@@ -184,7 +186,7 @@ function LoginPageContent() {
       <div className="bg-accent/10 border-b border-accent/30 px-4 py-2.5 flex items-center justify-center gap-2 text-xs text-center">
         <span className="font-mono uppercase tracking-wider text-accent font-bold">🤖</span>
         <span className="text-foreground/80">
-          Con tu cuenta accedes al <strong>asistente IA 24/7</strong> para preguntas sobre catálogo, pedidos y soporte.
+          {t('Con tu cuenta accedes al')} <strong>{t('asistente IA 24/7')}</strong> {t('para preguntas sobre catálogo, pedidos y soporte.')}
         </span>
       </div>
 
@@ -202,7 +204,7 @@ function LoginPageContent() {
                   : 'bg-card text-text-muted hover:text-foreground'
               }`}
             >
-              Acceder
+              {t('Acceder')}
             </button>
             <button
               id="tab-register"
@@ -213,7 +215,7 @@ function LoginPageContent() {
                   : 'bg-card text-text-muted hover:text-foreground'
               }`}
             >
-              Crear cuenta
+              {t('Crear cuenta')}
             </button>
           </div>
 
@@ -223,7 +225,7 @@ function LoginPageContent() {
             {error && (
               <div className="mb-4 flex items-start gap-2 text-red-400 bg-red-950/30 border border-red-800/40 rounded px-3 py-2">
                 <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                <p className="text-xs font-mono">{error}</p>
+                <p className="text-xs font-mono">{t(error)}</p>
               </div>
             )}
             {pendingEmail && (
@@ -231,7 +233,7 @@ function LoginPageContent() {
                 <div className="flex items-start gap-2">
                   <MailCheck className="w-4 h-4 mt-0.5 flex-shrink-0 text-accent-text" />
                   <p className="text-xs">
-                    Te hemos enviado un correo a <strong>{pendingEmail}</strong>. Pulsa el enlace para confirmar tu email y activar la cuenta (caduca en 24 h). Mira también en la carpeta de spam.
+                    {t('Te hemos enviado un correo a')} <strong>{pendingEmail}</strong>. {t('Pulsa el enlace para confirmar tu email y activar la cuenta (caduca en 24 h). Mira también en la carpeta de spam.')}
                   </p>
                 </div>
                 <div className="flex items-center gap-3 pl-6">
@@ -241,16 +243,16 @@ function LoginPageContent() {
                     disabled={resendState !== 'idle'}
                     className="text-xs font-semibold underline disabled:no-underline disabled:opacity-60 cursor-pointer"
                   >
-                    {resendState === 'sending' ? 'Enviando…' : resendState === 'sent' ? 'Correo reenviado' : 'Reenviar correo'}
+                    {resendState === 'sending' ? t('Enviando…') : resendState === 'sent' ? t('Correo reenviado') : t('Reenviar correo')}
                   </button>
-                  {resendMsg && <span className="text-[11px] text-text-muted">{resendMsg}</span>}
+                  {resendMsg && <span className="text-[11px] text-text-muted">{t(resendMsg)}</span>}
                 </div>
               </div>
             )}
             {success && (
               <div className="mb-4 flex items-start gap-2 text-emerald-400 bg-emerald-950/30 border border-emerald-800/40 rounded px-3 py-2">
                 <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                <p className="text-xs font-mono">{success}</p>
+                <p className="text-xs font-mono">{t(success)}</p>
               </div>
             )}
 
@@ -259,7 +261,7 @@ function LoginPageContent() {
               <form onSubmit={handleLogin} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="login-username" className="text-[10px] font-mono font-bold uppercase tracking-wider text-text-muted">
-                    Email o usuario
+                    {t('Email o usuario')}
                   </label>
                   <input
                     id="login-username"
@@ -274,7 +276,7 @@ function LoginPageContent() {
 
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="login-password" className="text-[10px] font-mono font-bold uppercase tracking-wider text-text-muted">
-                    Contraseña
+                    {t('Contraseña')}
                   </label>
                   <div className="relative">
                     <input
@@ -290,7 +292,7 @@ function LoginPageContent() {
                       type="button"
                       onClick={() => setShowLoginPass(v => !v)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground transition-colors cursor-pointer"
-                      aria-label={showLoginPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      aria-label={showLoginPass ? t('Ocultar contraseña') : t('Mostrar contraseña')}
                     >
                       {showLoginPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -303,7 +305,7 @@ function LoginPageContent() {
                     onClick={() => { setForgotEmail(loginUsername.includes('@') ? loginUsername : ''); switchTab('forgot'); }}
                     className="text-[10px] font-mono text-text-muted hover:text-accent underline cursor-pointer"
                   >
-                    ¿Olvidaste tu contraseña?
+                    {t('¿Olvidaste tu contraseña?')}
                   </button>
                 </div>
 
@@ -314,7 +316,7 @@ function LoginPageContent() {
                   className="mt-2 w-full py-2.5 bg-accent text-slate-950 font-mono font-bold text-xs uppercase tracking-wider rounded hover:bg-accent-hover active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                  {isSubmitting ? 'Entrando...' : 'Iniciar sesión'}
+                  {isSubmitting ? t('Entrando...') : t('Iniciar sesión')}
                 </button>
               </form>
             )}
@@ -328,18 +330,18 @@ function LoginPageContent() {
                       <Gift className="w-3.5 h-3.5 stroke-[2.5]" />
                     </span>
                     <span className="font-mono font-bold text-xs uppercase tracking-wider text-foreground">
-                      5% DTO en tu primera compra
+                      {t('5% DTO en tu primera compra')}
                     </span>
                   </div>
                   <p className="text-[11px] text-text-muted leading-relaxed">
-                    Crea tu cuenta gratis hoy y activa el cupón <strong className="text-foreground font-mono bg-background px-1.5 py-0.5 rounded border border-card-border">BIENVENIDA5</strong> en tu primer pedido.
+                    {t('Crea tu cuenta gratis hoy y activa el cupón')} <strong className="text-foreground font-mono bg-background px-1.5 py-0.5 rounded border border-card-border">BIENVENIDA5</strong> {t('en tu primer pedido.')}
                   </p>
                   <div className="pt-1.5 border-t border-accent/20 flex flex-col gap-1 text-[10px] font-mono text-text-muted">
                     <span className="flex items-center gap-1.5 text-foreground">
-                      ✓ Guarda tu moto en Mi Garaje y filtra compatibilidad automática.
+                      ✓ {t('Guarda tu moto en Mi Garaje y filtra compatibilidad automática.')}
                     </span>
                     <span className="flex items-center gap-1.5 text-foreground">
-                      ✓ Historial de pedidos y seguimiento de envíos en tiempo real.
+                      ✓ {t('Historial de pedidos y seguimiento de envíos en tiempo real.')}
                     </span>
                   </div>
                 </div>
@@ -347,7 +349,7 @@ function LoginPageContent() {
                 <form onSubmit={handleRegister} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="reg-username" className="text-[10px] font-mono font-bold uppercase tracking-wider text-text-muted">
-                    Nombre de usuario *
+                    {t('Nombre de usuario *')}
                   </label>
                   <input
                     id="reg-username"
@@ -363,7 +365,7 @@ function LoginPageContent() {
 
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="reg-email" className="text-[10px] font-mono font-bold uppercase tracking-wider text-text-muted">
-                    Email *
+                    {t('Email *')}
                   </label>
                   <input
                     id="reg-email"
@@ -380,7 +382,7 @@ function LoginPageContent() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="reg-firstname" className="text-[10px] font-mono font-bold uppercase tracking-wider text-text-muted">
-                      Nombre *
+                      {t('Nombre *')}
                     </label>
                     <input
                       id="reg-firstname"
@@ -395,7 +397,7 @@ function LoginPageContent() {
 
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="reg-lastname" className="text-[10px] font-mono font-bold uppercase tracking-wider text-text-muted">
-                      Apellidos *
+                      {t('Apellidos *')}
                     </label>
                     <input
                       id="reg-lastname"
@@ -411,7 +413,7 @@ function LoginPageContent() {
 
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="reg-phone" className="text-[10px] font-mono font-bold uppercase tracking-wider text-text-muted">
-                    Teléfono *
+                    {t('Teléfono *')}
                   </label>
                   <input
                     id="reg-phone"
@@ -426,7 +428,7 @@ function LoginPageContent() {
 
                  <div className="flex flex-col gap-1.5">
                   <label htmlFor="reg-password" className="text-[10px] font-mono font-bold uppercase tracking-wider text-text-muted">
-                    Contraseña *
+                    {t('Contraseña *')}
                   </label>
                   <div className="relative">
                     <input
@@ -436,14 +438,14 @@ function LoginPageContent() {
                       required
                       value={regPassword}
                       onChange={e => setRegPassword(e.target.value)}
-                      placeholder="Mínimo 8 caracteres"
+                      placeholder={t('Mínimo 8 caracteres')}
                       className="w-full bg-background border border-card-border rounded px-3 py-2.5 text-sm font-mono text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors pr-10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowRegPass(v => !v)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground transition-colors cursor-pointer"
-                      aria-label={showRegPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      aria-label={showRegPass ? t('Ocultar contraseña') : t('Mostrar contraseña')}
                     >
                       {showRegPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -452,7 +454,7 @@ function LoginPageContent() {
 
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="reg-confirm-password" className="text-[10px] font-mono font-bold uppercase tracking-wider text-text-muted">
-                    Confirmar Contraseña *
+                    {t('Confirmar Contraseña *')}
                   </label>
                   <div className="relative">
                     <input
@@ -462,14 +464,14 @@ function LoginPageContent() {
                       required
                       value={regConfirmPassword}
                       onChange={e => setRegConfirmPassword(e.target.value)}
-                      placeholder="Repite tu contraseña"
+                      placeholder={t('Repite tu contraseña')}
                       className="w-full bg-background border border-card-border rounded px-3 py-2.5 text-sm font-mono text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-accent transition-colors pr-10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowRegConfirmPass(v => !v)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground transition-colors cursor-pointer"
-                      aria-label={showRegConfirmPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      aria-label={showRegConfirmPass ? t('Ocultar contraseña') : t('Mostrar contraseña')}
                     >
                       {showRegConfirmPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -477,10 +479,10 @@ function LoginPageContent() {
                 </div>
 
                 <p className="text-[10px] text-text-muted font-mono leading-relaxed">
-                  Al registrarte aceptas nuestros{' '}
-                  <a href="/terminos" className="text-accent hover:underline">términos de uso</a>{' '}
-                  y{' '}
-                  <a href="/privacidad" className="text-accent hover:underline">política de privacidad</a>.
+                  {t('Al registrarte aceptas nuestros')}{' '}
+                  <a href="/terminos" className="text-accent hover:underline">{t('términos de uso')}</a>{' '}
+                  {t('y')}{' '}
+                  <a href="/privacidad" className="text-accent hover:underline">{t('política de privacidad')}</a>.
                 </p>
 
                 <button
@@ -490,7 +492,7 @@ function LoginPageContent() {
                   className="mt-1 w-full py-2.5 bg-accent text-slate-950 font-mono font-bold text-xs uppercase tracking-wider rounded hover:bg-accent-hover active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                  {isSubmitting ? 'Creando cuenta...' : 'Crear cuenta gratis'}
+                  {isSubmitting ? t('Creando cuenta...') : t('Crear cuenta gratis')}
                 </button>
               </form>
             </>
@@ -500,9 +502,9 @@ function LoginPageContent() {
           {tab === 'forgot' && (
             <div className="space-y-4">
               <div>
-                <h2 className="font-mono font-bold text-sm uppercase tracking-wider text-foreground">Recuperar contraseña</h2>
+                <h2 className="font-mono font-bold text-sm uppercase tracking-wider text-foreground">{t('Recuperar contraseña')}</h2>
                 <p className="text-xs text-text-muted mt-1">
-                  Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.
+                  {t('Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.')}
                 </p>
               </div>
 
@@ -510,24 +512,24 @@ function LoginPageContent() {
                 <div className="space-y-3">
                   <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded text-xs text-emerald-600 dark:text-emerald-400 flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                    <span>{forgotSent}</span>
+                    <span>{t(forgotSent)}</span>
                   </div>
                   <p className="text-[11px] text-text-muted">
-                    Revisa la bandeja de entrada y la de spam. El enlace caduca en 1 hora y solo se puede usar una vez.
+                    {t('Revisa la bandeja de entrada y la de spam. El enlace caduca en 1 hora y solo se puede usar una vez.')}
                   </p>
                   <button
                     type="button"
                     onClick={() => switchTab('login')}
                     className="w-full py-2.5 bg-accent text-slate-950 font-mono font-bold text-xs uppercase tracking-wider rounded hover:bg-accent-hover transition-all cursor-pointer"
                   >
-                    Volver a acceder
+                    {t('Volver a acceder')}
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleForgot} className="space-y-3">
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="forgot-email" className="text-[10px] font-mono font-bold uppercase tracking-wider text-text-muted">
-                      Correo de tu cuenta
+                      {t('Correo de tu cuenta')}
                     </label>
                     <input
                       id="forgot-email"
@@ -545,14 +547,14 @@ function LoginPageContent() {
                     className="w-full py-2.5 bg-accent text-slate-950 font-mono font-bold text-xs uppercase tracking-wider rounded hover:bg-accent-hover transition-all disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                    {isSubmitting ? 'Enviando...' : 'Enviar enlace'}
+                    {isSubmitting ? t('Enviando...') : t('Enviar enlace')}
                   </button>
                   <button
                     type="button"
                     onClick={() => switchTab('login')}
                     className="w-full py-2 text-[10px] font-mono text-text-muted hover:text-foreground cursor-pointer"
                   >
-                    Volver a acceder
+                    {t('Volver a acceder')}
                   </button>
                 </form>
               )}
@@ -564,14 +566,14 @@ function LoginPageContent() {
         {/* Footer */}
         <p className="text-center text-[10px] text-text-muted font-mono mt-4">
           {tab === 'login' ? (
-            <>¿Aún no tienes cuenta?{' '}
+            <>{t('¿Aún no tienes cuenta?')}{' '}
               <button onClick={() => switchTab('register')} className="text-accent hover:underline cursor-pointer font-bold">
-                Regístrate y llévate un 5% de descuento →
+                {t('Regístrate y llévate un 5% de descuento →')}
               </button>
             </>
           ) : (
-            <>¿Ya tienes cuenta?{' '}
-              <button onClick={() => switchTab('login')} className="text-accent hover:underline cursor-pointer font-bold">Inicia sesión</button>
+            <>{t('¿Ya tienes cuenta?')}{' '}
+              <button onClick={() => switchTab('login')} className="text-accent hover:underline cursor-pointer font-bold">{t('Inicia sesión')}</button>
             </>
           )}
         </p>

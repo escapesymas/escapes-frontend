@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 import { apiRequest } from '../lib/constants';
+import { useT } from '../lib/i18n';
 import type { Product } from '../types';
 
 /** Lo mínimo para añadir al carrito: un producto completo o una variante. */
@@ -67,6 +68,7 @@ const CartContext = createContext<CartContextValue | null>(null);
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const { showToast } = useToast();
+  const t = useT();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [cartEmail, setCartEmailState] = useState('');
@@ -287,7 +289,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       ];
     });
 
-    showToast({ message: `Añadido al carrito: ${itemTitle}`, type: 'success' });
+    showToast({ message: t('Añadido al carrito: {producto}', { producto: itemTitle }), type: 'success' });
 
     if (typeof window !== 'undefined') {
       const finalPrice = product.salePrice != null && product.salePrice > 0 && product.salePrice < product.price
@@ -320,10 +322,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (removed) {
       setLastRemovedItem(removed);
       showToast({
-        message: 'Producto eliminado',
+        message: t('Producto eliminado'),
         type: 'info',
         duration: 5000,
-        action: { label: 'Deshacer', onClick: () => {
+        action: { label: t('Deshacer'), onClick: () => {
           setCart((prev) => [...prev, removed]);
           setLastRemovedItem(null);
         }},
@@ -362,7 +364,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (!lastRemovedItem) return;
     setCart((prev) => [...prev, lastRemovedItem]);
     setLastRemovedItem(null);
-    showToast({ message: `Restaurado: ${lastRemovedItem.title}`, type: 'success' });
+    showToast({ message: t('Restaurado: {producto}', { producto: lastRemovedItem.title }), type: 'success' });
   };
 
   /** Corrige los precios con los que cobra el servidor (/api/cart/quote). */

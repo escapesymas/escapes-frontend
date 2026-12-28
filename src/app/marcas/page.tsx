@@ -46,6 +46,8 @@ const MARCAS_FAQS = [
   {
     question: '¿Cuánto cuesta el envío al comprar productos de cualquier marca?',
     answer: `El envío a España peninsular tiene una tarifa plana de ${SHIPPING_COST.toFixed(2).replace('.', ',')} € y es gratis en todos los pedidos a partir de ${FREE_SHIPPING_MIN} € (puedes combinar artículos de distintas marcas en el mismo carrito). El plazo de entrega es de ${DELIVERY_ES}.`,
+    plantilla: 'El envío a España peninsular tiene una tarifa plana de {envio} € y es gratis en todos los pedidos a partir de {gratis} € (puedes combinar artículos de distintas marcas en el mismo carrito). El plazo de entrega es de {plazo}.',
+    valores: { envio: SHIPPING_COST.toFixed(2).replace('.', ','), gratis: FREE_SHIPPING_MIN, plazo: DELIVERY_ES },
   },
 ];
 

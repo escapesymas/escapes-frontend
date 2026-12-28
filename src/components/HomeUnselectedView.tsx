@@ -8,6 +8,7 @@ import BrandCarousel from './BrandCarousel';
 import FeaturedProductsList from './FeaturedProductsList';
 import { Product } from '../types';
 import { POPULAR_HOME_MOTOS } from '../lib/motoSeo';
+import { useT } from '../lib/i18n';
 
 interface HomeUnselectedViewProps {
   onOpenSelector: () => void;
@@ -66,6 +67,7 @@ export default function HomeUnselectedView({
   onAddToCart,
   onNotifyMe,
 }: HomeUnselectedViewProps) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-14 py-0 md:py-4 -mt-2 md:mt-0 max-w-5xl mx-auto w-full">
       {/* ── 1. HERO PANTALLA AJUSTADA ── */}
@@ -77,14 +79,14 @@ export default function HomeUnselectedView({
 
           <div className="relative z-10 flex flex-col items-center max-w-2xl mx-auto my-auto py-4 sm:py-8">
             <h1 className="font-mono font-black uppercase tracking-tight text-3xl sm:text-5xl lg:text-6xl text-foreground mb-4 sm:mb-6 leading-none">
-              TU MOTO. <br />
+              {t('TU MOTO.')} <br />
               <span className="text-accent-text bg-gradient-to-r from-accent via-amber-300 to-accent bg-clip-text text-transparent">
-                TU IDENTIDAD.
+                {t('TU IDENTIDAD.')}
               </span>
             </h1>
 
             <p className="text-text-muted text-xs sm:text-base font-sans max-w-md mb-6 sm:mb-10 leading-relaxed">
-              Verificamos tu modelo antes de enviar cualquier pieza. Cero errores de compatibilidad.
+              {t('Verificamos tu modelo antes de enviar cualquier pieza. Cero errores de compatibilidad.')}
             </p>
 
             <button
@@ -92,13 +94,13 @@ export default function HomeUnselectedView({
               className="group relative inline-flex items-center gap-3 px-7 sm:px-9 py-3.5 sm:py-4.5 bg-accent text-slate-950 font-mono font-bold text-xs sm:text-sm uppercase tracking-widest rounded-xl hover:bg-accent-hover active:scale-95 transition-all shadow-xl shadow-accent/25 hover:shadow-accent/40 cursor-pointer overflow-hidden"
             >
               <Bike className="w-4 sm:w-5 h-4 sm:h-5 group-hover:rotate-12 transition-transform duration-300" />
-              <span>SELECCIONAR MI MOTO</span>
+              <span>{t('SELECCIONAR MI MOTO')}</span>
               <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </button>
           </div>
 
           <div className="relative z-10 flex flex-col items-center opacity-50 animate-bounce pb-2 sm:pb-4">
-            <span className="text-[9px] font-mono uppercase tracking-widest text-text-muted mb-1">Baja para explorar</span>
+            <span className="text-[9px] font-mono uppercase tracking-widest text-text-muted mb-1">{t('Baja para explorar')}</span>
             <ChevronDown className="w-4 h-4 text-accent" />
           </div>
         </section>
@@ -118,10 +120,10 @@ export default function HomeUnselectedView({
               </div>
               <div>
                 <h3 className="font-mono font-bold text-lg uppercase text-foreground mb-1 group-hover:text-accent-text transition-colors">
-                  ESCAPES & ITV
+                  {t('ESCAPES & ITV')}
                 </h3>
                 <p className="text-text-muted text-xs sm:text-sm font-sans leading-relaxed max-w-lg">
-                  Escapes homologados y de competición. Consulta la homologación en cada ficha o pregúntanos antes de comprar.
+                  {t('Escapes homologados y de competición. Consulta la homologación en cada ficha o pregúntanos antes de comprar.')}
                 </p>
               </div>
             </div>
@@ -141,10 +143,10 @@ export default function HomeUnselectedView({
               </div>
               <div>
                 <h3 className="font-mono font-bold text-lg uppercase text-foreground mb-1 group-hover:text-accent-text transition-colors">
-                  TRANSMISIÓN
+                  {t('TRANSMISIÓN')}
                 </h3>
                 <p className="text-text-muted text-xs sm:text-sm font-sans leading-relaxed max-w-lg">
-                  Kits de cadena reinforced X-Ring, piñón y corona de alto rendimiento.
+                  {t('Kits de cadena reinforced X-Ring, piñón y corona de alto rendimiento.')}
                 </p>
               </div>
             </div>
@@ -164,10 +166,10 @@ export default function HomeUnselectedView({
               </div>
               <div>
                 <h3 className="font-mono font-bold text-lg uppercase text-foreground mb-1 group-hover:text-accent-text transition-colors">
-                  FRENADO PRO
+                  {t('FRENADO PRO')}
                 </h3>
                 <p className="text-text-muted text-xs sm:text-sm font-sans leading-relaxed max-w-lg">
-                  Pastillas sinterizadas y discos Wave para máxima potencia de parada y mordida limpia.
+                  {t('Pastillas sinterizadas y discos Wave para máxima potencia de parada y mordida limpia.')}
                 </p>
               </div>
             </div>
@@ -187,10 +189,10 @@ export default function HomeUnselectedView({
               </div>
               <div>
                 <h3 className="font-mono font-bold text-lg uppercase text-foreground mb-1 group-hover:text-accent-text transition-colors">
-                  CASCOS & ROPA MOTERO
+                  {t('CASCOS & ROPA MOTERO')}
                 </h3>
                 <p className="text-text-muted text-xs sm:text-sm font-sans leading-relaxed max-w-lg">
-                  Cascos homologados ECE 22.06, chaquetas con protecciones, guantes y equipamiento de seguridad.
+                  {t('Cascos homologados ECE 22.06, chaquetas con protecciones, guantes y equipamiento de seguridad.')}
                 </p>
               </div>
             </div>
@@ -204,17 +206,17 @@ export default function HomeUnselectedView({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
           <div>
             <h2 id="home-motos-populares" className="font-mono font-bold text-base sm:text-lg uppercase text-foreground">
-              Escapes por Modelo — Motos más buscadas
+              {t('Escapes por Modelo — Motos más buscadas')}
             </h2>
             <p className="text-text-muted text-xs font-sans mt-0.5">
-              Entra directo al catálogo de escapes (homologados y de competición) y recambios para tu moto.
+              {t('Entra directo al catálogo de escapes (homologados y de competición) y recambios para tu moto.')}
             </p>
           </div>
           <Link
             href="/escapes"
             className="text-xs font-mono font-bold text-accent-text hover:underline shrink-0"
           >
-            Ver todas las marcas y modelos →
+            {t('Ver todas las marcas y modelos →')}
           </Link>
         </div>
 
@@ -249,7 +251,7 @@ export default function HomeUnselectedView({
       {/* ── 5. CARRUSEL SECUNDARIO DE ESCAPES ── */}
       <section className="pt-4">
         <ScrollReveal animation="fade-up" delay={150}>
-          <BrandCarousel brand="IXIL" title="IXIL — Escapes destacados" onAddToCart={onAddToCart} onNotifyMe={onNotifyMe} />
+          <BrandCarousel brand="IXIL" title={t('IXIL — Escapes destacados')} onAddToCart={onAddToCart} onNotifyMe={onNotifyMe} />
         </ScrollReveal>
       </section>
     </div>

@@ -21,6 +21,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { Product, ProductCompatibility } from '../types';
 import { parseBike, apiRequest } from '../lib/constants';
+import { useT } from '../lib/i18n';
 
 const BikeSelectorModal = dynamic(() => import('../components/BikeSelectorModal'), { ssr: false });
 
@@ -51,6 +52,7 @@ const ProfileView = dynamic(() => import('../components/ProfileView'), { ssr: fa
 const CartView = dynamic(() => import('../components/CartView'), { ssr: false });
 
 export default function Home() {
+  const t = useT();
   const { user, isAuthenticated, syncGarage } = useAuth();
   const { addToCart } = useCart();
   const [selectedBike, setSelectedBike] = useState<string>('');
@@ -139,7 +141,7 @@ export default function Home() {
 
   const [advisorInput, setAdvisorInput] = useState('');
   const [advisorMessages, setAdvisorMessages] = useState<Array<{role: 'user' | 'assistant', text: string}>>([
-    { role: 'assistant', text: '¡Hola, piloto! Soy tu asesor de moto. Pregúntame sobre compatibilidades, repuestos, equipación o cualquier duda técnica sobre tu moto.' }
+    { role: 'assistant', text: t('¡Hola, piloto! Soy tu asesor de moto. Pregúntame sobre compatibilidades, repuestos, equipación o cualquier duda técnica sobre tu moto.') }
   ]);
 
   const [notifyProduct, setNotifyProduct] = useState<Product | null>(null);
@@ -270,18 +272,18 @@ export default function Home() {
     setAdvisorInput('');
 
     setTimeout(() => {
-      let replyText = 'Entendido. Puedo ayudarte con compatibilidades, características técnicas y recomendaciones de producto para tu moto.';
+      let replyText = t('Entendido. Puedo ayudarte con compatibilidades, características técnicas y recomendaciones de producto para tu moto.');
       const q = userText.toLowerCase();
       if (q.includes('escape') || q.includes('akrapovic') || q.includes('leovince') || q.includes('termignoni')) {
-        replyText = `Para seleccionar el escape correcto para ${selectedBike || 'tu moto'} es importante verificar la homologación Euro 5 y si el modelo requiere mapa de centralita. Busca en el catálogo por marca de escape o por tu moto para ver las opciones compatibles.`;
+        replyText = t('Para seleccionar el escape correcto para {moto} es importante verificar la homologación Euro 5 y si el modelo requiere mapa de centralita. Busca en el catálogo por marca de escape o por tu moto para ver las opciones compatibles.', { moto: selectedBike || t('tu moto') });
       } else if (q.includes('ruido') || q.includes('itv') || q.includes('homolog')) {
-        replyText = 'Para pasar la ITV correctamente necesitas el certificado de homologación del fabricante y respetar los límites de dB. Muchos accesorios homologados incluyen este certificado.';
+        replyText = t('Para pasar la ITV correctamente necesitas el certificado de homologación del fabricante y respetar los límites de dB. Muchos accesorios homologados incluyen este certificado.');
       } else if (q.includes('cadena') || q.includes('piñon') || q.includes('corona') || q.includes('kit de transmision')) {
-        replyText = `Para ${selectedBike || 'tu moto'} busca el kit de transmisión (cadena + piñón + corona) con el paso correcto. Si no sabes el paso original, búscalo en el manual de tu moto o en la etiqueta del basculante.`;
+        replyText = t('Para {moto} busca el kit de transmisión (cadena + piñón + corona) con el paso correcto. Si no sabes el paso original, búscalo en el manual de tu moto o en la etiqueta del basculante.', { moto: selectedBike || t('tu moto') });
       } else if (q.includes('freno') || q.includes('pastilla') || q.includes('disco')) {
-        replyText = 'Para frenos, verifica el diámetro del disco y el tipo de pastilla (sinterizada para uso intenso, orgánica para uso urbano). Las pastillas de competición necesitan temperatura para funcionar correctamente.';
+        replyText = t('Para frenos, verifica el diámetro del disco y el tipo de pastilla (sinterizada para uso intenso, orgánica para uso urbano). Las pastillas de competición necesitan temperatura para funcionar correctamente.');
       } else if (q.includes('aceite') || q.includes('filtro')) {
-        replyText = 'Utiliza siempre el aceite especificado por el fabricante en viscosidad (ej. 10W-40) y tipo (JASO MA2 para cajas de cambio húmedas). Cambia el filtro de aceite en cada revisión.';
+        replyText = t('Utiliza siempre el aceite especificado por el fabricante en viscosidad (ej. 10W-40) y tipo (JASO MA2 para cajas de cambio húmedas). Cambia el filtro de aceite en cada revisión.');
       }
       setAdvisorMessages(prev => [...prev, { role: 'assistant', text: replyText }]);
     }, 1000);
@@ -315,13 +317,13 @@ export default function Home() {
           <div className="mb-4 bg-accent/10 border border-accent/30 rounded-md p-3 flex items-center gap-3 animate-fade-in" role="status">
             <AlertCircle className="w-5 h-5 text-accent shrink-0" aria-hidden="true" />
             <p className="flex-1 text-xs font-mono text-foreground">
-              Tu carrito está vacío. <Link href="/universales" className="text-accent hover:underline font-bold">Explora el catálogo</Link> para añadir productos.
+              {t('Tu carrito está vacío.')} <Link href="/universales" className="text-accent hover:underline font-bold">{t('Explora el catálogo')}</Link> {t('para añadir productos.')}
             </p>
             <button
               type="button"
               onClick={() => setShowEmptyCartBanner(false)}
               className="p-1 hover:bg-icon-box rounded-full transition-colors"
-              aria-label="Cerrar aviso"
+              aria-label={t('Cerrar aviso')}
             >
               <X className="w-4 h-4 text-text-muted" />
             </button>
@@ -336,12 +338,12 @@ export default function Home() {
                   <div>
                     <h3 className="text-sm font-mono font-bold uppercase text-foreground">
                       {searchCategoryName
-                        ? <>Categoría: <span className="text-accent-text">{searchCategoryName}</span></>
-                        : <>Resultados para: <span className="text-accent-text">&ldquo;{searchQuery}&rdquo;</span></>
+                        ? <>{t('Categoría:')} <span className="text-accent-text">{searchCategoryName}</span></>
+                        : <>{t('Resultados para:')} <span className="text-accent-text">&ldquo;{searchQuery}&rdquo;</span></>
                       }
                     </h3>
                     <p className="text-[10px] text-text-muted font-mono mt-1">
-                      Encontrados {searchTotal} productos {selectedBike && `• Ordenados por compatibilidad con ${selectedBike}`}
+                      {t('Encontrados {n} productos', { n: searchTotal })} {selectedBike && t('• Ordenados por compatibilidad con {moto}', { moto: selectedBike })}
                     </p>
                   </div>
                   <button
@@ -352,7 +354,7 @@ export default function Home() {
                     }}
                     className="px-3 py-1.5 border border-card-border rounded hover:bg-icon-box/40 text-xs font-mono font-bold uppercase text-text-muted hover:text-foreground cursor-pointer transition-all"
                   >
-                    Limpiar
+                    {t('Limpiar')}
                   </button>
                 </div>
 
@@ -363,7 +365,7 @@ export default function Home() {
                 ) : processedSearchResults.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-16 gap-3">
                     <Wrench className="w-10 h-10 text-text-muted" />
-                    <p className="text-xs text-text-muted font-mono">No se encontraron productos para tu búsqueda.</p>
+                    <p className="text-xs text-text-muted font-mono">{t('No se encontraron productos para tu búsqueda.')}</p>
                   </div>
                 ) : (
                   <>
@@ -386,7 +388,7 @@ export default function Home() {
                           disabled={searchPage <= 1}
                           onClick={() => handleSearch(searchQuery, Math.max(1, searchPage - 1))}
                           className="px-3 py-2 text-[10px] font-mono font-bold uppercase tracking-wider border border-card-border hover:border-accent/40 rounded text-text-muted hover:text-foreground disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer"
-                          aria-label="Página anterior"
+                          aria-label={t('Página anterior')}
                         >
                           <ChevronLeft className="w-3.5 h-3.5" />
                         </button>
@@ -413,7 +415,7 @@ export default function Home() {
                                   ? 'bg-accent border-accent text-slate-950'
                                   : 'border-card-border hover:border-accent/40 text-text-muted hover:text-foreground'
                               }`}
-                              aria-label={`Página ${pageNum}`}
+                              aria-label={t('Página {n}', { n: pageNum })}
                               aria-current={searchPage === pageNum ? 'page' : undefined}
                             >
                               {pageNum}
@@ -425,7 +427,7 @@ export default function Home() {
                           disabled={searchPage >= searchTotalPages}
                           onClick={() => handleSearch(searchQuery, Math.min(searchTotalPages, searchPage + 1))}
                           className="px-3 py-2 text-[10px] font-mono font-bold uppercase tracking-wider border border-card-border hover:border-accent/40 rounded text-text-muted hover:text-foreground disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer"
-                          aria-label="Página siguiente"
+                          aria-label={t('Página siguiente')}
                         >
                           <ChevronRight className="w-3.5 h-3.5" />
                         </button>
@@ -452,7 +454,7 @@ export default function Home() {
                       </div>
                       <div className="relative z-10 max-w-xl flex flex-col items-start text-left">
                         <h1 className="font-mono font-bold uppercase tracking-tight text-2xl md:text-4xl mb-6 leading-tight text-foreground">
-                          Aquí están los recambios y accesorios compatibles con tu <span className="text-accent-text">{selectedBike}</span>
+                          {t('Aquí están los recambios y accesorios compatibles con tu')} <span className="text-accent-text">{selectedBike}</span>
                         </h1>
                         <div className="flex flex-wrap gap-3">
                           <button
@@ -460,7 +462,7 @@ export default function Home() {
                             className="px-5 py-2.5 text-xs font-mono font-bold rounded-sm bg-accent text-slate-950 hover:bg-accent-hover transition-all flex items-center gap-2 cursor-pointer"
                           >
                             <Bike className="w-4 h-4" />
-                            Cambiar moto
+                            {t('Cambiar moto')}
                           </button>
                           {!garageList.includes(selectedBike) && (
                             <button
@@ -468,7 +470,7 @@ export default function Home() {
                               className="px-5 py-2.5 text-xs font-mono font-bold rounded-sm bg-accent/20 border border-accent text-accent-text hover:bg-accent/30 transition-all flex items-center gap-2 cursor-pointer"
                             >
                               <Plus className="w-4 h-4" />
-                              Añadir a Mi Garaje
+                              {t('Añadir a Mi Garaje')}
                             </button>
                           )}
                           <button
@@ -476,7 +478,7 @@ export default function Home() {
                             className="px-5 py-2.5 text-xs font-mono font-bold rounded-sm border border-accent/40 text-accent-text hover:bg-accent/10 transition-all flex items-center gap-2 cursor-pointer"
                           >
                             <Wrench className="w-4 h-4" />
-                            Mi Garaje
+                            {t('Mi Garaje')}
                           </button>
                         </div>
                       </div>
@@ -493,14 +495,14 @@ export default function Home() {
                     <section className="mt-8 reveal-block">
                       <BrandCarousel
                         brand={['RST', 'ARAI', 'BELL', 'SCORPION', 'SHAD']}
-                        title="Equipamiento destacado para el piloto"
+                        title={t('Equipamiento destacado para el piloto')}
                         sort="random"
                         onAddToCart={handleAddToCart}
                         onNotifyMe={handleNotifyMe}
                       />
                     </section>
                     <section className="mt-8 reveal-block">
-                      <BrandCarousel brand="IXIL" title="IXIL — Escapes" onAddToCart={handleAddToCart} onNotifyMe={handleNotifyMe} />
+                      <BrandCarousel brand="IXIL" title={t('IXIL — Escapes')} onAddToCart={handleAddToCart} onNotifyMe={handleNotifyMe} />
                     </section>
                   </>
                 ) : (

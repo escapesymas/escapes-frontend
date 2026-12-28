@@ -75,7 +75,9 @@ export async function sendChatMessage(
   messages: ChatMessage[],
   handlers: ChatStreamHandlers,
   /** Identificador de la conversación: el servidor guarda cada turno en ella. */
-  sessionId?: string
+  sessionId?: string,
+  /** Idioma de la web: con 'pt' el asistente contesta en portugués. */
+  idioma?: 'es' | 'pt'
 ): Promise<void> {
   // El asistente atiende también a quien no ha iniciado sesión (sin pedidos ni garaje); con sesión, además los ve.
   const token = getToken();
@@ -87,7 +89,7 @@ export async function sendChatMessage(
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     // La moto elegida en la web («Mi garaje» de la cabecera) tiene prioridad.
-    body: JSON.stringify({ messages, selectedBike: getSelectedBike(), sessionId, page: getPageProduct() }),
+    body: JSON.stringify({ messages, selectedBike: getSelectedBike(), sessionId, page: getPageProduct(), idioma }),
   });
 
   if (res.status === 401) {

@@ -24,7 +24,19 @@ function formatYearSpan(yearFrom: number | null, yearTo: number | null): string 
   return `${yearFrom}-${yearTo}`;
 }
 
-function buildModelFaqs(data: MotoModelData): { question: string; answer: string }[] {
+// Las preguntas se pintan traducidas (`pregunta` y `plantilla` con huecos); el JSON-LD sigue en español.
+export interface FaqModelo {
+  question: string;
+  answer: string;
+  pregunta: string;
+  plantilla: string;
+  valores: Record<string, string | number>;
+}
+
+const rellenarEs = (texto: string, valores: Record<string, string | number>) =>
+  texto.replace(/\{(\w+)\}/g, (h, k) => (k in valores ? String(valores[k]) : h));
+
+function buildModelFaqs(data: MotoModelData): FaqModelo[] {
   const { bike, totalProducts, totalPrimaryEscapes, totalEscapes, categories } = data;
   const fullName = `${bike.brandName} ${bike.model}`;
   const yearsText = formatYearSpan(bike.yearFrom, bike.yearTo);
@@ -32,33 +44,62 @@ function buildModelFaqs(data: MotoModelData): { question: string; answer: string
     .slice(0, 5)
     .map((c) => c.name.toLowerCase())
     .join(', ');
+  const valores: Record<string, string | number> = {
+    moto: fullName,
+    anosPar: yearsText ? ` (${yearsText})` : '',
+    anosTexto: yearsText ? ` (años ${yearsText})` : '',
+    piezas: totalProducts,
+    total: totalPrimaryEscapes,
+    accesorios: totalEscapes,
+    cats: topCatNames,
+    envio: SHIPPING_COST.toFixed(2).replace('.', ','),
+    gratis: FREE_SHIPPING_MIN,
+    plazo: DELIVERY_ES,
+  };
+  const conCats = !!topCatNames;
+  let plantilla1: string;
+  if (totalPrimaryEscapes > 0) {
+    const singular = totalPrimaryEscapes === 1;
+    plantilla1 = singular
+      ? conCats
+        ? 'Actualmente contamos con {total} escape o silencioso compatible y un total de {piezas} piezas verificadas para {moto}{anosTexto}, incluyendo {cats}. Puedes filtrar en esta misma página por el año exacto de matriculación.'
+        : 'Actualmente contamos con {total} escape o silencioso compatible y un total de {piezas} piezas verificadas para {moto}{anosTexto}. Puedes filtrar en esta misma página por el año exacto de matriculación.'
+      : conCats
+        ? 'Actualmente contamos con {total} escapes completos, silenciosos y colectores compatibles y un total de {piezas} piezas verificadas para {moto}{anosTexto}, incluyendo {cats}. Puedes filtrar en esta misma página por el año exacto de matriculación.'
+        : 'Actualmente contamos con {total} escapes completos, silenciosos y colectores compatibles y un total de {piezas} piezas verificadas para {moto}{anosTexto}. Puedes filtrar en esta misma página por el año exacto de matriculación.';
+  } else if (totalEscapes > 0) {
+    plantilla1 = conCats
+      ? 'Disponemos de {piezas} recambios específicos y {accesorios} accesorios de montaje de escape verificados para {moto}{anosTexto}, abarcando {cats}.'
+      : 'Disponemos de {piezas} recambios específicos y {accesorios} accesorios de montaje de escape verificados para {moto}{anosTexto}.';
+  } else {
+    plantilla1 = conCats
+      ? 'Disponemos de {piezas} recambios específicos con compatibilidad verificada para {moto}{anosTexto}, en categorías como {cats}.'
+      : 'Disponemos de {piezas} recambios específicos con compatibilidad verificada para {moto}{anosTexto}.';
+  }
+
+  const itv = 'Para circular por vía pública y superar la ITV en España con tu {moto}, el silencioso o línea completa debe contar con homologación europea (Euro 3, Euro 4 o Euro 5 / Euro 5+ según el año de tu moto), mantener el dB-killer instalado y conservar el catalizador homologado cuando el escape sustituya al colector original. Si la ficha de un producto no indica su homologación, consúltanos antes de comprar.';
+  const envio = 'El envío estándar en España peninsular tiene un coste de {envio} € y es gratis en todos los pedidos a partir de {gratis} €. El plazo de entrega habitual es de {plazo}.';
+  const centralita = 'Depende de la moto y del escape. En motos con inyección, muchos silenciosos slip-on homologados funcionan sin cambiar el mapa, pero con una línea completa o un escape de competición conviene ajustar la inyección. En motos de carburador y en las de dos tiempos hay que revisar el reglaje (calibrados y mezcla) tras cambiar el escape. Escríbenos con tu modelo y año y te orientamos antes de comprar.';
+  const garantia = 'Todos los escapes y recambios comprados en Escapes y Más cuentan con 3 años de garantía legal para particulares (1 año para empresas) frente a cualquier defecto de fabricación o ajuste, con soporte técnico directo en España.';
+
+  const faq = (question: string, pregunta: string, plantilla: string): FaqModelo => ({
+    question,
+    answer: rellenarEs(plantilla, valores),
+    pregunta,
+    plantilla,
+    valores,
+  });
 
   return [
-    {
-      question: `¿Qué escapes y recambios son compatibles con la ${fullName}${yearsText ? ` (${yearsText})` : ''}?`,
-      answer:
-        totalPrimaryEscapes > 0
-          ? `Actualmente contamos con ${totalPrimaryEscapes} ${totalPrimaryEscapes === 1 ? 'escape o silencioso compatible' : 'escapes completos, silenciosos y colectores compatibles'} y un total de ${totalProducts} piezas verificadas para ${fullName}${yearsText ? ` (años ${yearsText})` : ''}${topCatNames ? `, incluyendo ${topCatNames}` : ''}. Puedes filtrar en esta misma página por el año exacto de matriculación.`
-          : totalEscapes > 0
-          ? `Disponemos de ${totalProducts} recambios específicos y ${totalEscapes} accesorios de montaje de escape verificados para ${fullName}${yearsText ? ` (años ${yearsText})` : ''}${topCatNames ? `, abarcando ${topCatNames}` : ''}.`
-          : `Disponemos de ${totalProducts} recambios específicos con compatibilidad verificada para ${fullName}${yearsText ? ` (años ${yearsText})` : ''}${topCatNames ? `, en categorías como ${topCatNames}` : ''}.`,
-    },
-    {
-      question: `¿Cómo comprobar si un escape para ${fullName} pasa la ITV?`,
-      answer: `Para circular por vía pública y superar la ITV en España con tu ${fullName}, el silencioso o línea completa debe contar con homologación europea (Euro 3, Euro 4 o Euro 5 / Euro 5+ según el año de tu moto), mantener el dB-killer instalado y conservar el catalizador homologado cuando el escape sustituya al colector original. Si la ficha de un producto no indica su homologación, consúltanos antes de comprar.`,
-    },
-    {
-      question: `¿Cuánto cuesta y cuánto tarda el envío de piezas para ${fullName}?`,
-      answer: `El envío estándar en España peninsular tiene un coste de ${SHIPPING_COST.toFixed(2).replace('.', ',')} € y es gratis en todos los pedidos a partir de ${FREE_SHIPPING_MIN} €. El plazo de entrega habitual es de ${DELIVERY_ES}.`,
-    },
-    {
-      question: `¿Es necesario reprogramar la centralita al instalar un escape en ${fullName}?`,
-      answer: `Depende de la moto y del escape. En motos con inyección, muchos silenciosos slip-on homologados funcionan sin cambiar el mapa, pero con una línea completa o un escape de competición conviene ajustar la inyección. En motos de carburador y en las de dos tiempos hay que revisar el reglaje (calibrados y mezcla) tras cambiar el escape. Escríbenos con tu modelo y año y te orientamos antes de comprar.`,
-    },
-    {
-      question: `¿Qué garantía tienen los escapes y recambios para ${fullName}?`,
-      answer: `Todos los escapes y recambios comprados en Escapes y Más cuentan con 3 años de garantía legal para particulares (1 año para empresas) frente a cualquier defecto de fabricación o ajuste, con soporte técnico directo en España.`,
-    },
+    faq(
+      `¿Qué escapes y recambios son compatibles con la ${fullName}${yearsText ? ` (${yearsText})` : ''}?`,
+      '¿Qué escapes y recambios son compatibles con la {moto}{anosPar}?',
+      plantilla1,
+    ),
+    faq(`¿Cómo comprobar si un escape para ${fullName} pasa la ITV?`, '¿Cómo comprobar si un escape para {moto} pasa la ITV?', itv),
+    faq(`¿Cuánto cuesta y cuánto tarda el envío de piezas para ${fullName}?`, '¿Cuánto cuesta y cuánto tarda el envío de piezas para {moto}?', envio),
+    faq(`¿Es necesario reprogramar la centralita al instalar un escape en ${fullName}?`, '¿Es necesario reprogramar la centralita al instalar un escape en {moto}?', centralita),
+    faq(`¿Qué garantía tienen los escapes y recambios para ${fullName}?`, '¿Qué garantía tienen los escapes y recambios para {moto}?', garantia),
   ];
 }
 

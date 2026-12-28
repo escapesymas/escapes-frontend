@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Loader2, RotateCcw } from 'lucide-react';
 import type { SizedKind } from '../../lib/catalogParams';
+import { useT } from '../../lib/i18n';
 
 export const TYRE_KEYS = ['Ancho', 'Perfil', 'Llanta', 'Posición'] as const;
 
@@ -59,6 +60,7 @@ const COPY: Record<SizedKind, { title: string; found: string; list: string; done
 };
 
 export default function TyreFinder({ kind, rootSlug, typeSlug, categoryId, attrs, queryString, onChange }: Props) {
+  const t = useT();
   const copy = COPY[kind];
   const ancho = attrs.Ancho?.[0] || '';
   const perfil = attrs.Perfil?.[0] || '';
@@ -113,16 +115,16 @@ export default function TyreFinder({ kind, rootSlug, typeSlug, categoryId, attrs
   const complete = tyreSizeComplete(attrs);
 
   return (
-    <section className="rounded-lg border border-card-border bg-card p-3 md:p-4 flex flex-col gap-3" aria-label="Buscador de neumáticos">
+    <section className="rounded-lg border border-card-border bg-card p-3 md:p-4 flex flex-col gap-3" aria-label={t('Buscador de neumáticos')}>
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold leading-tight">
-            {complete ? <>{copy.done} <span className="text-accent-text">{tyreLabel(ancho, perfil, llanta)}</span></> : copy.title}
+            {complete ? <>{t(copy.done)} <span className="text-accent-text">{tyreLabel(ancho, perfil, llanta)}</span></> : t(copy.title)}
           </h2>
           {!complete && (
             <p className="text-xs text-text-muted mt-0.5">
-              La medida está en el flanco del neumático: en <strong className="text-foreground">120/70 ZR17</strong> el ancho es 120, el perfil 70 y la llanta 17.
-              {kind !== 'tyre' && ' Cada una sirve para varias medidas: elige la de tu neumático.'}
+              {t('La medida está en el flanco del neumático: en')} <strong className="text-foreground">120/70 ZR17</strong> {t('el ancho es 120, el perfil 70 y la llanta 17.')}
+              {kind !== 'tyre' && ' ' + t('Cada una sirve para varias medidas: elige la de tu neumático.')}
             </p>
           )}
         </div>
@@ -132,30 +134,30 @@ export default function TyreFinder({ kind, rootSlug, typeSlug, categoryId, attrs
             onClick={() => set({ Ancho: '', Perfil: '', Llanta: '', Posición: '' })}
             className="shrink-0 flex items-center gap-1 text-xs text-text-muted hover:text-foreground cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5" /> Borrar
+            <RotateCcw className="w-3.5 h-3.5" /> {t('Borrar')}
           </button>
         )}
       </div>
 
       <div className="grid grid-cols-3 gap-2">
         <div>
-          <label htmlFor="tyre-ancho" className={label}>1. Ancho</label>
+          <label htmlFor="tyre-ancho" className={label}>{t('1. Ancho')}</label>
           <select
             id="tyre-ancho"
             value={ancho}
             onChange={(e) => set({ Ancho: e.target.value, Perfil: '', Llanta: '' })}
             className={select}
           >
-            <option value="">Elegir</option>
+            <option value="">{t('Elegir')}</option>
             {groupOrder.filter((g) => groups.has(g)).map((g) => (
-              <optgroup key={g} label={g}>
+              <optgroup key={g} label={t(g)}>
                 {groups.get(g)!.map((o) => <option key={o.value} value={o.value}>{o.value}</option>)}
               </optgroup>
             ))}
           </select>
         </div>
         <div>
-          <label htmlFor="tyre-perfil" className={label}>2. Perfil</label>
+          <label htmlFor="tyre-perfil" className={label}>{t('2. Perfil')}</label>
           <select
             id="tyre-perfil"
             value={perfil}
@@ -163,12 +165,12 @@ export default function TyreFinder({ kind, rootSlug, typeSlug, categoryId, attrs
             onChange={(e) => set({ Perfil: e.target.value, Llanta: '' })}
             className={select}
           >
-            <option value="">{ancho && !needsPerfil && !loading ? 'Sin perfil' : 'Elegir'}</option>
+            <option value="">{ancho && !needsPerfil && !loading ? t('Sin perfil') : t('Elegir')}</option>
             {perfilOptions.map((o) => <option key={o.value} value={o.value}>{o.value}</option>)}
           </select>
         </div>
         <div>
-          <label htmlFor="tyre-llanta" className={label}>3. Llanta</label>
+          <label htmlFor="tyre-llanta" className={label}>{t('3. Llanta')}</label>
           <select
             id="tyre-llanta"
             value={llanta}
@@ -176,7 +178,7 @@ export default function TyreFinder({ kind, rootSlug, typeSlug, categoryId, attrs
             onChange={(e) => set({ Llanta: e.target.value })}
             className={select}
           >
-            <option value="">Elegir</option>
+            <option value="">{t('Elegir')}</option>
             {(llantaEnabled ? opts?.llanta || [] : []).map((o) => (
               <option key={o.value} value={o.value}>{o.value}&quot; ({o.count})</option>
             ))}
@@ -186,7 +188,7 @@ export default function TyreFinder({ kind, rootSlug, typeSlug, categoryId, attrs
 
       {!ancho && (opts?.popular?.length || 0) > 0 && (
         <div>
-          <span className={label}>Medidas más habituales</span>
+          <span className={label}>{t('Medidas más habituales')}</span>
           <div className="-mx-3 px-3 flex gap-2 overflow-x-auto no-scrollbar md:mx-0 md:px-0 md:flex-wrap">
             {opts!.popular.map((p) => (
               <button
@@ -203,7 +205,7 @@ export default function TyreFinder({ kind, rootSlug, typeSlug, categoryId, attrs
       )}
 
       {kind === 'tyre' && <div>
-        <span className={label}>Posición</span>
+        <span className={label}>{t('Posición')}</span>
         <div className="flex gap-2">
           {[['', 'Indiferente'], ['Delantero', 'Delantero'], ['Trasero', 'Trasero']].map(([v, text]) => (
             <button
@@ -213,22 +215,22 @@ export default function TyreFinder({ kind, rootSlug, typeSlug, categoryId, attrs
               onClick={() => set({ Posición: v })}
               className={`${chip} ${posicion === v ? chipOn : chipOff}`}
             >
-              {text}
+              {t(text)}
             </button>
           ))}
         </div>
       </div>}
 
       {kind === 'tyre' && <div>
-        <span className={label}>Tipo de neumático</span>
+        <span className={label}>{t('Tipo de neumático')}</span>
         <div className="-mx-3 px-3 flex gap-2 overflow-x-auto no-scrollbar md:mx-0 md:px-0 md:flex-wrap">
-          <Link href={typeHref(null)} className={`${chip} ${!typeSlug ? chipOn : chipOff}`}>Todos</Link>
+          <Link href={typeHref(null)} className={`${chip} ${!typeSlug ? chipOn : chipOff}`}>{t('Todos')}</Link>
           {(opts?.tipos || [])
-            .filter((t) => t.count > 0 || t.slug === typeSlug)
-            .map((t) => (
-              <Link key={t.id} href={typeHref(t.slug)} className={`${chip} ${t.slug === typeSlug ? chipOn : chipOff}`}>
-                {t.name.replace(/^Neumáticos\s+/i, '')}
-                {ancho && <span className="ml-1 opacity-70">{t.count}</span>}
+            .filter((tipo) => tipo.count > 0 || tipo.slug === typeSlug)
+            .map((tipo) => (
+              <Link key={tipo.id} href={typeHref(tipo.slug)} className={`${chip} ${tipo.slug === typeSlug ? chipOn : chipOff}`}>
+                {tipo.name.replace(/^Neumáticos\s+/i, '')}
+                {ancho && <span className="ml-1 opacity-70">{tipo.count}</span>}
               </Link>
             ))}
         </div>
@@ -238,8 +240,8 @@ export default function TyreFinder({ kind, rootSlug, typeSlug, categoryId, attrs
         <p className="text-xs text-text-muted flex items-center gap-1.5" aria-live="polite">
           {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
           {ancho
-            ? `${(opts?.total ?? 0).toLocaleString('es-ES')} ${copy.found} con ancho ${ancho}. Completa la medida para verlos.`
-            : `Elige la medida para ver ${copy.list} disponibles.`}
+            ? t('{total} {tipo} con ancho {ancho}. Completa la medida para verlos.', { total: (opts?.total ?? 0).toLocaleString('es-ES'), tipo: t(copy.found), ancho })
+            : t('Elige la medida para ver {lista} disponibles.', { lista: t(copy.list) })}
         </p>
       )}
     </section>

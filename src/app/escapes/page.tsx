@@ -41,6 +41,8 @@ const HUB_FAQS = [
   {
     question: '¿Cuánto cuesta el envío y cuánto tarda en llegar un escape?',
     answer: `El envío estándar a España peninsular cuesta ${SHIPPING_COST.toFixed(2).replace('.', ',')} € y es totalmente gratis en pedidos a partir de ${FREE_SHIPPING_MIN} €. El plazo habitual de entrega es de ${DELIVERY_ES}.`,
+    plantilla: 'El envío estándar a España peninsular cuesta {envio} € y es totalmente gratis en pedidos a partir de {gratis} €. El plazo habitual de entrega es de {plazo}.',
+    valores: { envio: SHIPPING_COST.toFixed(2).replace('.', ','), gratis: FREE_SHIPPING_MIN, plazo: DELIVERY_ES },
   },
   {
     question: '¿Qué marcas de escapes para moto trabajáis?',

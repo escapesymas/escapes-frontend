@@ -12,6 +12,7 @@ import OrderMessagesPanel, { awaitsReply } from './OrderMessagesPanel';
 import ProfileUnauthenticated from './ProfileUnauthenticated';
 import AvatarCropModal from './AvatarCropModal';
 import PayOrderModal from './PayOrderModal';
+import { useT } from '../lib/i18n';
 
 // Lista de emojis predeterminados para avatares rápidos
 const PRESET_EMOJIS = ['🏍️', '🏁', '🛠️', '🏆', '⚡', '😎', '🔥', '🚥'];
@@ -69,11 +70,12 @@ const SECONDARY = 'w-full py-2 bg-background border border-card-border text-[10p
 
 /** Error junto al bloque que lo produce, legible en tema claro y oscuro. */
 function InlineError({ message }: { message: string }) {
+  const t = useT();
   if (!message) return null;
   return (
     <p role="alert" className="flex items-start gap-2 text-[11px] font-mono text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2">
       <AlertCircle className="w-3.5 h-3.5 mt-px shrink-0" />
-      <span>{message}</span>
+      <span>{t(message)}</span>
     </p>
   );
 }
@@ -97,26 +99,27 @@ function AddressForm({ draft, onChange, onSubmit, isSubmitting, submitLabel }: {
   isSubmitting: boolean;
   submitLabel: string;
 }) {
+  const t = useT();
   const typeId = useId();
   const set = (k: keyof AddressDraft) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => onChange({ ...draft, [k]: e.target.value });
   return (
     <form onSubmit={onSubmit} className="space-y-3">
-      <Field label="Alias (ej. Casa, Taller) *" required placeholder="Mi casa" value={draft.alias} onChange={set('alias')} />
+      <Field label={t('Alias (ej. Casa, Taller) *')} required placeholder={t('Mi casa')} value={draft.alias} onChange={set('alias')} />
       <div>
-        <label htmlFor={typeId} className={LABEL}>Tipo *</label>
+        <label htmlFor={typeId} className={LABEL}>{t('Tipo *')}</label>
         <select id={typeId} value={draft.type} onChange={set('type')} className={INPUT}>
-          <option value="envio">Envío</option>
-          <option value="fiscal">Facturación/Fiscal</option>
+          <option value="envio">{t('Envío')}</option>
+          <option value="fiscal">{t('Facturación/Fiscal')}</option>
         </select>
       </div>
-      <Field label="Dirección *" required placeholder="Calle, número, piso..." autoComplete="street-address" value={draft.address_1} onChange={set('address_1')} />
+      <Field label={t('Dirección *')} required placeholder={t('Calle, número, piso...')} autoComplete="street-address" value={draft.address_1} onChange={set('address_1')} />
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Ciudad *" required placeholder="Madrid" autoComplete="address-level2" value={draft.city} onChange={set('city')} />
-        <Field label="C.P. *" required placeholder="28001" inputMode="numeric" autoComplete="postal-code" value={draft.postcode} onChange={set('postcode')} />
+        <Field label={t('Ciudad *')} required placeholder="Madrid" autoComplete="address-level2" value={draft.city} onChange={set('city')} />
+        <Field label={t('C.P. *')} required placeholder="28001" inputMode="numeric" autoComplete="postal-code" value={draft.postcode} onChange={set('postcode')} />
       </div>
-      <Field label="Teléfono *" type="tel" required placeholder="600000000" autoComplete="tel" value={draft.phone} onChange={set('phone')} />
+      <Field label={t('Teléfono *')} type="tel" required placeholder="600000000" autoComplete="tel" value={draft.phone} onChange={set('phone')} />
       {draft.type === 'fiscal' && (
-        <Field label="NIF/CIF *" required placeholder="12345678A" value={draft.nif} onChange={set('nif')} />
+        <Field label={t('NIF/CIF *')} required placeholder="12345678A" value={draft.nif} onChange={set('nif')} />
       )}
       <button type="submit" disabled={isSubmitting} className={`${PRIMARY} mt-1`}>
         {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
@@ -139,6 +142,7 @@ function useEscape(active: boolean, onClose: () => void) {
 export default function ProfileView() {
   const { user, isAuthenticated, isLoading, logout, updateProfile, refreshProfile, deleteAccount } = useAuth();
   const { showToast } = useToast();
+  const t = useT();
 
   // Estados de edición de datos personales
   const [isEditing, setIsEditing] = useState(false);
@@ -259,8 +263,8 @@ export default function ProfileView() {
       });
       setIsEditing(false);
       showToast(pendingEmail
-        ? { type: 'success', message: 'Datos guardados. Confirma el email nuevo con el enlace que te hemos enviado.', duration: 7000 }
-        : { type: 'success', message: 'Datos guardados.' });
+        ? { type: 'success', message: t('Datos guardados. Confirma el email nuevo con el enlace que te hemos enviado.'), duration: 7000 }
+        : { type: 'success', message: t('Datos guardados.') });
     } catch (err) {
       setProfileError(errorText(err, 'Error al actualizar el perfil.'));
     } finally {
@@ -275,7 +279,7 @@ export default function ProfileView() {
     setIsSubmitting(true);
     try {
       await updateProfile({ email: user.pendingEmail });
-      showToast({ type: 'success', message: `Enlace reenviado a ${user.pendingEmail}.` });
+      showToast({ type: 'success', message: t('Enlace reenviado a {email}.', { email: user.pendingEmail }) });
     } catch (err) {
       setProfileError(errorText(err, 'No se pudo reenviar el enlace.'));
     } finally {
@@ -289,7 +293,7 @@ export default function ProfileView() {
     try {
       await apiCancelEmailChange();
       await refreshProfile();
-      showToast({ type: 'info', message: 'Cambio de email cancelado.' });
+      showToast({ type: 'info', message: t('Cambio de email cancelado.') });
     } catch (err) {
       setProfileError(errorText(err, 'No se pudo cancelar el cambio de email.'));
     } finally {
@@ -307,7 +311,7 @@ export default function ProfileView() {
       return;
     }
     if (newPassword.length < PASSWORD_MIN) {
-      setPasswordError(`La nueva contraseña debe tener al menos ${PASSWORD_MIN} caracteres.`);
+      setPasswordError(t('La nueva contraseña debe tener al menos {minimo} caracteres.', { minimo: PASSWORD_MIN }));
       return;
     }
     if (newPassword !== confirmNewPassword) {
@@ -323,7 +327,7 @@ export default function ProfileView() {
         setNewPassword('');
         setConfirmNewPassword('');
         setIsChangingPassword(false);
-        showToast({ type: 'success', message: 'Contraseña cambiada.' });
+        showToast({ type: 'success', message: t('Contraseña cambiada.') });
       }
     } catch (err) {
       setPasswordError(errorText(err, 'Error al cambiar la contraseña.'));
@@ -386,7 +390,7 @@ export default function ProfileView() {
     try {
       await updateProfile({ billing: { ...(user.billing || {}), addresses } });
       setAddressMode(null);
-      showToast({ type: 'success', message: isNew ? 'Dirección añadida.' : 'Dirección actualizada.' });
+      showToast({ type: 'success', message: isNew ? t('Dirección añadida.') : t('Dirección actualizada.') });
     } catch (err) {
       setAddressError(errorText(err, 'Error al guardar la dirección.'));
     } finally {
@@ -397,14 +401,14 @@ export default function ProfileView() {
   // Eliminar Dirección
   const handleRemoveAddress = async (addrId: string) => {
     if (!user) return;
-    if (!window.confirm('¿Seguro que quieres eliminar esta dirección?')) return;
+    if (!window.confirm(t('¿Seguro que quieres eliminar esta dirección?'))) return;
 
     setAddressError('');
     setIsSubmitting(true);
     try {
       await updateProfile({ billing: { ...(user.billing || {}), addresses: savedAddresses.filter((a) => a.id !== addrId) } });
       if (addressMode === addrId) setAddressMode(null);
-      showToast({ type: 'success', message: 'Dirección eliminada.' });
+      showToast({ type: 'success', message: t('Dirección eliminada.') });
     } catch (err) {
       setAddressError(errorText(err, 'Error al eliminar la dirección.'));
     } finally {
@@ -419,7 +423,7 @@ export default function ProfileView() {
     try {
       await updateProfile({ avatarUrl: `emoji:${emoji}` });
       setIsAvatarPanelOpen(false);
-      showToast({ type: 'success', message: 'Avatar actualizado.' });
+      showToast({ type: 'success', message: t('Avatar actualizado.') });
     } catch (err) {
       setAvatarError(errorText(err, 'Error al actualizar el avatar.'));
     } finally {
@@ -435,11 +439,11 @@ export default function ProfileView() {
     if (!file) return;
     setAvatarError('');
     if (!AVATAR_TYPES.includes(file.type)) {
-      setAvatarError('Elige una imagen JPG, PNG o WebP.');
+      setAvatarError(t('Elige una imagen JPG, PNG o WebP.'));
       return;
     }
     if (file.size > AVATAR_SOURCE_MAX_MB * 1024 * 1024) {
-      setAvatarError(`La imagen pesa demasiado (máximo ${AVATAR_SOURCE_MAX_MB} MB).`);
+      setAvatarError(t('La imagen pesa demasiado (máximo {maximo} MB).', { maximo: AVATAR_SOURCE_MAX_MB }));
       return;
     }
     const reader = new FileReader();
@@ -460,7 +464,7 @@ export default function ProfileView() {
       // El servidor ya la ha guardado en el perfil: solo se actualiza la pantalla.
       await updateProfile({ avatarUrl: data.url }, true);
       setIsAvatarPanelOpen(false);
-      showToast({ type: 'success', message: 'Foto de perfil actualizada.' });
+      showToast({ type: 'success', message: t('Foto de perfil actualizada.') });
     } catch (err) {
       setAvatarError(errorText(err, 'Error al subir la foto.'));
     } finally {
@@ -495,7 +499,7 @@ export default function ProfileView() {
   // Eliminar/Anonimizar cuenta (GDPR/LOPD Derecho al Olvido)
   const handleDeleteAccount = async () => {
     const confirmDelete = window.confirm(
-      "¿Deseas eliminar permanentemente tu cuenta? Esta acción anonimizará tus datos personales de acuerdo con la LOPDGDD (España) y el RGPD de la UE. Si tienes facturas pendientes o históricas, se conservarán desvinculadas de tu identidad por motivos fiscales."
+      t("¿Deseas eliminar permanentemente tu cuenta? Esta acción anonimizará tus datos personales de acuerdo con la LOPDGDD (España) y el RGPD de la UE. Si tienes facturas pendientes o históricas, se conservarán desvinculadas de tu identidad por motivos fiscales.")
     );
     if (!confirmDelete) return;
 
@@ -557,7 +561,7 @@ export default function ProfileView() {
               type="button"
               onClick={() => setIsImageModalOpen(true)}
               className="w-24 h-24 rounded-2xl bg-accent flex items-center justify-center text-slate-950 font-mono font-bold text-3xl overflow-hidden border-2 border-accent shadow-lg cursor-pointer hover:opacity-90 transition-all group-hover:scale-[1.02]"
-              aria-label="Ver foto de perfil ampliada"
+              aria-label={t('Ver foto de perfil ampliada')}
             >
               {renderAvatarContent()}
             </button>
@@ -565,7 +569,7 @@ export default function ProfileView() {
               type="button"
               onClick={() => setIsAvatarPanelOpen(v => !v)}
               className="absolute -bottom-1 -right-1 w-8 h-8 rounded-xl bg-accent hover:bg-accent-hover text-slate-950 flex items-center justify-center border-2 border-card cursor-pointer transition-all shadow-md group-hover:scale-105"
-              aria-label="Cambiar avatar"
+              aria-label={t('Cambiar avatar')}
               aria-expanded={isAvatarPanelOpen}
             >
               <Camera className="w-4 h-4" />
@@ -576,7 +580,7 @@ export default function ProfileView() {
             <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
               <h1 className="font-mono text-xl md:text-2xl font-black uppercase tracking-tight text-foreground break-words">{displayName}</h1>
               <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-accent/15 text-accent-text border border-accent/30">
-                {user.rank || 'Novato'}
+                {user.rank || t('Novato')}
               </span>
             </div>
             <p className="text-xs text-text-muted font-mono break-all">@{user.username} • {user.email}</p>
@@ -596,12 +600,12 @@ export default function ProfileView() {
               <span className="text-sm font-mono font-black text-foreground block">
                 {ordersLoading ? '...' : ordersError ? '–' : orders.length}
               </span>
-              <span className="text-[8px] font-mono text-text-muted uppercase font-bold">Pedidos</span>
+              <span className="text-[8px] font-mono text-text-muted uppercase font-bold">{t('Pedidos')}</span>
             </button>
             <div className="px-4 py-2 bg-background/60 border border-card-border rounded-xl text-center min-w-[70px]">
               <Bike className="w-3.5 h-3.5 text-text-muted mx-auto mb-0.5" />
               <span className="text-sm font-mono font-black text-foreground block">{user.garage?.length || 0}</span>
-              <span className="text-[8px] font-mono text-text-muted uppercase font-bold">Motos</span>
+              <span className="text-[8px] font-mono text-text-muted uppercase font-bold">{t('Motos')}</span>
             </div>
           </div>
 
@@ -612,7 +616,7 @@ export default function ProfileView() {
             className="px-4 py-3 border border-card-border hover:border-red-500/50 hover:bg-red-500/10 text-text-muted hover:text-red-500 font-mono font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 cursor-pointer shrink-0"
           >
             <LogOut className="w-4 h-4" />
-            Cerrar Sesión
+            {t('Cerrar Sesión')}
           </button>
         </div>
       </div>
@@ -621,8 +625,8 @@ export default function ProfileView() {
       {isAvatarPanelOpen && (
         <div className="mb-6 md:mb-8 w-full border border-card-border bg-card/80 backdrop-blur-xs rounded-2xl p-5 md:p-6 animate-fade-in flex flex-col gap-4 shadow-lg">
           <div className="flex justify-between items-center border-b border-card-border/60 pb-3">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">Personaliza tu Avatar</span>
-            <button type="button" onClick={() => setIsAvatarPanelOpen(false)} className="text-text-muted hover:text-foreground p-1 cursor-pointer" aria-label="Cerrar">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">{t('Personaliza tu Avatar')}</span>
+            <button type="button" onClick={() => setIsAvatarPanelOpen(false)} className="text-text-muted hover:text-foreground p-1 cursor-pointer" aria-label={t('Cerrar')}>
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -634,7 +638,7 @@ export default function ProfileView() {
                 disabled={isSubmitting || isUploadingAvatar}
                 onClick={() => handleSelectPresetEmoji(emoji)}
                 className="w-12 h-12 border border-card-border hover:border-accent hover:bg-accent/10 rounded-xl text-2xl flex items-center justify-center cursor-pointer transition-all active:scale-95 shadow-xs disabled:opacity-60"
-                aria-label={`Usar ${emoji} como avatar`}
+                aria-label={t('Usar {emoji} como avatar', { emoji })}
               >
                 {emoji}
               </button>
@@ -656,9 +660,9 @@ export default function ProfileView() {
               className="w-full sm:w-auto px-5 py-2.5 bg-accent text-slate-950 font-mono font-bold text-xs rounded-xl uppercase tracking-wider hover:bg-accent-hover active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-60"
             >
               {isUploadingAvatar ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
-              Subir Imagen Propia
+              {t('Subir Imagen Propia')}
             </button>
-            <p className="text-[10px] text-text-muted font-mono text-center sm:text-right">Podrás recortarla antes de guardarla. JPG, PNG o WebP.</p>
+            <p className="text-[10px] text-text-muted font-mono text-center sm:text-right">{t('Podrás recortarla antes de guardarla. JPG, PNG o WebP.')}</p>
           </div>
         </div>
       )}
@@ -671,12 +675,12 @@ export default function ProfileView() {
           <div className={CARD_HEAD}>
             <h3 className={CARD_TITLE}>
               <User className="w-4 h-4 text-accent shrink-0" />
-              Datos Personales
+              {t('Datos Personales')}
             </h3>
             {!isEditing ? (
               <button type="button" onClick={handleStartEdit} className={HEAD_BUTTON}>
                 <Edit3 className="w-3.5 h-3.5" />
-                Editar
+                {t('Editar')}
               </button>
             ) : (
               <button
@@ -685,7 +689,7 @@ export default function ProfileView() {
                 className="shrink-0 text-[10px] font-mono font-bold uppercase text-red-600 dark:text-red-400 hover:opacity-80 transition-opacity flex items-center gap-1 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
-                Cancelar
+                {t('Cancelar')}
               </button>
             )}
           </div>
@@ -696,18 +700,18 @@ export default function ProfileView() {
             <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl space-y-2">
               <p className="text-[11px] font-mono text-foreground flex items-start gap-2">
                 <Mail className="w-3.5 h-3.5 mt-px shrink-0 text-amber-600 dark:text-amber-400" />
-                <span>Email nuevo pendiente de confirmar: <strong className="break-all">{user.pendingEmail}</strong></span>
+                <span>{t('Email nuevo pendiente de confirmar:')} <strong className="break-all">{user.pendingEmail}</strong></span>
               </p>
               <p className="text-[10px] font-mono text-text-muted leading-relaxed">
-                Abre el enlace que te hemos enviado a esa dirección. Hasta entonces sigues usando <span className="break-all">{user.email}</span>.
+                {t('Abre el enlace que te hemos enviado a esa dirección. Hasta entonces sigues usando')} <span className="break-all">{user.email}</span>.
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 <button type="button" disabled={isSubmitting} onClick={handleResendEmailChange} className={HEAD_BUTTON}>
                   <RefreshCw className="w-3 h-3" />
-                  Reenviar enlace
+                  {t('Reenviar enlace')}
                 </button>
                 <button type="button" disabled={isSubmitting} onClick={handleCancelEmailChange} className="text-[10px] font-mono font-bold uppercase text-text-muted hover:text-foreground cursor-pointer">
-                  Cancelar cambio
+                  {t('Cancelar cambio')}
                 </button>
               </div>
             </div>
@@ -716,24 +720,24 @@ export default function ProfileView() {
           {!isEditing ? (
             <div className="space-y-3">
               <div className="p-3 bg-background/50 border border-card-border/50 rounded-xl">
-                <span className="text-[9px] font-mono uppercase text-text-muted block mb-0.5">Nombre de Usuario (@username - Único)</span>
+                <span className="text-[9px] font-mono uppercase text-text-muted block mb-0.5">{t('Nombre de Usuario (@username - Único)')}</span>
                 <span className="text-xs font-mono font-bold text-accent-text break-all">@{user.username}</span>
               </div>
               <div className="p-3 bg-background/50 border border-card-border/50 rounded-xl">
-                <span className="text-[9px] font-mono uppercase text-text-muted block mb-0.5">Nombre Completo</span>
+                <span className="text-[9px] font-mono uppercase text-text-muted block mb-0.5">{t('Nombre Completo')}</span>
                 <span className="text-xs font-mono font-bold text-foreground">{displayName}</span>
               </div>
               <div className="p-3 bg-background/50 border border-card-border/50 rounded-xl">
-                <span className="text-[9px] font-mono uppercase text-text-muted block mb-0.5">Teléfono</span>
-                <span className="text-xs font-mono text-foreground">{user.billing?.phone || 'Sin registrar'}</span>
+                <span className="text-[9px] font-mono uppercase text-text-muted block mb-0.5">{t('Teléfono')}</span>
+                <span className="text-xs font-mono text-foreground">{user.billing?.phone || t('Sin registrar')}</span>
               </div>
               <div className="p-3 bg-background/50 border border-card-border/50 rounded-xl">
-                <span className="text-[9px] font-mono uppercase text-text-muted block mb-0.5">Correo Electrónico</span>
+                <span className="text-[9px] font-mono uppercase text-text-muted block mb-0.5">{t('Correo Electrónico')}</span>
                 <span className="text-xs font-mono text-foreground break-all block">{user.email}</span>
               </div>
               {user.role === 'admin' && (
                 <div className="p-3 bg-accent/10 border border-accent/20 rounded-xl flex justify-between items-center">
-                  <span className="text-[10px] font-mono font-bold uppercase text-accent-text">Permisos de Sistema</span>
+                  <span className="text-[10px] font-mono font-bold uppercase text-accent-text">{t('Permisos de Sistema')}</span>
                   <span className="text-[10px] font-mono font-bold uppercase text-accent-text bg-accent/20 px-2 py-0.5 rounded">{user.role}</span>
                 </div>
               )}
@@ -742,7 +746,7 @@ export default function ProfileView() {
             <form onSubmit={handleSaveProfile} className="space-y-3.5">
               <div className="p-3 bg-accent/10 border border-accent/30 rounded-xl">
                 <label htmlFor={usernameId} className="text-[9px] font-mono uppercase font-bold text-accent-text block mb-1">
-                  Nombre de Usuario (@username - ÚNICO) *
+                  {t('Nombre de Usuario (@username - ÚNICO) *')}
                 </label>
                 <div className="relative flex items-center">
                   <span className="absolute left-3 font-mono text-xs text-accent-text font-bold">@</span>
@@ -757,21 +761,21 @@ export default function ProfileView() {
                     className="w-full bg-background border border-card-border rounded-lg pl-7 pr-3 py-2 text-xs font-mono font-bold text-foreground focus:outline-none focus:border-accent"
                   />
                 </div>
-                <p className="text-[9px] text-text-muted font-mono mt-1">Identificador único. No se puede repetir con otro usuario.</p>
+                <p className="text-[9px] text-text-muted font-mono mt-1">{t('Identificador único. No se puede repetir con otro usuario.')}</p>
               </div>
 
-              <Field label="Nombre *" required autoComplete="given-name" value={editFirstName} onChange={e => setEditFirstName(e.target.value)} />
-              <Field label="Apellidos *" required autoComplete="family-name" value={editLastName} onChange={e => setEditLastName(e.target.value)} />
-              <Field label="Teléfono *" type="tel" required autoComplete="tel" value={editPhone} onChange={e => setEditPhone(e.target.value)} />
+              <Field label={t('Nombre *')} required autoComplete="given-name" value={editFirstName} onChange={e => setEditFirstName(e.target.value)} />
+              <Field label={t('Apellidos *')} required autoComplete="family-name" value={editLastName} onChange={e => setEditLastName(e.target.value)} />
+              <Field label={t('Teléfono *')} type="tel" required autoComplete="tel" value={editPhone} onChange={e => setEditPhone(e.target.value)} />
               <div>
-                <Field label="Email *" type="email" required autoComplete="email" value={editEmail} onChange={e => setEditEmail(e.target.value)} />
+                <Field label={t('Email *')} type="email" required autoComplete="email" value={editEmail} onChange={e => setEditEmail(e.target.value)} />
                 {editEmail.trim().toLowerCase() !== user.email.toLowerCase() && (
-                  <p className="text-[9px] text-text-muted font-mono mt-1">Te enviaremos un enlace al email nuevo para confirmarlo. Hasta entonces seguirás usando el actual.</p>
+                  <p className="text-[9px] text-text-muted font-mono mt-1">{t('Te enviaremos un enlace al email nuevo para confirmarlo. Hasta entonces seguirás usando el actual.')}</p>
                 )}
               </div>
               <button type="submit" disabled={isSubmitting} className={PRIMARY}>
                 {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                Guardar Cambios
+                {t('Guardar Cambios')}
               </button>
             </form>
           )}
@@ -782,11 +786,11 @@ export default function ProfileView() {
           <div className={CARD_HEAD}>
             <h3 className={CARD_TITLE}>
               <Package className="w-4 h-4 text-accent shrink-0" />
-              Mis Pedidos{!ordersLoading && !ordersError ? ` (${orders.length})` : ''}
+              {t('Mis Pedidos')}{!ordersLoading && !ordersError ? ` (${orders.length})` : ''}
             </h3>
             {orders.length > 0 && (
               <button type="button" onClick={() => setShowOrders(!showOrders)} className={HEAD_BUTTON}>
-                {showOrders ? 'Ocultar' : 'Ver todos'}
+                {showOrders ? t('Ocultar') : t('Ver todos')}
               </button>
             )}
           </div>
@@ -800,11 +804,11 @@ export default function ProfileView() {
               <InlineError message={ordersError} />
               <button type="button" onClick={loadOrders} className={`${SECONDARY} flex items-center justify-center gap-1.5`}>
                 <RefreshCw className="w-3.5 h-3.5" />
-                Reintentar
+                {t('Reintentar')}
               </button>
             </div>
           ) : orders.length === 0 ? (
-            <p className="text-[10px] text-text-muted font-mono text-center py-6 border border-dashed border-card-border/60 rounded-xl">No has realizado compras aún en Escapes y Más.</p>
+            <p className="text-[10px] text-text-muted font-mono text-center py-6 border border-dashed border-card-border/60 rounded-xl">{t('Ainda não fizeste nenhuma compra na Escapes y Más.')}</p>
           ) : showOrders ? (
             <div className="animate-fade-in space-y-2.5 max-h-80 overflow-y-auto pr-1">
               {orders.map((order) => (
@@ -819,10 +823,10 @@ export default function ProfileView() {
                     <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="text-foreground font-bold">#{formatOrderNumber(order.id, order.createdAt)}</span>
                       <span className={`text-[8px] px-1.5 py-0.5 rounded font-bold uppercase ${statusClass(order.status)}`}>
-                        {statusLabel(order.status)}
+                        {t(statusLabel(order.status))}
                       </span>
                       {awaitsReply(order) && (
-                        <span className="text-[8px] px-1.5 py-0.5 rounded font-bold uppercase bg-accent/15 text-accent-text">Tienes un mensaje</span>
+                        <span className="text-[8px] px-1.5 py-0.5 rounded font-bold uppercase bg-accent/15 text-accent-text">{t('Tienes un mensaje')}</span>
                       )}
                     </div>
                   </div>
@@ -838,30 +842,30 @@ export default function ProfileView() {
                 className="w-full text-left p-3.5 bg-background/50 border border-card-border/50 hover:border-accent/50 rounded-xl space-y-2 transition-colors cursor-pointer"
               >
                 <div className="flex justify-between items-center gap-2 text-xs font-mono">
-                  <span className="text-text-muted">Último Pedido</span>
+                  <span className="text-text-muted">{t('Último Pedido')}</span>
                   <span className="text-foreground font-bold">#{formatOrderNumber(orders[0].id, orders[0].createdAt)}</span>
                 </div>
                 <div className="flex justify-between items-center gap-2 text-xs font-mono">
-                  <span className="text-text-muted">Fecha</span>
+                  <span className="text-text-muted">{t('Fecha')}</span>
                   <span className="text-foreground">{new Date(orders[0].createdAt).toLocaleDateString('es-ES')}</span>
                 </div>
                 <div className="flex justify-between items-center gap-2 text-xs font-mono">
-                  <span className="text-text-muted">Estado</span>
-                  <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold uppercase ${statusClass(orders[0].status)}`}>{statusLabel(orders[0].status)}</span>
+                  <span className="text-text-muted">{t('Estado')}</span>
+                  <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold uppercase ${statusClass(orders[0].status)}`}>{t(statusLabel(orders[0].status))}</span>
                 </div>
                 <div className="flex justify-between items-center gap-2 text-xs font-mono">
-                  <span className="text-text-muted">Total</span>
+                  <span className="text-text-muted">{t('Total')}</span>
                   <span className="text-accent-text font-bold">{eur(orders[0].total)}</span>
                 </div>
                 {awaitsReply(orders[0]) && (
-                  <p className="text-[10px] font-mono font-bold uppercase text-accent-text">Tienes un mensaje sobre este pedido</p>
+                  <p className="text-[10px] font-mono font-bold uppercase text-accent-text">{t('Tienes un mensaje sobre este pedido')}</p>
                 )}
               </button>
               {orders.slice(1).some(awaitsReply) && (
-                <p className="text-[10px] font-mono text-accent-text">Tienes mensajes en otros pedidos: ábrelos en el historial.</p>
+                <p className="text-[10px] font-mono text-accent-text">{t('Tienes mensajes en otros pedidos: ábrelos en el historial.')}</p>
               )}
               <button type="button" onClick={() => setShowOrders(true)} className={SECONDARY}>
-                Ver Todo el Historial
+                {t('Ver Todo el Historial')}
               </button>
             </div>
           )}
@@ -872,17 +876,17 @@ export default function ProfileView() {
           <div className={CARD_HEAD}>
             <h3 className={CARD_TITLE}>
               <MapPin className="w-4 h-4 text-accent shrink-0" />
-              Mis Direcciones ({savedAddresses.length})
+              {t('Mis Direcciones')} ({savedAddresses.length})
             </h3>
             {addressMode === null ? (
               <button type="button" onClick={handleNewAddress} className={HEAD_BUTTON}>
                 <Plus className="w-3.5 h-3.5" />
-                Añadir
+                {t('Añadir')}
               </button>
             ) : (
               <button type="button" onClick={() => { setAddressMode(null); setAddressError(''); }} className={HEAD_BUTTON}>
                 <X className="w-3.5 h-3.5" />
-                Cancelar
+                {t('Cancelar')}
               </button>
             )}
           </div>
@@ -892,14 +896,14 @@ export default function ProfileView() {
           {addressMode !== null ? (
             <>
               {editingAddress && (
-                <p className="text-[10px] font-mono text-text-muted -mt-1">Editando «{savedAddresses.find((a) => a.id === addressMode)?.alias}»</p>
+                <p className="text-[10px] font-mono text-text-muted -mt-1">{t('Editando «{alias}»', { alias: savedAddresses.find((a) => a.id === addressMode)?.alias ?? '' })}</p>
               )}
               <AddressForm
                 draft={addressDraft}
                 onChange={setAddressDraft}
                 onSubmit={handleSaveAddress}
                 isSubmitting={isSubmitting}
-                submitLabel={editingAddress ? 'Guardar Dirección' : 'Agregar Dirección'}
+                submitLabel={t(editingAddress ? 'Guardar Dirección' : 'Agregar Dirección')}
               />
             </>
           ) : savedAddresses.length > 0 ? (
@@ -914,21 +918,21 @@ export default function ProfileView() {
                           ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
                           : 'bg-accent/10 text-accent-text border-accent/20'
                       }`}>
-                        {addr.type === 'fiscal' ? 'Fiscal' : 'Envío'}
+                        {addr.type === 'fiscal' ? t('Fiscal') : t('Envío')}
                       </span>
                     </div>
                     <p className="text-text-muted leading-tight text-[11px] break-words">{addr.address_1}</p>
                     <p className="text-text-muted leading-tight text-[11px]">{addr.postcode} - {addr.city}</p>
-                    <p className="text-text-muted leading-tight text-[10px]">Tel: {addr.phone}</p>
+                    <p className="text-text-muted leading-tight text-[10px]">{t('Tel:')} {addr.phone}</p>
                     {addr.type === 'fiscal' && addr.nif && (
                       <p className="text-text-muted leading-tight text-[10px]">NIF: {addr.nif}</p>
                     )}
                   </div>
                   <div className="flex gap-1 shrink-0">
-                    <button type="button" onClick={() => handleStartEditAddress(addr)} className="p-1.5 text-text-muted hover:text-accent-text transition-colors cursor-pointer" aria-label={`Editar la dirección ${addr.alias}`} title="Editar dirección">
+                    <button type="button" onClick={() => handleStartEditAddress(addr)} className="p-1.5 text-text-muted hover:text-accent-text transition-colors cursor-pointer" aria-label={t('Editar la dirección {alias}', { alias: addr.alias })} title={t('Editar dirección')}>
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
-                    <button type="button" disabled={isSubmitting} onClick={() => handleRemoveAddress(addr.id)} className="p-1.5 text-text-muted hover:text-red-500 transition-colors cursor-pointer" aria-label={`Eliminar la dirección ${addr.alias}`} title="Eliminar dirección">
+                    <button type="button" disabled={isSubmitting} onClick={() => handleRemoveAddress(addr.id)} className="p-1.5 text-text-muted hover:text-red-500 transition-colors cursor-pointer" aria-label={t('Eliminar la dirección {alias}', { alias: addr.alias })} title={t('Eliminar dirección')}>
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -936,7 +940,7 @@ export default function ProfileView() {
               ))}
             </div>
           ) : (
-            <p className="text-[10px] text-text-muted font-mono text-center py-4 border border-dashed border-card-border/60 rounded-xl">No tienes direcciones guardadas.</p>
+            <p className="text-[10px] text-text-muted font-mono text-center py-4 border border-dashed border-card-border/60 rounded-xl">{t('No tienes direcciones guardadas.')}</p>
           )}
         </div>
 
@@ -945,7 +949,7 @@ export default function ProfileView() {
           <div className={CARD_HEAD}>
             <h3 className={CARD_TITLE}>
               <Key className="w-4 h-4 text-accent shrink-0" />
-              Contraseña
+              {t('Contraseña')}
             </h3>
             <button
               type="button"
@@ -953,7 +957,7 @@ export default function ProfileView() {
               className={HEAD_BUTTON}
             >
               {isChangingPassword ? <X className="w-3.5 h-3.5" /> : <Edit3 className="w-3.5 h-3.5" />}
-              {isChangingPassword ? 'Cancelar' : 'Cambiar'}
+              {isChangingPassword ? t('Cancelar') : t('Cambiar')}
             </button>
           </div>
 
@@ -961,22 +965,22 @@ export default function ProfileView() {
 
           {isChangingPassword ? (
             <form onSubmit={handleChangePasswordSubmit} className="space-y-3">
-              <Field label="Contraseña Actual *" type="password" required autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} />
-              <Field label="Nueva Contraseña *" type="password" required autoComplete="new-password" minLength={PASSWORD_MIN} placeholder={`Mínimo ${PASSWORD_MIN} caracteres`} value={newPassword} onChange={e => setNewPassword(e.target.value)} />
-              <Field label="Confirmar Nueva *" type="password" required autoComplete="new-password" value={confirmNewPassword} onChange={e => setConfirmNewPassword(e.target.value)} />
+              <Field label={t('Contraseña Actual *')} type="password" required autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} />
+              <Field label={t('Nueva Contraseña *')} type="password" required autoComplete="new-password" minLength={PASSWORD_MIN} placeholder={t('Mínimo {minimo} caracteres', { minimo: PASSWORD_MIN })} value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+              <Field label={t('Confirmar Nueva *')} type="password" required autoComplete="new-password" value={confirmNewPassword} onChange={e => setConfirmNewPassword(e.target.value)} />
 
               <button type="submit" disabled={isSubmitting} className={`${PRIMARY} mt-1`}>
                 {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                Guardar Contraseña
+                {t('Guardar Contraseña')}
               </button>
             </form>
           ) : (
             <div className="space-y-3">
               <p className="text-[10px] text-text-muted font-mono leading-relaxed">
-                Usa al menos {PASSWORD_MIN} caracteres. Mejor si mezclas letras, números y algún símbolo, y no la repites en otras webs.
+                {t('Usa al menos {minimo} caracteres. Mejor si mezclas letras, números y algún símbolo, y no la repites en otras webs.', { minimo: PASSWORD_MIN })}
               </p>
               <button type="button" onClick={() => setIsChangingPassword(true)} className={SECONDARY}>
-                Actualizar Contraseña
+                {t('Actualizar Contraseña')}
               </button>
             </div>
           )}
@@ -987,11 +991,11 @@ export default function ProfileView() {
           <div className="pb-3 border-b border-card-border/60">
             <h3 className={CARD_TITLE}>
               <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-              Privacidad y Protección de Datos
+              {t('Privacidad y Protección de Datos')}
             </h3>
           </div>
           <p className="text-[10px] text-text-muted font-mono leading-relaxed">
-            De acuerdo con el Reglamento General de Protección de Datos (RGPD) y la LOPDGDD (España), puedes descargar una copia con toda tu información (perfil, direcciones, pedidos, reseñas y conversaciones) o solicitar la baja permanente de tu cuenta.
+            {t('De acuerdo con el Reglamento General de Protección de Datos (RGPD) y la LOPDGDD (España), puedes descargar una copia con toda tu información (perfil, direcciones, pedidos, reseñas y conversaciones) o solicitar la baja permanente de tu cuenta.')}
           </p>
           <InlineError message={privacyError} />
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
@@ -1002,7 +1006,7 @@ export default function ProfileView() {
               className="w-full sm:w-auto px-5 py-2.5 bg-background border border-card-border text-[10px] font-mono font-bold rounded-xl uppercase tracking-wider text-foreground hover:bg-select-bg transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-60"
             >
               {isExporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5 text-accent-text" />}
-              Descargar mis datos (.JSON)
+              {t('Descargar mis datos (.JSON)')}
             </button>
             <button
               type="button"
@@ -1011,7 +1015,7 @@ export default function ProfileView() {
               className="w-full sm:w-auto px-5 py-2.5 bg-background border border-red-500/40 text-[10px] font-mono font-bold rounded-xl uppercase tracking-wider text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-60"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              Eliminar mi cuenta
+              {t('Eliminar mi cuenta')}
             </button>
           </div>
         </div>
@@ -1031,29 +1035,29 @@ export default function ProfileView() {
             <div className="flex items-center justify-between gap-3 mb-4 border-b border-card-border/60 pb-3">
               <h3 id="order-detail-title" className="font-mono font-bold text-foreground uppercase text-sm flex items-center gap-2 min-w-0 break-all">
                 <Package className="w-4 h-4 text-accent shrink-0" />
-                Pedido #{formatOrderNumber(selectedOrder.id, selectedOrder.createdAt)}
+                {t('Pedido #{numero}', { numero: formatOrderNumber(selectedOrder.id, selectedOrder.createdAt) })}
               </h3>
-              <button type="button" onClick={() => setSelectedOrder(null)} className="text-text-muted hover:text-foreground cursor-pointer p-1 shrink-0" aria-label="Cerrar">
+              <button type="button" onClick={() => setSelectedOrder(null)} className="text-text-muted hover:text-foreground cursor-pointer p-1 shrink-0" aria-label={t('Cerrar')}>
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="space-y-3 mb-5">
               <div className="flex justify-between gap-2 text-xs font-mono p-2.5 bg-background/50 rounded-xl">
-                <span className="text-text-muted">Estado del Pedido</span>
-                <span className={`font-bold px-2 py-0.5 rounded text-[10px] uppercase ${statusClass(selectedOrder.status)}`}>{statusLabel(selectedOrder.status)}</span>
+                <span className="text-text-muted">{t('Estado del Pedido')}</span>
+                <span className={`font-bold px-2 py-0.5 rounded text-[10px] uppercase ${statusClass(selectedOrder.status)}`}>{t(statusLabel(selectedOrder.status))}</span>
               </div>
               <div className="flex justify-between gap-2 text-xs font-mono p-2.5 bg-background/50 rounded-xl">
-                <span className="text-text-muted">Fecha de Realización</span>
+                <span className="text-text-muted">{t('Fecha de Realización')}</span>
                 <span className="text-foreground text-right">{new Date(selectedOrder.createdAt).toLocaleString('es-ES')}</span>
               </div>
               <div className="flex justify-between gap-2 text-xs font-mono p-2.5 bg-background/50 rounded-xl">
-                <span className="text-text-muted">Importe Total</span>
+                <span className="text-text-muted">{t('Importe Total')}</span>
                 <span className="text-accent-text font-bold text-sm">{eur(selectedOrder.total)}</span>
               </div>
               {(selectedOrder.refunded || 0) > 0 && (
                 <div className="flex justify-between gap-2 text-xs font-mono p-2.5 bg-background/50 rounded-xl">
-                  <span className="text-text-muted">Reembolsado</span>
+                  <span className="text-text-muted">{t('Reembolsado')}</span>
                   <span className="text-sky-700 dark:text-sky-400 font-bold">{eur(selectedOrder.refunded || 0)}</span>
                 </div>
               )}
@@ -1061,7 +1065,7 @@ export default function ProfileView() {
 
             {selectedOrder.items.length > 0 && (
               <>
-                <h4 className="font-mono text-[10px] font-bold uppercase text-text-muted tracking-wider mb-2">Productos ({selectedOrder.items.length})</h4>
+                <h4 className="font-mono text-[10px] font-bold uppercase text-text-muted tracking-wider mb-2">{t('Productos')} ({selectedOrder.items.length})</h4>
                 <div className="space-y-2 mb-5">
                   {selectedOrder.items.map((item) => (
                     <div key={item.id} className="flex items-center gap-3 p-3 bg-background/60 border border-card-border rounded-xl">
@@ -1070,7 +1074,7 @@ export default function ProfileView() {
                       )}
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-mono text-foreground font-bold truncate">{item.productName}</p>
-                        <p className="text-[10px] text-text-muted font-mono">Cantidad: {item.quantity}</p>
+                        <p className="text-[10px] text-text-muted font-mono">{t('Cantidad: {cantidad}', { cantidad: item.quantity })}</p>
                       </div>
                       <span className="text-xs font-mono text-foreground font-bold shrink-0">{eur(item.price * item.quantity)}</span>
                     </div>
@@ -1081,9 +1085,9 @@ export default function ProfileView() {
 
             {(selectedOrder.status === 'pending' || selectedOrder.status === 'payment_failed') && !payingOrder && (
               <div className="mb-4 p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl space-y-2">
-                <p className="text-xs font-mono text-foreground font-bold">Este pedido está pendiente de pago</p>
+                <p className="text-xs font-mono text-foreground font-bold">{t('Este pedido está pendiente de pago')}</p>
                 <p className="text-[11px] text-text-muted">
-                  Puedes pagarlo ahora sin volver a hacer la compra: se cobra el importe de este pedido
+                  {t('Puedes pagarlo ahora sin volver a hacer la compra: se cobra el importe de este pedido')}
                   ({eur(selectedOrder.total)}).
                 </p>
                 <button
@@ -1091,7 +1095,7 @@ export default function ProfileView() {
                   onClick={() => setPayingOrder(selectedOrder)}
                   className="w-full bg-accent text-slate-950 font-mono font-bold text-xs uppercase tracking-wider py-3 rounded-xl hover:bg-accent-hover transition-colors cursor-pointer"
                 >
-                  Pagar ahora {eur(selectedOrder.total)}
+                  {t('Pagar ahora {importe}', { importe: eur(selectedOrder.total) })}
                 </button>
               </div>
             )}
@@ -1119,7 +1123,7 @@ export default function ProfileView() {
               onClick={() => setSelectedOrder(null)}
               className="w-full bg-accent text-slate-950 font-mono font-bold text-xs uppercase tracking-wider py-3 rounded-xl hover:bg-accent-hover transition-colors cursor-pointer shadow-sm"
             >
-              Cerrar Detalle
+              {t('Cerrar Detalle')}
             </button>
           </div>
         </div>
@@ -1137,7 +1141,7 @@ export default function ProfileView() {
           onPaid={() => {
             setPayingOrder(null);
             setSelectedOrder(null);
-            showToast({ type: 'success', message: 'Pago recibido. Tu pedido está en marcha.' });
+            showToast({ type: 'success', message: t('Pago recibido. Tu pedido está en marcha.') });
             loadOrders();
           }}
         />
@@ -1152,7 +1156,7 @@ export default function ProfileView() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Foto de perfil"
+            aria-label={t('Foto de perfil')}
             className="relative max-w-sm sm:max-w-md w-full bg-card border border-card-border rounded-3xl p-6 shadow-2xl flex flex-col items-center gap-5 animate-scale-up"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1160,7 +1164,7 @@ export default function ProfileView() {
               type="button"
               onClick={() => setIsImageModalOpen(false)}
               className="absolute top-4 right-4 p-2 rounded-full bg-background/80 hover:bg-background text-text-muted hover:text-foreground transition-all cursor-pointer border border-card-border shadow-sm"
-              aria-label="Cerrar"
+              aria-label={t('Cerrar')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -1169,7 +1173,7 @@ export default function ProfileView() {
               {avatarEmoji ? (
                 <span className="text-8xl">{avatarEmoji}</span>
               ) : hasPhoto ? (
-                <img src={user.avatarUrl} alt={`Foto de perfil de ${displayName}`} className="w-full h-full object-cover" />
+                <img src={user.avatarUrl} alt={t('Foto de perfil de {nombre}', { nombre: displayName })} className="w-full h-full object-cover" />
               ) : (
                 <span className="text-7xl font-mono font-bold text-accent">{initials}</span>
               )}
@@ -1177,7 +1181,7 @@ export default function ProfileView() {
 
             <div className="text-center space-y-1">
               <h3 className="font-mono font-bold text-base text-foreground">{displayName}</h3>
-              <p className="text-xs text-text-muted font-mono">@{user.username} • {user.rank || 'Novato'}</p>
+              <p className="text-xs text-text-muted font-mono">@{user.username} • {user.rank || t('Novato')}</p>
             </div>
             <button
               type="button"
@@ -1185,7 +1189,7 @@ export default function ProfileView() {
               className="text-[10px] font-mono font-bold uppercase text-accent-text hover:text-accent-hover flex items-center gap-1 cursor-pointer"
             >
               <Camera className="w-3.5 h-3.5" />
-              Cambiar foto
+              {t('Cambiar foto')}
             </button>
           </div>
         </div>

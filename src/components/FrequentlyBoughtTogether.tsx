@@ -1,5 +1,6 @@
 'use client';
 import { useIdioma } from '../lib/i18n';
+import { useNombreTraducido } from '../lib/i18n/catalogo';
 
 import { useEffect, useState } from 'react';
 import { ShoppingCart } from 'lucide-react';
@@ -84,6 +85,8 @@ interface RelatedProductCardProps {
 function RelatedProductCard({ item: it, onAddToCart }: RelatedProductCardProps) {
   const prefetchProps = useHoverPrefetch(`/producto/${it.sku}`, 80);
   const { idioma, t } = useIdioma();
+  // Nombre en portugués (solo pinta; el enlace sigue yendo al SKU).
+  const nombre = useNombreTraducido(it.id, it.name);
   const price = it.sale_price ?? it.price;
   const formatPrice = (cents: number) =>
     (cents / 100).toLocaleString(idioma === 'pt' ? 'pt-PT' : 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -99,7 +102,7 @@ function RelatedProductCard({ item: it, onAddToCart }: RelatedProductCardProps) 
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={getImageUrl(it.image)}
-            alt={it.name}
+            alt={nombre}
             loading="lazy"
             className="w-full h-full object-contain p-2"
           />
@@ -110,7 +113,7 @@ function RelatedProductCard({ item: it, onAddToCart }: RelatedProductCardProps) 
       <div className="p-2 flex flex-col gap-1">
         <span className="text-[9px] font-mono uppercase text-accent truncate">{it.brand}</span>
         <span className="text-[11px] text-foreground line-clamp-2 leading-tight min-h-[28px]">
-          {it.name}
+          {nombre}
         </span>
         <span className="text-xs font-bold text-foreground mt-0.5">
           {formatPrice(price)}€

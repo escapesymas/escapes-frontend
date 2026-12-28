@@ -142,18 +142,40 @@ export default async function MarcaDetailPage({
   });
 
   const topCatNames = brand.topCategories.slice(0, 4).map((c) => c.name.toLowerCase()).join(', ');
-  const faqs = [
+  const refsTxt = brand.productCount.toLocaleString('es-ES');
+  const envioTxt = SHIPPING_COST.toFixed(2).replace('.', ',');
+  const valoresFaq = {
+    marca: brand.name,
+    refs: refsTxt,
+    cats: topCatNames,
+    plazo: DELIVERY_ES,
+    envio: envioTxt,
+    gratis: FREE_SHIPPING_MIN,
+  };
+  // Las preguntas se pintan traducidas (`pregunta` y `plantilla` con huecos); el JSON-LD sigue en español.
+  const faqs: { question: string; answer: string; pregunta?: string; plantilla?: string; valores?: Record<string, string | number> }[] = [
     {
       question: `¿Qué garantía tienen los productos ${brand.name}?`,
-      answer: `Los productos ${brand.name} (${brand.productCount.toLocaleString('es-ES')} referencias en catálogo${topCatNames ? `, destacando ${topCatNames}` : ''}) tienen garantía legal de 3 años para particulares (1 año para empresas) en España.`,
+      answer: `Los productos ${brand.name} (${refsTxt} referencias en catálogo${topCatNames ? `, destacando ${topCatNames}` : ''}) tienen garantía legal de 3 años para particulares (1 año para empresas) en España.`,
+      pregunta: '¿Qué garantía tienen los productos {marca}?',
+      plantilla: topCatNames
+        ? 'Los productos {marca} ({refs} referencias en catálogo, destacando {cats}) tienen garantía legal de 3 años para particulares (1 año para empresas) en España.'
+        : 'Los productos {marca} ({refs} referencias en catálogo) tienen garantía legal de 3 años para particulares (1 año para empresas) en España.',
+      valores: valoresFaq,
     },
     {
       question: `¿Cómo sé qué referencia de ${brand.name} es compatible con mi modelo y año de moto?`,
       answer: `En la ficha de cada artículo ${brand.name} mostramos la tabla verificada de marcas, modelos y años compatibles. También puedes seleccionar tu vehículo en nuestro buscador por moto (/escapes) para filtrar únicamente piezas compatibles.`,
+      pregunta: '¿Cómo sé qué referencia de {marca} es compatible con mi modelo y año de moto?',
+      plantilla: 'En la ficha de cada artículo {marca} mostramos la tabla verificada de marcas, modelos y años compatibles. También puedes seleccionar tu vehículo en nuestro buscador por moto (/escapes) para filtrar únicamente piezas compatibles.',
+      valores: valoresFaq,
     },
     {
       question: `¿Cuánto tarda el envío y cuánto cuesta pedir productos ${brand.name}?`,
-      answer: `El plazo habitual de entrega en España peninsular es de ${DELIVERY_ES}. El envío cuesta ${SHIPPING_COST.toFixed(2).replace('.', ',')} € y es totalmente gratis en pedidos desde ${FREE_SHIPPING_MIN} €.`,
+      answer: `El plazo habitual de entrega en España peninsular es de ${DELIVERY_ES}. El envío cuesta ${envioTxt} € y es totalmente gratis en pedidos desde ${FREE_SHIPPING_MIN} €.`,
+      pregunta: '¿Cuánto tarda el envío y cuánto cuesta pedir productos {marca}?',
+      plantilla: 'El plazo habitual de entrega en España peninsular es de {plazo}. El envío cuesta {envio} € y es totalmente gratis en pedidos desde {gratis} €.',
+      valores: valoresFaq,
     },
   ];
 

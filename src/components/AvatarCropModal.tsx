@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Cropper, { type Area, type Point } from 'react-easy-crop';
 import { Loader2, Minus, Plus, Save, X } from 'lucide-react';
+import { useT } from '../lib/i18n';
 
 /** Lado en píxeles de la foto que se sube (el servidor la deja en 512 px WebP). */
 const OUTPUT_SIZE = 512;
@@ -38,6 +39,7 @@ async function cropToBlob(imageSrc: string, area: Area): Promise<Blob> {
 }
 
 export default function AvatarCropModal({ imageSrc, isSaving, onCancel, onConfirm }: AvatarCropModalProps) {
+  const t = useT();
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [area, setArea] = useState<Area | null>(null);
@@ -77,13 +79,13 @@ export default function AvatarCropModal({ imageSrc, isSaving, onCancel, onConfir
         className="bg-card border border-card-border rounded-2xl shadow-2xl w-full max-w-md p-5 flex flex-col gap-4 modal-in"
       >
         <div className="flex items-center justify-between">
-          <h3 id="avatar-crop-title" className="font-mono font-bold text-foreground uppercase text-sm">Recorta tu foto</h3>
+          <h3 id="avatar-crop-title" className="font-mono font-bold text-foreground uppercase text-sm">{t('Recorta tu foto')}</h3>
           <button
             type="button"
             onClick={onCancel}
             disabled={busy}
             className="p-1.5 text-text-muted hover:text-foreground cursor-pointer disabled:opacity-50"
-            aria-label="Cancelar"
+            aria-label={t('Cancelar')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -104,14 +106,14 @@ export default function AvatarCropModal({ imageSrc, isSaving, onCancel, onConfir
           />
         </div>
 
-        <p className="text-[11px] text-text-muted font-mono text-center">Arrastra la foto para encuadrarla y usa el zoom para acercarla.</p>
+        <p className="text-[11px] text-text-muted font-mono text-center">{t('Arrastra la foto para encuadrarla y usa el zoom para acercarla.')}</p>
 
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => stepZoom(-0.25)}
             className="p-2 rounded-lg border border-card-border text-text-muted hover:text-foreground cursor-pointer"
-            aria-label="Alejar"
+            aria-label={t('Alejar')}
           >
             <Minus className="w-4 h-4" />
           </button>
@@ -123,20 +125,20 @@ export default function AvatarCropModal({ imageSrc, isSaving, onCancel, onConfir
             value={zoom}
             onChange={(e) => setZoom(Number(e.target.value))}
             className="flex-1 accent-accent cursor-pointer"
-            aria-label="Zoom"
+            aria-label={t('Zoom')}
           />
           <button
             type="button"
             onClick={() => stepZoom(0.25)}
             className="p-2 rounded-lg border border-card-border text-text-muted hover:text-foreground cursor-pointer"
-            aria-label="Acercar"
+            aria-label={t('Acercar')}
           >
             <Plus className="w-4 h-4" />
           </button>
         </div>
 
         {error && (
-          <p role="alert" className="text-[11px] font-mono text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2">{error}</p>
+          <p role="alert" className="text-[11px] font-mono text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2">{t(error)}</p>
         )}
 
         <div className="flex flex-col-reverse sm:flex-row gap-2">
@@ -146,7 +148,7 @@ export default function AvatarCropModal({ imageSrc, isSaving, onCancel, onConfir
             disabled={busy}
             className="flex-1 py-2.5 bg-background border border-card-border text-xs font-mono font-bold uppercase tracking-wider rounded-xl text-foreground hover:bg-select-bg transition-colors cursor-pointer disabled:opacity-50"
           >
-            Cancelar
+            {t('Cancelar')}
           </button>
           <button
             type="button"
@@ -155,7 +157,7 @@ export default function AvatarCropModal({ imageSrc, isSaving, onCancel, onConfir
             className="flex-1 py-2.5 bg-accent text-slate-950 font-mono font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-accent-hover transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-60"
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            Guardar foto
+            {t('Guardar foto')}
           </button>
         </div>
       </div>

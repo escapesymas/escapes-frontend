@@ -7,6 +7,7 @@ import { ChevronRight, Search, Bike, ArrowLeft, Flame } from 'lucide-react';
 import Header from '../../../components/Header';
 import BottomNav from '../../../components/BottomNav';
 import ProductCard from '../../../components/ProductCard';
+import { useT } from '../../../lib/i18n';
 import NotifyMeModal from '../../../components/NotifyMeModal';
 import { useCart } from '../../../context/CartContext';
 import type { Product } from '../../../types';
@@ -23,6 +24,7 @@ const getServerStoredBike = () => '';
 
 export default function MotoBrandClient({ data }: MotoBrandClientProps) {
   const router = useRouter();
+  const t = useT();
   const { addToCart } = useCart();
   const selectedBike = useSyncExternalStore(subscribeNoop, getClientStoredBike, getServerStoredBike);
   const [query, setQuery] = useState('');
@@ -52,13 +54,13 @@ export default function MotoBrandClient({ data }: MotoBrandClientProps) {
 
       <main className="container mx-auto px-4 md:px-6 py-6 max-w-6xl flex flex-col gap-9">
         {/* Breadcrumb */}
-        <nav aria-label="Ruta de navegación" className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-text-muted">
+        <nav aria-label={t('Ruta de navegación')} className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-text-muted">
           <Link href="/" className="hover:text-foreground transition-colors">
-            Inicio
+            {t('Inicio')}
           </Link>
           <ChevronRight className="w-3 h-3 shrink-0" />
           <Link href="/escapes" className="hover:text-foreground transition-colors">
-            Escapes por Moto
+            {t('Escapes por Moto')}
           </Link>
           <ChevronRight className="w-3 h-3 shrink-0" />
           <span className="text-foreground font-bold">{brand.name}</span>
@@ -69,25 +71,25 @@ export default function MotoBrandClient({ data }: MotoBrandClientProps) {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-3xl">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-accent/15 border border-accent/40 text-accent-text font-mono text-[10px] font-bold uppercase tracking-wider mb-3">
-                <Bike className="w-3.5 h-3.5" /> Catálogo compatible {brand.name}
+                <Bike className="w-3.5 h-3.5" /> {t('Catálogo compatible {marca}', { marca: brand.name })}
               </span>
               <h1 className="font-mono font-black uppercase tracking-tight text-2xl sm:text-4xl text-foreground mb-2">
-                Escapes y Recambios para {brand.name}
+                {t('Escapes y Recambios para {marca}', { marca: brand.name })}
               </h1>
               <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
-                Selecciona tu modelo de {brand.name} para ver todos los escapes (homologados y de competición), silenciosos, colectores y recambios específicos compatibles con su año de fabricación.
-                {' '}Envío gratis desde {FREE_SHIPPING_MIN} € ({DELIVERY_ES}).
+                {t('Selecciona tu modelo de {marca} para ver todos los escapes (homologados y de competición), silenciosos, colectores y recambios específicos compatibles con su año de fabricación.', { marca: brand.name })}
+                {' '}{t('Envío gratis desde {gratis} € ({plazo}).', { gratis: FREE_SHIPPING_MIN, plazo: DELIVERY_ES })}
               </p>
             </div>
             <div className="flex items-center gap-3 shrink-0 text-xs font-mono">
               <div className="px-3 py-2 rounded-lg bg-background border border-card-border text-center">
                 <span className="block text-base font-bold text-foreground">{activeModels.length}</span>
-                <span className="text-[10px] text-text-muted uppercase">Modelos</span>
+                <span className="text-[10px] text-text-muted uppercase">{t('Modelos')}</span>
               </div>
               {brand.escapeProductCount > 0 && (
                 <div className="px-3 py-2 rounded-lg bg-background border border-card-border text-center">
                   <span className="block text-base font-bold text-accent-text">{brand.escapeProductCount}</span>
-                  <span className="text-[10px] text-text-muted uppercase">Escapes</span>
+                  <span className="text-[10px] text-text-muted uppercase">{t('Escapes')}</span>
                 </div>
               )}
             </div>
@@ -99,7 +101,7 @@ export default function MotoBrandClient({ data }: MotoBrandClientProps) {
           <section aria-labelledby="escapes-destacados-marca">
             <div className="flex items-baseline justify-between gap-4 mb-4">
               <h2 id="escapes-destacados-marca" className="font-mono font-bold text-base sm:text-lg uppercase text-foreground flex items-center gap-2">
-                <Flame className="w-4 h-4 text-accent" /> Escapes destacados compatibles con {brand.name}
+                <Flame className="w-4 h-4 text-accent" /> {t('Escapes destacados compatibles con {marca}', { marca: brand.name })}
               </h2>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -121,10 +123,10 @@ export default function MotoBrandClient({ data }: MotoBrandClientProps) {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
             <div>
               <h2 id="modelos-marca-heading" className="font-mono font-bold text-base sm:text-lg uppercase text-foreground">
-                Elige tu modelo de {brand.name} ({filteredModels.length})
+                {t('Elige tu modelo de {marca} ({n})', { marca: brand.name, n: filteredModels.length })}
               </h2>
               <p className="text-xs text-text-muted mt-0.5">
-                Haz clic en tu modelo para filtrar escapes y piezas por año exacto.
+                {t('Haz clic en tu modelo para filtrar escapes y piezas por año exacto.')}
               </p>
             </div>
 
@@ -140,7 +142,7 @@ export default function MotoBrandClient({ data }: MotoBrandClientProps) {
                         : 'text-text-muted hover:text-foreground'
                     }`}
                   >
-                    Todos ({activeModels.length})
+                    {t('Todos ({n})', { n: activeModels.length })}
                   </button>
                   <button
                     type="button"
@@ -151,7 +153,7 @@ export default function MotoBrandClient({ data }: MotoBrandClientProps) {
                         : 'text-text-muted hover:text-foreground'
                     }`}
                   >
-                    Con escapes ({brand.escapeModelCount})
+                    {t('Con escapes ({n})', { n: brand.escapeModelCount })}
                   </button>
                 </div>
               )}
@@ -162,8 +164,8 @@ export default function MotoBrandClient({ data }: MotoBrandClientProps) {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder={`Buscar modelo ${brand.name}...`}
-                  aria-label={`Buscar modelo de ${brand.name}`}
+                  placeholder={t('Buscar modelo {marca}...', { marca: brand.name })}
+                  aria-label={t('Buscar modelo de {marca}', { marca: brand.name })}
                   className="w-full pl-8 pr-3 py-2 bg-select-bg border border-card-border rounded-lg text-xs font-mono text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                 />
               </div>
@@ -173,7 +175,7 @@ export default function MotoBrandClient({ data }: MotoBrandClientProps) {
           {filteredModels.length === 0 ? (
             <div className="bg-card border border-card-border rounded-xl p-6 text-center">
               <p className="text-xs font-mono text-text-muted mb-3">
-                No hemos encontrado ningún modelo de {brand.name} que coincida con tu filtro.
+                {t('No hemos encontrado ningún modelo de {marca} que coincida con tu filtro.', { marca: brand.name })}
               </p>
               <button
                 type="button"
@@ -183,7 +185,7 @@ export default function MotoBrandClient({ data }: MotoBrandClientProps) {
                 }}
                 className="px-4 py-2 bg-accent text-slate-950 font-mono font-bold text-xs uppercase rounded-lg cursor-pointer"
               >
-                Mostrar todos los modelos
+                {t('Mostrar todos los modelos')}
               </button>
             </div>
           ) : (
@@ -200,14 +202,14 @@ export default function MotoBrandClient({ data }: MotoBrandClientProps) {
                     </span>
                     <span className="text-[10px] font-mono text-text-muted block mt-0.5">
                       {m.yearFrom
-                        ? `Años ${m.yearFrom}${m.yearTo && m.yearTo !== m.yearFrom ? `–${m.yearTo}` : ''}`
-                        : 'Todos los años'}
+                        ? t('Años {desde}', { desde: `${m.yearFrom}${m.yearTo && m.yearTo !== m.yearFrom ? `–${m.yearTo}` : ''}` })
+                        : t('Todos los años')}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {m.escapeCount > 0 && (
                       <span className="px-2 py-0.5 rounded bg-accent/15 border border-accent/40 text-accent-text text-[10px] font-mono font-bold">
-                        {m.escapeCount} {m.escapeCount === 1 ? 'escape' : 'escapes'}
+                        {m.escapeCount === 1 ? t('{n} escape', { n: m.escapeCount }) : t('{n} escapes', { n: m.escapeCount })}
                       </span>
                     )}
                     <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-accent" />
@@ -223,7 +225,7 @@ export default function MotoBrandClient({ data }: MotoBrandClientProps) {
             href="/escapes"
             className="inline-flex items-center gap-1.5 text-xs font-mono text-text-muted hover:text-foreground transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Volver a todas las marcas de moto
+            <ArrowLeft className="w-3.5 h-3.5" /> {t('Volver a todas las marcas de moto')}
           </Link>
         </div>
       </main>

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Bike, Star, Trash2, Bell } from 'lucide-react';
 import { apiRequest } from '../lib/constants';
 import { useAuth } from '../context/AuthContext';
+import { useT } from '../lib/i18n';
 
 interface GarageViewProps {
   selectedBike: string;
@@ -22,6 +23,7 @@ export default function GarageView({
   onRemoveBike,
   onSetActiveBike,
 }: GarageViewProps) {
+  const t = useT();
   
   // Filtrar el resto de motos guardadas que no son la activa
   const otherBikes = garageList.filter(bike => bike !== selectedBike);
@@ -60,8 +62,8 @@ export default function GarageView({
               <Bike className="w-5 h-5 text-accent-text" />
             </div>
             <div>
-              <h2 className="font-mono text-sm font-bold uppercase tracking-wider text-foreground">Mi Garaje Virtual</h2>
-              <p className="text-[10px] text-text-muted">Administra tus motos y descubre recambios compatibles específicos.</p>
+              <h2 className="font-mono text-sm font-bold uppercase tracking-wider text-foreground">{t('Mi Garaje Virtual')}</h2>
+              <p className="text-[10px] text-text-muted">{t('Administra tus motos y descubre recambios compatibles específicos.')}</p>
             </div>
           </div>
 
@@ -71,7 +73,7 @@ export default function GarageView({
               onClick={onOpenSelector}
               className="px-3 py-1.5 text-[10px] font-mono font-bold rounded-sm bg-accent text-slate-950 hover:bg-accent-hover transition-all cursor-pointer uppercase tracking-wider"
             >
-              + Añadir Moto
+              {t('+ Añadir Moto')}
             </button>
           )}
         </div>
@@ -85,12 +87,12 @@ export default function GarageView({
               </div>
               <div>
                 <span className="text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-accent text-slate-950 flex items-center gap-1 w-fit">
-                  <Star className="w-3 h-3 fill-current" /> Activa en Selector
+                  <Star className="w-3 h-3 fill-current" /> {t('Activa en Selector')}
                 </span>
                 <h3 className="font-mono text-base font-bold uppercase text-foreground mt-1.5">
                   {selectedBike}
                 </h3>
-                <p className="text-[10px] text-text-muted mt-0.5">Compatible con escapes y sistemas de filtrado rápido.</p>
+                <p className="text-[10px] text-text-muted mt-0.5">{t('Compatible con escapes y sistemas de filtrado rápido.')}</p>
               </div>
             </div>
             <div className="flex gap-2 shrink-0">
@@ -99,14 +101,14 @@ export default function GarageView({
                 className="px-4 py-2 text-xs font-mono font-bold rounded-sm border border-card-border text-red-500 hover:bg-red-500/5 transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Eliminar
+                {t('Eliminar')}
               </button>
             </div>
           </div>
         ) : garageList.length > 0 ? (
           <div className="border border-dashed border-card-border rounded p-5 text-center flex flex-col items-center mb-6">
-            <h3 className="font-mono text-xs font-bold uppercase text-text-muted">Ninguna moto seleccionada como activa</h3>
-            <p className="text-[9px] text-text-muted mt-1">Elige una de tus motos del historial a continuación para buscar piezas.</p>
+            <h3 className="font-mono text-xs font-bold uppercase text-text-muted">{t('Ninguna moto seleccionada como activa')}</h3>
+            <p className="text-[9px] text-text-muted mt-1">{t('Elige una de tus motos del historial a continuación para buscar piezas.')}</p>
           </div>
         ) : null}
 
@@ -114,7 +116,7 @@ export default function GarageView({
         {otherBikes.length > 0 && (
           <div className="mt-4">
             <h3 className="font-mono text-[10px] font-bold uppercase text-text-muted tracking-wider mb-3">
-              Motos en Historial ({otherBikes.length})
+              {t('Motos en Historial ({n})', { n: otherBikes.length })}
             </h3>
             <div className="flex flex-col gap-3">
               {otherBikes.map((bike, index) => (
@@ -128,7 +130,7 @@ export default function GarageView({
                     </div>
                     <div>
                       <h4 className="font-mono text-xs font-bold uppercase text-foreground">{bike}</h4>
-                      <p className="text-[9px] text-text-muted">Guardada en tu garaje virtual.</p>
+                      <p className="text-[9px] text-text-muted">{t('Guardada en tu garaje virtual.')}</p>
                     </div>
                   </div>
                   <div className="flex gap-2 self-end sm:self-auto">
@@ -137,14 +139,14 @@ export default function GarageView({
                         onClick={() => onSetActiveBike(bike)}
                         className="px-3 py-1.5 text-[10px] font-mono font-bold rounded-sm border border-card-border text-text-muted hover:text-foreground hover:bg-select-bg transition-all cursor-pointer uppercase"
                       >
-                        Activar
+                        {t('Activar')}
                       </button>
                     )}
                     {onRemoveBike && (
                       <button
                         onClick={() => onRemoveBike(bike)}
                         className="p-1.5 text-text-muted hover:text-red-500 rounded hover:bg-red-500/5 transition-all cursor-pointer"
-                        title="Eliminar de mi garaje"
+                        title={t('Eliminar de mi garaje')}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -162,11 +164,11 @@ export default function GarageView({
             <div className="flex items-start gap-3">
               <Bell className="w-4 h-4 text-accent shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-mono text-[10px] font-bold uppercase text-foreground tracking-wider">Avisos de piezas nuevas</h3>
+                <h3 className="font-mono text-[10px] font-bold uppercase text-foreground tracking-wider">{t('Avisos de piezas nuevas')}</h3>
                 <p className="text-[10px] text-text-muted mt-0.5">
                   {isAuthenticated
-                    ? 'Te escribimos cuando lleguen recambios nuevos para las motos de tu garaje. Como mucho un correo cada pocos días.'
-                    : 'Inicia sesión y te escribiremos cuando lleguen recambios nuevos para las motos de tu garaje.'}
+                    ? t('Te escribimos cuando lleguen recambios nuevos para las motos de tu garaje. Como mucho un correo cada pocos días.')
+                    : t('Inicia sesión y te escribiremos cuando lleguen recambios nuevos para las motos de tu garaje.')}
                 </p>
               </div>
             </div>
@@ -175,7 +177,7 @@ export default function GarageView({
                 type="button"
                 role="switch"
                 aria-checked={alerts}
-                aria-label="Avisos de piezas nuevas"
+                aria-label={t('Avisos de piezas nuevas')}
                 onClick={toggleAlerts}
                 className={`relative w-10 h-5 shrink-0 rounded-full transition-colors cursor-pointer ${alerts ? 'bg-accent' : 'bg-card-border'}`}
               >
@@ -189,13 +191,13 @@ export default function GarageView({
         {garageList.length === 0 && (
           <div className="border border-dashed border-card-border rounded p-8 text-center flex flex-col items-center">
             <Bike className="w-10 h-10 text-text-muted mb-3" />
-            <h3 className="font-mono text-xs font-bold uppercase text-foreground mb-1">No tienes ninguna moto en tu garaje</h3>
-            <p className="text-[10px] text-text-muted mb-6">Configura tu modelo para buscar recambios de inmediato.</p>
+            <h3 className="font-mono text-xs font-bold uppercase text-foreground mb-1">{t('No tienes ninguna moto en tu garaje')}</h3>
+            <p className="text-[10px] text-text-muted mb-6">{t('Configura tu modelo para buscar recambios de inmediato.')}</p>
             <button
               onClick={onOpenSelector}
               className="px-5 py-2.5 text-xs font-mono font-bold rounded-sm bg-accent text-slate-950 hover:bg-accent-hover transition-all cursor-pointer"
             >
-              Añadir Mi Primera Moto
+              {t('Añadir Mi Primera Moto')}
             </button>
           </div>
         )}

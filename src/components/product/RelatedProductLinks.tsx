@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getImageUrl } from '../../lib/constants';
+import { T } from '../../lib/i18n/T';
 
 export interface RelatedLink {
   sku: string;
@@ -18,7 +19,7 @@ export default function RelatedProductLinks({ items }: { items: RelatedLink[] })
   return (
     <section aria-labelledby="otros-productos" className="max-w-6xl mx-auto w-full px-4 pb-12">
       <h2 id="otros-productos" className="text-xs font-mono font-bold uppercase tracking-wider text-foreground mb-4">
-        Otros productos que te pueden interesar
+        <T texto="Otros productos que te pueden interesar" />
       </h2>
       <ul className="grid grid-cols-2 md:grid-cols-3 gap-3">
         {items.map((it) => (
@@ -33,7 +34,7 @@ export default function RelatedProductLinks({ items }: { items: RelatedLink[] })
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={getImageUrl(it.image)} alt={it.name} loading="lazy" className="w-full h-full object-contain p-2" />
                 ) : (
-                  <div className="text-text-muted text-xs">Sin imagen</div>
+                  <div className="text-text-muted text-xs"><T texto="Sin imagen" /></div>
                 )}
               </div>
               <div className="p-2 flex flex-col gap-1">

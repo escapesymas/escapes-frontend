@@ -5,6 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { Loader2, Sparkles, ArrowRight, PlusCircle } from 'lucide-react';
 import { Product } from '../types';
 import ProductCard from './ProductCard';
+import { useT } from '../lib/i18n';
 
 interface FeaturedProductsListProps {
   onAddToCart: (product: Product) => void;
@@ -22,6 +23,7 @@ export default function FeaturedProductsList({
   onNotifyMe,
   ScrollReveal,
 }: FeaturedProductsListProps) {
+  const t = useT();
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [visibleCount, setVisibleCount] = useState(16);
   const [isLoading, setIsLoading] = useState(true);
@@ -100,7 +102,7 @@ export default function FeaturedProductsList({
       <div className="flex flex-col items-center justify-center py-16 gap-3 w-full text-center">
         <Loader2 className="w-6 h-6 text-accent animate-spin mx-auto" />
         <span className="text-xs font-mono text-text-muted uppercase tracking-wider">
-          Cargando equipamiento destacado...
+          {t('Cargando equipamiento destacado...')}
         </span>
       </div>
     );
@@ -114,13 +116,13 @@ export default function FeaturedProductsList({
         <div className="flex flex-col items-center justify-center text-center gap-2 mb-2 max-w-xl mx-auto">
           <span className="inline-flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-accent-text bg-accent/10 border border-accent/20 px-3.5 py-1 rounded-full shadow-sm">
             <Sparkles className="w-3.5 h-3.5 text-accent" />
-            Protección & Estilo Motero
+            {t('Protección & Estilo Motero')}
           </span>
           <h2 className="font-mono font-black uppercase text-2xl sm:text-3xl text-foreground tracking-tight">
-            EQUIPAMIENTO DESTACADO — CASCOS Y ROPA
+            {t('EQUIPAMIENTO DESTACADO — CASCOS Y ROPA')}
           </h2>
           <p className="text-text-muted text-xs sm:text-sm max-w-md font-sans leading-relaxed mx-auto">
-            Cascos homologados ECE 22.06, chaquetas con protecciones, guantes y equipamiento de primeras marcas.
+            {t('Cascos homologados ECE 22.06, chaquetas con protecciones, guantes y equipamiento de primeras marcas.')}
           </p>
         </div>
       </ScrollReveal>
@@ -150,7 +152,7 @@ export default function FeaturedProductsList({
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-card/60 hover:bg-card border border-card-border hover:border-accent/60 rounded-xl text-xs font-mono font-bold uppercase tracking-wider text-foreground hover:text-accent transition-all duration-300 shadow-sm cursor-pointer mx-auto"
             >
               <PlusCircle className="w-4 h-4 text-accent" />
-              <span>Mostrar más productos ({allProducts.length - visibleCount} restantes)</span>
+              <span>{t('Mostrar más productos ({n} restantes)', { n: allProducts.length - visibleCount })}</span>
             </button>
           </ScrollReveal>
         )}
@@ -160,7 +162,7 @@ export default function FeaturedProductsList({
             href="/universales/cascos"
             className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-accent text-slate-950 hover:bg-accent-hover rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all duration-300 shadow-md hover:shadow-xl no-underline cursor-pointer mx-auto"
           >
-            <span>Ver todo el catálogo de Equipamiento</span>
+            <span>{t('Ver todo el catálogo de Equipamiento')}</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </ScrollReveal>

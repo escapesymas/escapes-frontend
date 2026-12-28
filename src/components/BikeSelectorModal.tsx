@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, ChevronRight, Sliders, CheckCircle2, Loader2, Search } from 'lucide-react';
+import { useT } from '../lib/i18n';
 
 interface BikeSelectorModalProps {
   isOpen: boolean;
@@ -23,6 +24,7 @@ export default function BikeSelectorModal({
   onSelectBike,
   currentBike,
 }: BikeSelectorModalProps) {
+  const t = useT();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   
   const [brands, setBrands] = useState<string[]>([]);
@@ -168,7 +170,7 @@ export default function BikeSelectorModal({
           <div className="flex items-center gap-2">
             <Sliders className="w-4 h-4 text-accent" />
             <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">
-              Garaje &mdash; Configurar Moto
+              {t('Garaje')} &mdash; {t('Configurar Moto')}
             </h3>
           </div>
           <button 
@@ -191,13 +193,13 @@ export default function BikeSelectorModal({
           <div className="p-4 mx-4 mt-4 bg-badge text-badge-text border border-badge-border rounded flex items-center justify-between">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-badge-text" />
-              <span className="text-[10px] font-mono font-bold uppercase">Moto activa: {currentBike}</span>
+              <span className="text-[10px] font-mono font-bold uppercase">{t('Moto activa: {moto}', { moto: currentBike })}</span>
             </div>
             <button 
               onClick={handleClear}
               className="text-[9px] font-mono font-bold uppercase underline text-red-500 hover:text-red-400"
             >
-              Quitar
+              {t('Quitar')}
             </button>
           </div>
         )}
@@ -207,20 +209,20 @@ export default function BikeSelectorModal({
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
               <Loader2 className="w-8 h-8 text-accent animate-spin" />
-              <span className="text-[10px] font-mono uppercase tracking-widest text-text-muted">Cargando catálogo...</span>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-text-muted">{t('Cargando catálogo...')}</span>
             </div>
           ) : (
             <>
               {step === 1 && (
                 <div className="flex flex-col gap-2">
                   <h4 className="text-[10px] font-mono font-bold text-text-muted uppercase tracking-wider mb-2">
-                    1. Selecciona la Marca
+                    {t('1. Selecciona la Marca')}
                   </h4>
                   <div className="relative mb-2">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-muted" />
                     <input
                       type="text"
-                      placeholder="Filtrar marcas..."
+                      placeholder={t('Filtrar marcas...')}
                       value={searchFilter}
                       onChange={(e) => setSearchFilter(e.target.value)}
                       className="w-full pl-9 pr-3 py-2 bg-select-bg border border-card-border rounded text-xs font-mono text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent transition-colors"
@@ -230,7 +232,7 @@ export default function BikeSelectorModal({
                     <React.Fragment key={gi}>
                       {popularBrands.length > 0 && (
                         <h5 className="text-[9px] font-mono font-bold text-text-muted uppercase tracking-wider mt-1">
-                          {gi === 0 ? 'Más buscadas' : 'Todas las marcas'}
+                          {gi === 0 ? t('Más buscadas') : t('Todas las marcas')}
                         </h5>
                       )}
                       <div className="grid grid-cols-2 gap-2">
@@ -254,20 +256,20 @@ export default function BikeSelectorModal({
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-[10px] font-mono font-bold text-text-muted uppercase tracking-wider">
-                      2. Selecciona el Modelo ({selectedBrand})
+                      {t('2. Selecciona el Modelo ({marca})', { marca: selectedBrand })}
                     </h4>
                     <button 
                       onClick={() => { setStep(1); setSearchFilter(''); }} 
                       className="text-[9px] font-mono font-bold text-accent-text hover:underline"
                     >
-                      Atrás
+                      {t('Atrás')}
                     </button>
                   </div>
                   <div className="relative mb-2">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-muted" />
                     <input
                       type="text"
-                      placeholder="Filtrar modelos..."
+                      placeholder={t('Filtrar modelos...')}
                       value={searchFilter}
                       onChange={(e) => setSearchFilter(e.target.value)}
                       className="w-full pl-9 pr-3 py-2 bg-select-bg border border-card-border rounded text-xs font-mono text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent transition-colors"
@@ -292,13 +294,13 @@ export default function BikeSelectorModal({
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-[10px] font-mono font-bold text-text-muted uppercase tracking-wider">
-                      3. Selecciona el Año ({selectedBrand} {selectedModel})
+                      {t('3. Selecciona el Año ({marca} {modelo})', { marca: selectedBrand, modelo: selectedModel })}
                     </h4>
                     <button 
                       onClick={() => { setStep(2); setSearchFilter(''); }} 
                       className="text-[9px] font-mono font-bold text-accent-text hover:underline"
                     >
-                      Atrás
+                      {t('Atrás')}
                     </button>
                   </div>
                   <div className="grid grid-cols-3 gap-2">
@@ -316,7 +318,7 @@ export default function BikeSelectorModal({
                         onClick={() => handleYearSelect('Todos')}
                         className="p-3 text-center border border-card-border hover:border-accent hover:bg-select-bg rounded font-mono text-xs font-bold text-foreground transition-all col-span-3"
                       >
-                        Todos los años
+                        {t('Todos los años')}
                       </button>
                     )}
                   </div>
@@ -329,7 +331,7 @@ export default function BikeSelectorModal({
         {/* Footer info */}
         <div className="p-4 border-t border-card-border bg-select-bg text-center rounded-b-xl md:rounded-b-none">
           <p className="text-[9px] font-mono text-text-muted uppercase">
-            Recambios y accesorios compatibles con tu modelo y año
+            {t('Recambios y accesorios compatibles con tu modelo y año')}
           </p>
         </div>
       </div>

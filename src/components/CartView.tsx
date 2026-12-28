@@ -22,6 +22,7 @@ import OrderSuccessView from './OrderSuccessView';
 import EmptyCartView from './EmptyCartView';
 import KlarnaPlazos from './KlarnaPlazos';
 import { useIdioma, type Valores } from '../lib/i18n';
+import { useNombreTraducido, useCategoria } from '../lib/i18n/catalogo';
 
 // Audit 2026-08-15, finding #41: hardcoded pk_live_ was committed.
 // Fix: NEVER bake a real publishable key into the bundle. The key MUST come
@@ -53,6 +54,12 @@ interface SavedAddress {
 type CartProductArg = CartProductInput;
 
 /** Línea de un pedido preparado por un asesor, tal como la devuelve la API del chat (precios en céntimos). */
+/** Título de una línea del carrito en el idioma de la tienda (solo pinta). */
+function TituloLinea({ id, original, className }: { id: number; original: string; className: string }) {
+  const nombre = useNombreTraducido(id, original);
+  return <h3 className={className}>{nombre}</h3>;
+}
+
 interface ProposalItem {
   id: number;
   name: string;
@@ -85,6 +92,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   // Idioma de la tienda: los textos visibles pasan por t(); pedidos, precios y analítica no cambian.
   const { idioma, t } = useIdioma();
+  const tc = useCategoria();
   const locale = idioma === 'pt' ? 'pt-PT' : 'es-ES';
 
   // Pedido preparado por un asesor en el chat. «Solo este pedido»: se paga
@@ -648,7 +656,10 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
     ? Math.max(0, quote.total)
     : Math.max(0, subtotal + shippingCost - discountAmount);
   // Sin IVA (Canarias, Ceuta, Melilla): el subtotal se muestra ya sin IVA.
+  // Si el destino no admite envío, no se enseña nada de impuestos del destino (IGIC, aduanas, «sin IVA»).
   const taxExempt = !!quote && quote.taxRate === 0;
+  // Si el destino no admite envío, no se enseña nada de impuestos del destino (IGIC, aduanas, «sin IVA»).
+  const mostrarExencion = taxExempt && !destinoError;
   const shownSubtotal = quote ? quote.subtotal : subtotal;
   const itemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -1179,7 +1190,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
               <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-foreground mb-4">{t('Resumen de Pago')}</h3>
               <div className="bg-background border border-card-border rounded p-4 text-xs font-mono text-text-muted space-y-2">
                 <div className="flex justify-between">
-                  <span>{t('Subtotal')}{taxExempt ? ` (${t('sin IVA')})` : ''}:</span>
+                  <span>{t('Subtotal')}{mostrarExencion ? ` (${t('sin IVA')})` : ''}:</span>
                   <span className="text-foreground">{formatPrice(shownSubtotal)}</span>
                 </div>
                 {discountAmount > 0 && (
@@ -1199,7 +1210,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                     {isEstimatingShipping ? t('Calculando...') : (shippingCost === 0 ? t('GRATIS') : formatPrice(shippingCost))}
                   </span>
                 </div>
-                {taxExempt && (
+                {mostrarExencion && (
                   <div className="flex justify-between text-accent-text">
                     <span>{quote?.taxLabel}</span>
                     <span>0,00 €</span>
@@ -1209,7 +1220,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   <span>{t('Total a Pagar')}{taxExempt ? '' : ` (${t('IVA inc.')})`}:</span>
                   <span className="text-accent-text">{formatPrice(total)}</span>
                 </div>
-                {taxExempt && (
+                {mostrarExencion && (
                   <p className="text-[10px] leading-snug">
                     {t('Envío fuera del territorio del IVA: el IGIC / IPSI y los gastos de despacho de aduana corren a cargo del destinatario.')}
                   </p>
@@ -1378,10 +1389,12 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                       <div className="flex-grow flex flex-col justify-between">
                         <div className="flex justify-between items-start gap-3">
                           <div>
-                            <h3 className="text-foreground font-mono font-bold uppercase text-sm leading-snug line-clamp-2">
-                              {item.title}
-                            </h3>
-                            <p className="text-text-muted text-[10px] font-mono mt-0.5">{item.category}</p>
+                            <TituloLinea
+                              id={item.id}
+                              original={item.title}
+                              className="text-foreground font-mono font-bold uppercase text-sm leading-snug line-clamp-2"
+                            />
+                            <p className="text-text-muted text-[10px] font-mono mt-0.5">{tc(item.category)}</p>
                           </div>
                           <button
                             onClick={() => removeItem(item.id)}

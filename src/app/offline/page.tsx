@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { T } from '../../lib/i18n/T';
 
 export const metadata: Metadata = {
   title: 'Sin conexión · Escapes y Más',
@@ -42,12 +43,10 @@ export default function OfflinePage() {
 
         <div className="space-y-3">
           <h1 className="font-mono text-2xl font-bold uppercase tracking-tight">
-            Estás sin conexión
+            <T texto="Estás sin conexión" />
           </h1>
           <p className="text-sm text-text-muted leading-relaxed">
-            No hemos podido cargar esta página. Si ya la has visitado antes
-            debería estar disponible en caché; si no, comprueba tu conexión
-            a internet y vuelve a intentarlo.
+            <T texto="No hemos podido cargar esta página. Si ya la has visitado antes debería estar disponible en caché; si no, comprueba tu conexión a internet y vuelve a intentarlo." />
           </p>
         </div>
 
@@ -56,18 +55,18 @@ export default function OfflinePage() {
             href="/"
             className="px-5 py-2.5 text-xs font-mono font-bold rounded-sm bg-accent text-slate-950 hover:bg-accent-hover transition-all"
           >
-            Volver al inicio
+            <T texto="Volver al inicio" />
           </Link>
           <Link
             href="/universales"
             className="px-5 py-2.5 text-xs font-mono font-bold rounded-sm border border-card-border text-foreground hover:border-accent/50 hover:bg-select-bg transition-all"
           >
-            Explorar catálogo
+            <T texto="Explorar catálogo" />
           </Link>
         </div>
 
         <p className="text-[10px] font-mono text-text-muted uppercase tracking-wider pt-4">
-          Escapes y Más · escapes y recambios de moto
+          Escapes y Más · <T texto="escapes y recambios de moto" />
         </p>
       </div>
     </main>

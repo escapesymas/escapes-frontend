@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Cpu, Send } from 'lucide-react';
+import { useT } from '../lib/i18n';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -17,6 +18,7 @@ interface AdvisorViewProps {
 }
 
 export default function AdvisorView({ selectedBike, messages, input, onInputChange, onSend }: AdvisorViewProps) {
+  const t = useT();
   return (
     <div className="h-[70vh] flex flex-col bg-card border border-card-border rounded-md overflow-hidden shadow-sm animate-fade-in relative">
       <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/50 backdrop-blur-md p-6 text-center">
@@ -26,13 +28,13 @@ export default function AdvisorView({ selectedBike, messages, input, onInputChan
           </div>
           <div>
             <span className="text-[8px] font-mono font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-accent/15 text-accent border border-accent/30 inline-block mb-1.5">
-              PRÓXIMAMENTE
+              {t('PRÓXIMAMENTE')}
             </span>
             <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-foreground">
-              Asistente de Telemetría
+              {t('Asistente de Telemetría')}
             </h3>
             <p className="text-[10px] text-text-muted mt-2 leading-relaxed">
-              Estamos calibrando los mapas de inyección y entrenando el modelo de compatibilidad con datos de fabricante.
+              {t('Estamos calibrando los mapas de inyección y entrenando el modelo de compatibilidad con datos de fabricante.')}
             </p>
           </div>
         </div>
@@ -44,13 +46,13 @@ export default function AdvisorView({ selectedBike, messages, input, onInputChan
             <Cpu className="w-4 h-4 text-accent-text" />
           </div>
           <div>
-            <h2 className="font-mono text-xs font-bold uppercase text-foreground">Asesor de Mecánica IA</h2>
-            <p className="text-[9px] text-text-muted">Consulta técnica en tiempo real para tu escape</p>
+            <h2 className="font-mono text-xs font-bold uppercase text-foreground">{t('Asesor de Mecánica IA')}</h2>
+            <p className="text-[9px] text-text-muted">{t('Consulta técnica en tiempo real para tu escape')}</p>
           </div>
         </div>
         {selectedBike && (
           <span className="text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-badge text-badge-text border border-badge-border">
-            Enfoque: {selectedBike.split(' ')[0]}
+            {t('Enfoque: {moto}', { moto: selectedBike.split(' ')[0] })}
           </span>
         )}
       </div>
@@ -62,7 +64,7 @@ export default function AdvisorView({ selectedBike, messages, input, onInputChan
             className={`flex flex-col max-w-[85%] ${msg.role === 'user' ? 'self-end items-end' : 'self-start items-start'}`}
           >
             <span className="text-[8px] font-mono font-bold text-text-muted uppercase mb-1">
-              {msg.role === 'user' ? 'Piloto' : 'Mecánico de IA'}
+              {msg.role === 'user' ? t('Piloto') : t('Mecánico de IA')}
             </span>
             <div className={`p-3 rounded-md text-xs leading-relaxed ${
               msg.role === 'user'
@@ -78,7 +80,7 @@ export default function AdvisorView({ selectedBike, messages, input, onInputChan
       <form onSubmit={onSend} className="p-4 border-t border-card-border bg-select-bg flex gap-2">
         <input
           type="text"
-          placeholder="Escribe tu consulta mecánica..."
+          placeholder={t("Escribe tu consulta mecánica...")}
           value={input}
           onChange={(e) => onInputChange(e.target.value)}
           className="flex-grow h-11 bg-background border border-select-border text-xs px-4 rounded focus:border-accent focus:outline-none text-foreground font-mono"

@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { useT } from '../../lib/i18n';
 
 export interface AdvisorAccountCardProps {
   /** Qué quería hacer: hablar con un asesor o dejar un mensaje (si no hay asesores conectados). */
@@ -27,6 +28,7 @@ const errorText = (e: unknown, fallback: string): string => (e instanceof Error 
  * la conversación. Crear la cuenta exige confirmar el correo (el enlace del correo vuelve al chat y retoma la petición).
  */
 export default function AdvisorAccountCard({ kind, onRegister, onLogin, onResend, onClose }: AdvisorAccountCardProps) {
+  const t = useT();
   const uid = useId();
   const [tab, setTab] = useState<Tab>('register');
   const [firstName, setFirstName] = useState('');
@@ -39,15 +41,15 @@ export default function AdvisorAccountCard({ kind, onRegister, onLogin, onResend
   const [sentTo, setSentTo] = useState<{ email: string; emailSent: boolean; fromLogin: boolean } | null>(null);
   const [resend, setResend] = useState<{ state: 'idle' | 'sending' | 'sent'; msg: string }>({ state: 'idle', msg: '' });
 
-  const goal = kind === 'message' ? 'dejar un mensaje al equipo' : 'hablar con un asesor';
+  const goal = kind === 'message' ? t('dejar un mensaje al equipo') : t('hablar con un asesor');
 
   const switchTab = (t: Tab) => { setTab(t); setError(''); };
 
   const submitRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firstName.trim() || !email.trim() || !password) { setError('Completa tu nombre, tu correo y una contraseña.'); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) { setError('Escribe un correo válido.'); return; }
-    if (password.length < MIN_PASSWORD) { setError(`La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`); return; }
+    if (!firstName.trim() || !email.trim() || !password) { setError(t('Completa tu nombre, tu correo y una contraseña.')); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) { setError(t('Escribe un correo válido.')); return; }
+    if (password.length < MIN_PASSWORD) { setError(t('La contraseña debe tener al menos {min} caracteres.', { min: MIN_PASSWORD })); return; }
     setBusy(true);
     setError('');
     try {
@@ -55,7 +57,7 @@ export default function AdvisorAccountCard({ kind, onRegister, onLogin, onResend
       setSentTo({ email: r.email, emailSent: r.emailSent, fromLogin: false });
       setPassword('');
     } catch (err) {
-      setError(errorText(err, 'No se pudo crear la cuenta. Inténtalo de nuevo.'));
+      setError(errorText(err, t('No se pudo crear la cuenta. Inténtalo de nuevo.')));
     } finally {
       setBusy(false);
     }
@@ -63,7 +65,7 @@ export default function AdvisorAccountCard({ kind, onRegister, onLogin, onResend
 
   const submitLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password) { setError('Escribe tu correo (o usuario) y tu contraseña.'); return; }
+    if (!email.trim() || !password) { setError(t('Escribe tu correo (o usuario) y tu contraseña.')); return; }
     setBusy(true);
     setError('');
     try {
@@ -74,7 +76,7 @@ export default function AdvisorAccountCard({ kind, onRegister, onLogin, onResend
       if (code === 'email_not_verified') {
         setSentTo({ email: (err as { email?: string }).email || email.trim(), emailSent: true, fromLogin: true });
       } else {
-        setError(errorText(err, 'No se pudo iniciar sesión. Revisa tus datos.'));
+        setError(errorText(err, t('No se pudo iniciar sesión. Revisa tus datos.')));
       }
     } finally {
       setBusy(false);
@@ -88,14 +90,14 @@ export default function AdvisorAccountCard({ kind, onRegister, onLogin, onResend
       const msg = await onResend(sentTo.email);
       setResend({ state: 'sent', msg });
     } catch (err) {
-      setResend({ state: 'idle', msg: errorText(err, 'No se pudo reenviar el correo ahora mismo. Inténtalo en unos minutos.') });
+      setResend({ state: 'idle', msg: errorText(err, t('No se pudo reenviar el correo ahora mismo. Inténtalo en unos minutos.')) });
     }
   };
 
   const backToForm = (t: Tab) => { setSentTo(null); setResend({ state: 'idle', msg: '' }); setTab(t); setError(''); setPassword(''); };
 
   return (
-    <section aria-label="Cuenta para hablar con un asesor" className="space-y-3 text-sm bg-card border border-accent/40 rounded-xl p-3 motion-pop">
+    <section aria-label={t('Cuenta para hablar con un asesor')} className="space-y-3 text-sm bg-card border border-accent/40 rounded-xl p-3 motion-pop">
       {sentTo ? (
         <div className="space-y-3">
           <div className="flex items-start gap-2">
@@ -104,14 +106,14 @@ export default function AdvisorAccountCard({ kind, onRegister, onLogin, onResend
             </svg>
             <div className="space-y-1.5">
               <p className="text-xs font-semibold text-foreground">
-                {sentTo.fromLogin ? 'Tu cuenta aún no está confirmada' : 'Ya casi: confirma tu correo'}
+                {sentTo.fromLogin ? t('Tu cuenta aún no está confirmada') : t('Ya casi: confirma tu correo')}
               </p>
               <p className="text-xs text-foreground">
-                {sentTo.emailSent ? 'Te hemos enviado un correo a ' : 'No hemos podido enviar ahora el correo a '}<strong className="break-all">{sentTo.email}</strong>.
-                {' '}Pulsa el enlace para activar tu cuenta: al confirmarlo volverás aquí y te preguntaremos si quieres {goal}.
+                {sentTo.emailSent ? t('Te hemos enviado un correo a') : t('No hemos podido enviar ahora el correo a')} <strong className="break-all">{sentTo.email}</strong>.
+                {' '}{t('Pulsa el enlace para activar tu cuenta: al confirmarlo volverás aquí y te preguntaremos si quieres {objetivo}.', { objetivo: goal })}
               </p>
               <p className="text-[11px] text-text-muted">
-                Si no lo ves, mira en la carpeta de spam. Si ya tenías una cuenta con este correo no hace falta confirmar nada: entra con tu contraseña.
+                {t('Si no lo ves, mira en la carpeta de spam. Si ya tenías una cuenta con este correo no hace falta confirmar nada: entra con tu contraseña.')}
               </p>
             </div>
           </div>
@@ -122,13 +124,13 @@ export default function AdvisorAccountCard({ kind, onRegister, onLogin, onResend
               disabled={resend.state !== 'idle'}
               className="px-3 py-2 rounded-lg border border-card-border text-[11px] font-mono uppercase font-bold hover:border-accent hover:text-accent disabled:opacity-60 transition-colors"
             >
-              {resend.state === 'sending' ? 'Enviando…' : resend.state === 'sent' ? 'Correo reenviado' : 'Reenviar el correo'}
+              {resend.state === 'sending' ? t('Enviando…') : resend.state === 'sent' ? t('Correo reenviado') : t('Reenviar el correo')}
             </button>
             <button type="button" onClick={() => backToForm('login')} className="px-3 py-2 rounded-lg border border-card-border text-[11px] font-mono uppercase font-bold hover:border-accent hover:text-accent transition-colors">
-              Ya tengo cuenta
+              {t('Ya tengo cuenta')}
             </button>
             <button type="button" onClick={() => backToForm('register')} className="px-3 py-2 text-[11px] text-text-muted hover:text-foreground underline">
-              Usar otro correo
+              {t('Usar otro correo')}
             </button>
           </div>
           {resend.msg && <p role="status" className="text-[11px] text-text-muted">{resend.msg}</p>}
@@ -136,14 +138,14 @@ export default function AdvisorAccountCard({ kind, onRegister, onLogin, onResend
       ) : (
         <>
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-foreground">Para {goal} necesitas una cuenta</p>
+            <p className="text-xs font-semibold text-foreground">{t('Para {objetivo} necesitas una cuenta', { objetivo: goal })}</p>
             <p className="text-[11px] text-text-muted">
-              Así el asesor podrá avisarte cuando te responda y ver tus pedidos. Puedes crearla aquí mismo en un minuto, o entrar si ya tienes una. Tu conversación se mantiene.
+              {t('Así el asesor podrá avisarte cuando te responda y ver tus pedidos. Puedes crearla aquí mismo en un minuto, o entrar si ya tienes una. Tu conversación se mantiene.')}
             </p>
           </div>
 
-          <div role="tablist" aria-label="Crear cuenta o entrar" className="flex border border-card-border rounded-lg overflow-hidden">
-            {([['register', 'Crear cuenta'], ['login', 'Ya tengo cuenta']] as const).map(([id, label]) => (
+          <div role="tablist" aria-label={t('Crear cuenta o entrar')} className="flex border border-card-border rounded-lg overflow-hidden">
+            {([['register', t('Crear cuenta')], ['login', t('Ya tengo cuenta')]] as const).map(([id, label]) => (
               <button
                 key={id}
                 type="button"
@@ -160,48 +162,48 @@ export default function AdvisorAccountCard({ kind, onRegister, onLogin, onResend
           {tab === 'register' ? (
             <form onSubmit={submitRegister} className="space-y-2.5" noValidate>
               <div>
-                <label htmlFor={`${uid}-name`} className={LABEL}>Tu nombre</label>
-                <input id={`${uid}-name`} value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" maxLength={60} className={FIELD} placeholder="Nombre" />
+                <label htmlFor={`${uid}-name`} className={LABEL}>{t('Tu nombre')}</label>
+                <input id={`${uid}-name`} value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" maxLength={60} className={FIELD} placeholder={t('Nombre')} />
               </div>
               <div>
-                <label htmlFor={`${uid}-email`} className={LABEL}>Correo electrónico</label>
+                <label htmlFor={`${uid}-email`} className={LABEL}>{t('Correo electrónico')}</label>
                 <input id={`${uid}-email`} type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={120} className={FIELD} placeholder="tu@correo.com" />
               </div>
               <div>
-                <label htmlFor={`${uid}-pass`} className={LABEL}>Contraseña (mínimo {MIN_PASSWORD} caracteres)</label>
+                <label htmlFor={`${uid}-pass`} className={LABEL}>{t('Contraseña (mínimo {min} caracteres)', { min: MIN_PASSWORD })}</label>
                 <div className="relative">
                   <input id={`${uid}-pass`} type={showPass ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" maxLength={100} className={`${FIELD} pr-16`} />
                   <button type="button" onClick={() => setShowPass((v) => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-mono uppercase text-text-muted hover:text-foreground" aria-pressed={showPass}>
-                    {showPass ? 'Ocultar' : 'Ver'}
+                    {showPass ? t('Ocultar') : t('Ver')}
                   </button>
                 </div>
               </div>
               {error && <p role="alert" className="text-xs text-red-500">{error}</p>}
               <button type="submit" disabled={busy} className="w-full px-3 py-2.5 rounded-lg bg-accent text-slate-950 text-xs font-mono uppercase font-bold disabled:opacity-60">
-                {busy ? 'Creando tu cuenta…' : 'Crear cuenta y continuar'}
+                {busy ? t('Creando tu cuenta…') : t('Crear cuenta y continuar')}
               </button>
               <p className="text-[10px] text-text-muted leading-snug">
-                Al crear la cuenta aceptas los <a href="/terminos" target="_blank" rel="noopener noreferrer" className="underline">términos</a> y la <a href="/politica-privacidad" target="_blank" rel="noopener noreferrer" className="underline">política de privacidad</a>.
+                {t('Al crear la cuenta aceptas los')} <a href="/terminos" target="_blank" rel="noopener noreferrer" className="underline">{t('términos')}</a> {t('y la')} <a href="/politica-privacidad" target="_blank" rel="noopener noreferrer" className="underline">{t('política de privacidad')}</a>.
               </p>
             </form>
           ) : (
             <form onSubmit={submitLogin} className="space-y-2.5" noValidate>
               <div>
-                <label htmlFor={`${uid}-lid`} className={LABEL}>Correo o usuario</label>
+                <label htmlFor={`${uid}-lid`} className={LABEL}>{t('Correo o usuario')}</label>
                 <input id={`${uid}-lid`} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" maxLength={120} className={FIELD} placeholder="tu@correo.com" />
               </div>
               <div>
-                <label htmlFor={`${uid}-lpass`} className={LABEL}>Contraseña</label>
+                <label htmlFor={`${uid}-lpass`} className={LABEL}>{t('Contraseña')}</label>
                 <div className="relative">
                   <input id={`${uid}-lpass`} type={showPass ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" maxLength={100} className={`${FIELD} pr-16`} />
                   <button type="button" onClick={() => setShowPass((v) => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-mono uppercase text-text-muted hover:text-foreground" aria-pressed={showPass}>
-                    {showPass ? 'Ocultar' : 'Ver'}
+                    {showPass ? t('Ocultar') : t('Ver')}
                   </button>
                 </div>
               </div>
               {error && <p role="alert" className="text-xs text-red-500">{error}</p>}
               <button type="submit" disabled={busy} className="w-full px-3 py-2.5 rounded-lg bg-accent text-slate-950 text-xs font-mono uppercase font-bold disabled:opacity-60">
-                {busy ? 'Entrando…' : 'Entrar y continuar'}
+                {busy ? t('Entrando…') : t('Entrar y continuar')}
               </button>
             </form>
           )}
@@ -209,7 +211,7 @@ export default function AdvisorAccountCard({ kind, onRegister, onLogin, onResend
       )}
 
       <button type="button" onClick={onClose} className="block w-full text-center text-[11px] text-text-muted hover:text-foreground underline">
-        Ahora no, sigo con el asistente
+        {t('Ahora no, sigo con el asistente')}
       </button>
     </section>
   );

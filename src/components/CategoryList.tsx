@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { Category3 } from '../types';
 import { fetchCategories } from '../lib/api';
+import { useT } from '../lib/i18n';
+import { useCategoria } from '../lib/i18n/catalogo';
 
 interface CategoryListProps {
   onSelectCategory: (id: number, name: string) => void;
@@ -35,6 +37,8 @@ const PARENT_ICONS: Record<number, { icon: React.ComponentType<{ className?: str
 };
 
 export default function CategoryList({ onSelectCategory, selectedCategoryId }: CategoryListProps) {
+  const t = useT();
+  const tc = useCategoria();
   const [categories, setCategories] = useState<Category3[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -58,7 +62,7 @@ export default function CategoryList({ onSelectCategory, selectedCategoryId }: C
       <div className="w-full">
         <div className="flex items-center gap-2 px-4 md:px-0 mb-3">
           <Loader2 className="w-3 h-3 text-accent animate-spin" />
-          <span className="text-[10px] font-mono text-text-muted">Cargando categorías...</span>
+          <span className="text-[10px] font-mono text-text-muted">{t('Cargando categorías...')}</span>
         </div>
       </div>
     );
@@ -69,7 +73,7 @@ export default function CategoryList({ onSelectCategory, selectedCategoryId }: C
   return (
     <div className="w-full">
       <h3 className="text-[10px] font-mono font-bold text-text-muted uppercase tracking-wider mb-3 px-4 md:px-0">
-        Categorías
+        {t('Categorías')}
       </h3>
 
       <div className="flex overflow-x-auto snap-x scroll-smooth pb-4 px-4 md:px-0 gap-3 md:grid md:grid-cols-5 lg:grid-cols-6 md:overflow-visible no-scrollbar">
@@ -91,7 +95,7 @@ export default function CategoryList({ onSelectCategory, selectedCategoryId }: C
                 <Icon className={`w-5 h-5 ${parentIcon.color} group-hover:scale-110 transition-transform`} />
               </div>
               <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-foreground text-center leading-tight">
-                {cat.name}
+                {tc(cat.name)}
               </span>
             </button>
           );

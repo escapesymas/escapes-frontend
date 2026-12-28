@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { Product } from '../types';
 import ProductCard from './ProductCard';
+import { useT } from '../lib/i18n';
 
 interface BrandCarouselProps {
   /** Single brand ("RST") or list of brands (["RST", "SHARK", "Held"]).
@@ -19,6 +20,7 @@ interface BrandCarouselProps {
 }
 
 export default function BrandCarousel({ brand, title, sort, onAddToCart, onNotifyMe }: BrandCarouselProps) {
+  const t = useT();
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [scrollPosition, setScrollPosition] = useState(0);
@@ -98,14 +100,14 @@ export default function BrandCarousel({ brand, title, sort, onAddToCart, onNotif
           <button
             onClick={() => scroll('left')}
             className="p-1.5 border border-card-border rounded bg-card hover:bg-icon-box/40 transition-all cursor-pointer"
-            aria-label="Desplazar izquierda"
+            aria-label={t('Desplazar izquierda')}
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => scroll('right')}
             className="p-1.5 border border-card-border rounded bg-card hover:bg-icon-box/40 transition-all cursor-pointer"
-            aria-label="Desplazar derecha"
+            aria-label={t('Desplazar derecha')}
           >
             <ChevronRight className="w-3.5 h-3.5" />
           </button>

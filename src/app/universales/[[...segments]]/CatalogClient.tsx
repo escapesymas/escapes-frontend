@@ -18,6 +18,8 @@ import {
   CatalogUrlState, SORT_OPTIONS, CatalogSort, parseCatalogUrl, toApiParams, attrsToParam, hasActiveFilters, sizedKindFor,
 } from '../../../lib/catalogParams';
 import { POPULAR_FOOTER_BRANDS } from '../../../lib/motoSeo';
+import { useT } from '../../../lib/i18n';
+import { useCategoria } from '../../../lib/i18n/catalogo';
 
 type InitialProducts = { products: Product[]; total: number; totalPages: number } | null;
 
@@ -77,6 +79,9 @@ function CatalogContent({
   featuredBrandLinks = [],
   featuredTyreProducts = [],
 }: Props) {
+  const t = useT();
+  // Nombres de categoría en portugués (solo pinta; los filtros y las URLs siguen con los nombres originales).
+  const tc = useCategoria();
   const { addToCart } = useCart();
   const [selectedBike, setSelectedBike] = useState('');
   const [products, setProducts] = useState<Product[]>(initialProducts?.products || []);
@@ -283,7 +288,7 @@ function CatalogContent({
 
   const title = isSearch
     ? `“${searchQuery}”`
-    : subCategory?.name || parentCategory?.name || 'Catálogo de recambios y accesorios';
+    : tc(subCategory?.name || parentCategory?.name || '') || t('Catálogo de recambios y accesorios');
 
   const removableChips: { key: string; label: string; remove: () => void }[] = [
     ...urlState.brands.map((b) => ({ key: `b:${b}`, label: b, remove: () => applyFilters({ brands: urlState.brands.filter((x) => x !== b) }) })),
@@ -292,7 +297,7 @@ function CatalogContent({
     }))),
     ...(urlState.minPrice != null || urlState.maxPrice != null
       ? [{ key: 'price', label: `${urlState.minPrice ?? 0}–${urlState.maxPrice ?? '∞'} €`, remove: () => applyFilters({ minPrice: null, maxPrice: null }) }] : []),
-    ...(urlState.inStock ? [{ key: 'stock', label: 'Con stock', remove: () => applyFilters({ inStock: false }) }] : []),
+    ...(urlState.inStock ? [{ key: 'stock', label: t('Con stock'), remove: () => applyFilters({ inStock: false }) }] : []),
   ];
 
   const filtersPanel = (
@@ -315,46 +320,46 @@ function CatalogContent({
 
       <main className="flex-1 pb-10">
         <div className="max-w-[1400px] mx-auto px-4 pt-4 md:pt-6 flex flex-col gap-4">
-          <SearchBar onSearch={handleSearch} isLoading={isLoading} initialValue={searchQuery || urlState.q} placeholder="¿Qué buscas? Ej.: casco, pastillas Brembo…" />
+          <SearchBar onSearch={handleSearch} isLoading={isLoading} initialValue={searchQuery || urlState.q} placeholder={t('¿Qué buscas? Ej.: casco, pastillas Brembo…')} />
 
           {/* Migas + título */}
           <div className="flex flex-col gap-1">
-            <nav aria-label="Ruta" className="flex items-center gap-1.5 text-[11px] text-text-muted">
-              <Link href="/" className="hover:text-foreground">Inicio</Link>
+            <nav aria-label={t('Ruta')} className="flex items-center gap-1.5 text-[11px] text-text-muted">
+              <Link href="/" className="hover:text-foreground">{t('Inicio')}</Link>
               <span aria-hidden="true">›</span>
               {(parentCategory || isSearch) ? (
-                <Link href="/universales" className="hover:text-foreground">Catálogo</Link>
+                <Link href="/universales" className="hover:text-foreground">{t('Catálogo')}</Link>
               ) : (
-                <span className="text-foreground font-medium">Catálogo</span>
+                <span className="text-foreground font-medium">{t('Catálogo')}</span>
               )}
               {parentCategory && (
                 <>
                   <span aria-hidden="true">›</span>
                   {subCategory ? (
-                    <Link href={`/universales/${parentCategory.slug}`} className="hover:text-foreground">{parentCategory.name}</Link>
+                    <Link href={`/universales/${parentCategory.slug}`} className="hover:text-foreground">{tc(parentCategory.name)}</Link>
                   ) : (
-                    <span className="text-foreground font-medium">{parentCategory.name}</span>
+                    <span className="text-foreground font-medium">{tc(parentCategory.name)}</span>
                   )}
                 </>
               )}
               {subCategory && (
                 <>
                   <span aria-hidden="true">›</span>
-                  <span className="text-foreground font-medium">{subCategory.name}</span>
+                  <span className="text-foreground font-medium">{tc(subCategory.name)}</span>
                 </>
               )}
             </nav>
             <div className="flex items-baseline justify-between gap-3">
               <h1 className="text-xl md:text-2xl font-semibold leading-tight">
-                {isSearch ? <>Resultados para <span className="text-accent-text">{title}</span></> : title}
+                {isSearch ? <>{t('Resultados para')} <span className="text-accent-text">{title}</span></> : title}
                 {!isSearch && urlState.page > 1 && (
-                  <span className="text-sm font-normal text-text-muted ml-2">· Página {urlState.page}</span>
+                  <span className="text-sm font-normal text-text-muted ml-2">· {t('Página {n}', { n: urlState.page })}</span>
                 )}
               </h1>
               {/* Cada tarjeta es un modelo; sus tallas y colores son referencias. */}
               {showProducts && <span className="text-xs text-text-muted shrink-0 text-right leading-tight">
-                {total.toLocaleString('es-ES')} modelo{total !== 1 ? 's' : ''}
-                {refs > total && <><br />{refs.toLocaleString('es-ES')} referencias</>}
+                {total !== 1 ? t('{n} modelos', { n: total.toLocaleString('es-ES') }) : t('{n} modelo', { n: total.toLocaleString('es-ES') })}
+                {refs > total && <><br />{t('{n} referencias', { n: refs.toLocaleString('es-ES') })}</>}
               </span>}
             </div>
           </div>
@@ -373,7 +378,7 @@ function CatalogContent({
                     <span className="w-10 h-10 rounded-full bg-icon-box flex items-center justify-center">
                       <Icon className="w-6 h-6" />
                     </span>
-                    <span className="text-[11px] leading-tight line-clamp-2">{cat.name}</span>
+                    <span className="text-[11px] leading-tight line-clamp-2">{tc(cat.name)}</span>
                   </Link>
                 );
               })}
@@ -392,18 +397,18 @@ function CatalogContent({
                 onChange={(attrs) => applyFilters({ attrs })}
               />
               <p className="text-xs text-text-muted -mt-1">
-                ¿Buscas otra cosa?{' '}
+                {t('¿Buscas otra cosa?')}{' '}
                 {sizedKind !== 'tyre' && (
-                  <><Link href={`/universales/${parentCategory!.slug}`} className="underline hover:text-foreground">Neumáticos</Link>{' · '}</>
+                  <><Link href={`/universales/${parentCategory!.slug}`} className="underline hover:text-foreground">{t('Neumáticos')}</Link>{' · '}</>
                 )}
                 {tyreExtras.map((c, i) => (
                   <React.Fragment key={c.id}>
                     {i > 0 && ' · '}
-                    <Link href={`/universales/${parentCategory!.slug}/${c.slug}`} className="underline hover:text-foreground">{c.name}</Link>
+                    <Link href={`/universales/${parentCategory!.slug}/${c.slug}`} className="underline hover:text-foreground">{tc(c.name)}</Link>
                   </React.Fragment>
                 ))}
                 {sizedKind === 'tube' && (
-                  <>{' · '}<Link href="/universales/buscar/fondo%20llanta" className="underline hover:text-foreground">Fondos de llanta</Link></>
+                  <>{' · '}<Link href="/universales/buscar/fondo%20llanta" className="underline hover:text-foreground">{t('Fondos de llanta')}</Link></>
                 )}
               </p>
 
@@ -412,9 +417,9 @@ function CatalogContent({
                 <section aria-labelledby="tyre-featured-heading" className="mt-4">
                   <div className="flex items-baseline justify-between gap-2 mb-3">
                     <h2 id="tyre-featured-heading" className="text-sm font-mono font-bold uppercase tracking-wider text-foreground">
-                      Modelos destacados en stock
+                      {t('Modelos destacados en stock')}
                     </h2>
-                    <span className="text-xs text-text-muted">Selecciona tu medida arriba para filtrar exacto</span>
+                    <span className="text-xs text-text-muted">{t('Selecciona tu medida arriba para filtrar exacto')}</span>
                   </div>
                   <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                     {featuredTyreProducts.map((product, idx) => (
@@ -434,14 +439,14 @@ function CatalogContent({
 
           {parentCategory && subcategories.length > 0 && !isTyreMode && (
             <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar md:mx-0 md:px-0 md:flex-wrap">
-              <Link href={`/universales/${parentCategory.slug}`} className={`${chip} ${!subCategory ? chipOn : chipOff}`}>Todo</Link>
+              <Link href={`/universales/${parentCategory.slug}`} className={`${chip} ${!subCategory ? chipOn : chipOff}`}>{t('Todo')}</Link>
               {subcategories.map((sub) => (
                 <Link
                   key={sub.id}
                   href={`/universales/${parentCategory.slug}/${sub.slug}`}
                   className={`${chip} ${subCategory?.id === sub.id ? chipOn : chipOff}`}
                 >
-                  {sub.name}
+                  {tc(sub.name)}
                 </Link>
               ))}
             </div>
@@ -455,20 +460,20 @@ function CatalogContent({
               onClick={() => setFiltersOpen(true)}
               className="md:hidden flex items-center gap-1.5 px-3 py-2 rounded-md border border-card-border bg-card text-sm cursor-pointer"
             >
-              <SlidersHorizontal className="w-4 h-4" /> Filtros
+              <SlidersHorizontal className="w-4 h-4" /> {t('Filtros')}
               {activeFilterCount > 0 && (
                 <span className="ml-0.5 min-w-5 h-5 px-1 rounded-full bg-accent text-slate-950 text-[11px] font-bold flex items-center justify-center">{activeFilterCount}</span>
               )}
             </button>
             <label className="flex-1 md:flex-none md:ml-auto flex items-center gap-2 text-sm">
-              <span className="sr-only md:not-sr-only text-text-muted text-xs">Ordenar</span>
+              <span className="sr-only md:not-sr-only text-text-muted text-xs">{t('Ordenar')}</span>
               <select
                 value={urlState.sort}
                 onChange={(e) => setSort(e.target.value as CatalogSort)}
                 className="w-full md:w-auto px-3 py-2 rounded-md border border-card-border bg-card text-sm cursor-pointer focus:outline-none focus:border-accent"
-                aria-label="Ordenar productos"
+                aria-label={t('Ordenar productos')}
               >
-                {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
               </select>
             </label>
           </div>
@@ -477,28 +482,28 @@ function CatalogContent({
             <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar md:mx-0 md:px-0 md:flex-wrap">
               {removableChips.map((c) => (
                 <button key={c.key} type="button" onClick={c.remove} className={`${chip} ${chipOff} flex items-center gap-1`}>
-                  {c.label} <X className="w-3 h-3" aria-label="Quitar" />
+                  {c.label} <X className="w-3 h-3" aria-label={t('Quitar')} />
                 </button>
               ))}
-              <button type="button" onClick={clearFilters} className="shrink-0 text-xs underline text-text-muted px-1">Limpiar</button>
+              <button type="button" onClick={clearFilters} className="shrink-0 text-xs underline text-text-muted px-1">{t('Limpiar')}</button>
             </div>
           )}
 
           {correctedQuery && !isLoading && products.length > 0 && (
-            <p className="text-sm text-text-muted">Mostrando resultados para <strong className="text-foreground">“{correctedQuery}”</strong></p>
+            <p className="text-sm text-text-muted">{t('Mostrando resultados para')} <strong className="text-foreground">“{correctedQuery}”</strong></p>
           )}
           {!isLoading && products.length > 0 && understood.vehicle && (
             <p className="text-sm text-text-muted">
               {understood.relaxed
-                ? <>No tenemos justo lo que buscas para <strong className="text-foreground">{understood.vehicle}</strong>: te enseñamos lo que es compatible con ella.</>
-                : <>Resultados compatibles con <strong className="text-foreground">{understood.vehicle}</strong>.</>}
+                ? <>{t('No tenemos justo lo que buscas para')} <strong className="text-foreground">{understood.vehicle}</strong>{t(': te enseñamos lo que es compatible con ella.')}</>
+                : <>{t('Resultados compatibles con')} <strong className="text-foreground">{understood.vehicle}</strong>.</>}
             </p>
           )}
           {!isLoading && products.length > 0 && !understood.vehicle && understood.category && (
-            <p className="text-sm text-text-muted">Mostrando también productos de la categoría <strong className="text-foreground">{understood.category}</strong>.</p>
+            <p className="text-sm text-text-muted">{t('Mostrando también productos de la categoría')} <strong className="text-foreground">{understood.category}</strong>.</p>
           )}
           {isFuzzy && !correctedQuery && !isLoading && products.length > 0 && (
-            <p className="text-sm text-text-muted">No hay coincidencias exactas: mostrando resultados parecidos.</p>
+            <p className="text-sm text-text-muted">{t('No hay coincidencias exactas: mostrando resultados parecidos.')}</p>
           )}
 
           <div className="flex gap-6">
@@ -522,11 +527,11 @@ function CatalogContent({
                   <Wrench className="w-10 h-10 text-text-muted" />
                   <p className="text-sm text-text-muted">
                     {hasActiveFilters(urlState)
-                      ? 'Ningún producto cumple todos los filtros. Prueba a quitar alguno.'
-                      : 'No hemos encontrado productos. Prueba con otras palabras o con la referencia del fabricante.'}
+                      ? t('Ningún producto cumple todos los filtros. Prueba a quitar alguno.')
+                      : t('No hemos encontrado productos. Prueba con otras palabras o con la referencia del fabricante.')}
                   </p>
                   {hasActiveFilters(urlState) && (
-                    <button type="button" onClick={clearFilters} className="text-sm underline">Quitar filtros</button>
+                    <button type="button" onClick={clearFilters} className="text-sm underline">{t('Quitar filtros')}</button>
                   )}
                 </div>
               ) : (
@@ -552,20 +557,20 @@ function CatalogContent({
                       className="md:hidden mt-5 w-full py-3 rounded-md border border-card-border bg-card text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                     >
                       {isLoadingMore ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                      Ver más productos ({Math.max(0, total - products.length).toLocaleString('es-ES')})
+                      {t('Ver más productos ({n})', { n: Math.max(0, total - products.length).toLocaleString('es-ES') })}
                     </button>
                   )}
 
                   {/* Paginación HTML rastreable (<a href>) visible en móvil y escritorio para Googlebot Mobile-First */}
                   {totalPages > 1 && (
-                    <nav aria-label="Paginación del catálogo" className="flex flex-wrap items-center justify-center gap-1.5 mt-6 md:mt-8">
+                    <nav aria-label={t('Paginación del catálogo')} className="flex flex-wrap items-center justify-center gap-1.5 mt-6 md:mt-8">
                       {urlState.page > 1 ? (
                         <Link
                           href={buildPageHref(urlState.page - 1)}
                           rel="prev"
                           onClick={(e) => onPageLinkClick(e, urlState.page - 1)}
                           className="p-2 border border-card-border rounded bg-card hover:border-accent transition-colors"
-                          aria-label="Página anterior"
+                          aria-label={t('Página anterior')}
                         >
                           <ChevronLeft className="w-4 h-4" />
                         </Link>
@@ -607,7 +612,7 @@ function CatalogContent({
                           rel="next"
                           onClick={(e) => onPageLinkClick(e, urlState.page + 1)}
                           className="p-2 border border-card-border rounded bg-card hover:border-accent transition-colors"
-                          aria-label="Página siguiente"
+                          aria-label={t('Página siguiente')}
                         >
                           <ChevronRight className="w-4 h-4" />
                         </Link>
@@ -637,13 +642,13 @@ function CatalogContent({
               <div className="flex flex-col gap-1">
                 <h2 id="catalog-seo-directory" className="text-sm font-mono font-bold uppercase tracking-wider text-foreground">
                   {parentCategory
-                    ? `Explora más secciones de ${parentCategory.name} y del catálogo`
-                    : 'Índice completo de categorías y subcategorías para moto'}
+                    ? t('Explora más secciones de {nombre} y del catálogo', { nombre: tc(parentCategory.name) })
+                    : t('Índice completo de categorías y subcategorías para moto')}
                 </h2>
                 <p className="text-xs text-text-muted max-w-3xl">
-                  Navega directamente por nuestras familias de recambios, mantenimiento, neumáticos, escapes y equipamiento para motorista, o filtra piezas específicas para tu modelo en el{' '}
+                  {t('Navega directamente por nuestras familias de recambios, mantenimiento, neumáticos, escapes y equipamiento para motorista, o filtra piezas específicas para tu modelo en el')}{' '}
                   <Link href="/escapes" className="text-accent-text hover:underline font-medium">
-                    buscador de escapes y recambios por moto
+                    {t('buscador de escapes y recambios por moto')}
                   </Link>
                   .
                 </p>
@@ -657,7 +662,7 @@ function CatalogContent({
                         href={`/universales/${root.slug}`}
                         className="text-xs font-mono font-bold uppercase tracking-wide text-foreground hover:text-accent-text transition-colors"
                       >
-                        {root.name}
+                        {tc(root.name)}
                       </Link>
                       {root.children.length > 0 && (
                         <ul className="flex flex-wrap gap-x-2.5 gap-y-1">
@@ -667,7 +672,7 @@ function CatalogContent({
                                 href={`/universales/${root.slug}/${sub.slug}`}
                                 className="text-[11px] text-text-muted hover:text-foreground hover:underline transition-colors"
                               >
-                                {sub.name}
+                                {tc(sub.name)}
                               </Link>
                             </li>
                           ))}
@@ -684,7 +689,7 @@ function CatalogContent({
                       href={`/universales/${root.slug}`}
                       className={`${chip} ${root.id === parentCategory.id ? chipOn : chipOff}`}
                     >
-                      {root.name}
+                      {tc(root.name)}
                     </Link>
                   ))}
                 </div>
@@ -694,10 +699,10 @@ function CatalogContent({
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-baseline justify-between gap-2">
                     <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
-                      Fabricantes y marcas principales
+                      {t('Fabricantes y marcas principales')}
                     </h3>
                     <Link href="/marcas" className="text-xs font-mono font-bold text-accent-text hover:underline">
-                      Ver todas las marcas →
+                      {t('Ver todas las marcas →')}
                     </Link>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -717,10 +722,10 @@ function CatalogContent({
               <div className="flex flex-col gap-2">
                 <div className="flex items-baseline justify-between gap-2">
                   <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
-                    Escapes y recambios por marca de moto
+                    {t('Escapes y recambios por marca de moto')}
                   </h3>
                   <Link href="/escapes" className="text-xs font-mono font-bold text-accent-text hover:underline">
-                    Todos los modelos de moto →
+                    {t('Todos los modelos de moto →')}
                   </Link>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -730,7 +735,7 @@ function CatalogContent({
                       href={m.href}
                       className="px-2.5 py-1 rounded border border-card-border bg-card text-xs text-text-muted hover:text-foreground hover:border-accent transition-colors"
                     >
-                      Escapes {m.name}
+                      {t('Escapes {marca}', { marca: m.name })}
                     </Link>
                   ))}
                 </div>
@@ -744,10 +749,10 @@ function CatalogContent({
 
       {/* Filtros en móvil: panel a pantalla completa con resultado en vivo */}
       {filtersOpen && (
-        <div className="md:hidden fixed inset-0 z-[70] bg-background flex flex-col sheet-in" role="dialog" aria-modal="true" aria-label="Filtros">
+        <div className="md:hidden fixed inset-0 z-[70] bg-background flex flex-col sheet-in" role="dialog" aria-modal="true" aria-label={t('Filtros')}>
           <div className="flex items-center justify-between px-4 py-3 border-b border-card-border">
-            <h2 className="text-base font-semibold">Filtros</h2>
-            <button type="button" onClick={() => setFiltersOpen(false)} aria-label="Cerrar filtros" className="p-2 -mr-2 cursor-pointer">
+            <h2 className="text-base font-semibold">{t('Filtros')}</h2>
+            <button type="button" onClick={() => setFiltersOpen(false)} aria-label={t('Cerrar filtros')} className="p-2 -mr-2 cursor-pointer">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -759,7 +764,7 @@ function CatalogContent({
               className="w-full py-3 rounded-md bg-accent text-slate-950 font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer"
             >
               {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-              Ver {total.toLocaleString('es-ES')} modelo{total !== 1 ? 's' : ''}
+              {total !== 1 ? t('Ver {n} modelos', { n: total.toLocaleString('es-ES') }) : t('Ver {n} modelo', { n: total.toLocaleString('es-ES') })}
             </button>
           </div>
         </div>

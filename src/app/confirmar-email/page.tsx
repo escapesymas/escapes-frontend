@@ -7,9 +7,11 @@ import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import Header from '../../components/Header';
 import { useAuth } from '../../context/AuthContext';
 import { apiConfirmEmailChange } from '../../lib/api';
+import { useT } from '../../lib/i18n';
 
 /** Destino del enlace del correo al cambiar el email en «Mi perfil». */
 function ConfirmEmailChangeContent() {
+  const t = useT();
   const router = useRouter();
   const params = useSearchParams();
   const { isAuthenticated, isLoading, refreshProfile } = useAuth();
@@ -41,29 +43,29 @@ function ConfirmEmailChangeContent() {
       {state === 'checking' && (
         <>
           <Loader2 className="w-7 h-7 text-accent animate-spin" />
-          <p className="text-sm">Confirmando tu email nuevo…</p>
+          <p className="text-sm">{t('Confirmando tu email nuevo…')}</p>
         </>
       )}
       {state === 'ok' && (
         <>
           <CheckCircle2 className="w-8 h-8 text-emerald-500" />
-          <h1 className="text-lg font-semibold">Email cambiado</h1>
+          <h1 className="text-lg font-semibold">{t('Email cambiado')}</h1>
           <p className="text-sm text-text-muted">
-            A partir de ahora tu email es <strong className="text-foreground break-all">{message}</strong>.
-            {isAuthenticated ? ' Volviendo a tu perfil…' : ' Úsalo para entrar en tu cuenta.'}
+            {t('A partir de ahora tu email es')} <strong className="text-foreground break-all">{message}</strong>.
+            {isAuthenticated ? t(' Volviendo a tu perfil…') : t(' Úsalo para entrar en tu cuenta.')}
           </p>
           <Link href={isAuthenticated ? '/perfil' : '/login'} className="mt-2 px-4 py-2 rounded bg-accent text-slate-950 text-sm font-semibold">
-            {isAuthenticated ? 'Ir a mi perfil' : 'Acceder'}
+            {isAuthenticated ? t('Ir a mi perfil') : t('Acceder')}
           </Link>
         </>
       )}
       {state === 'error' && (
         <>
           <AlertCircle className="w-8 h-8 text-red-500" />
-          <h1 className="text-lg font-semibold">No hemos podido cambiar tu email</h1>
-          <p className="text-sm text-text-muted">{message}</p>
+          <h1 className="text-lg font-semibold">{t('No hemos podido cambiar tu email')}</h1>
+          <p className="text-sm text-text-muted">{t(message)}</p>
           <Link href="/perfil" className="mt-2 px-4 py-2 rounded bg-accent text-slate-950 text-sm font-semibold">
-            Ir a mi perfil
+            {t('Ir a mi perfil')}
           </Link>
         </>
       )}

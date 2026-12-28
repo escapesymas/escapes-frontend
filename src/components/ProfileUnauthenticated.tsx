@@ -3,8 +3,10 @@
 import React from 'react';
 import { User } from 'lucide-react';
 import Link from 'next/link';
+import { useT } from '../lib/i18n';
 
 export default function ProfileUnauthenticated() {
+  const t = useT();
   return (
     <div className="max-w-md mx-auto flex flex-col gap-4 animate-fade-in pb-20">
       <div className="bg-card border border-card-border rounded-md shadow-sm p-8 flex flex-col items-center text-center gap-4">
@@ -12,9 +14,9 @@ export default function ProfileUnauthenticated() {
           <User className="w-8 h-8 text-accent-text" />
         </div>
         <div>
-          <h2 className="text-lg font-mono font-bold text-foreground uppercase italic">Tu Perfil</h2>
+          <h2 className="text-lg font-mono font-bold text-foreground uppercase italic">{t('Tu Perfil')}</h2>
           <p className="text-[10px] text-text-muted font-mono mt-2 leading-relaxed max-w-xs">
-            Inicia sesión para ver tu garaje y tu historial de pedidos.
+            {t('Inicia sesión para ver tu garaje y tu historial de pedidos.')}
           </p>
         </div>
         <div className="flex gap-3">
@@ -22,13 +24,13 @@ export default function ProfileUnauthenticated() {
             href="/login?tab=login"
             className="bg-accent text-slate-950 font-mono font-bold text-xs uppercase tracking-wider py-2.5 px-6 rounded hover:bg-accent-hover transition-colors"
           >
-            Iniciar Sesión
+            {t('Iniciar Sesión')}
           </Link>
           <Link
             href="/login?tab=register"
             className="border border-card-border text-foreground font-mono font-bold text-xs uppercase tracking-wider py-2.5 px-6 rounded hover:bg-card-border/25 transition-colors"
           >
-            Registrarse
+            {t('Registrarse')}
           </Link>
         </div>
       </div>

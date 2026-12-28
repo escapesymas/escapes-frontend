@@ -9,6 +9,7 @@ import { parseBike } from '../lib/constants';
 import { openAdvisorChat } from '../lib/chatApi';
 import ProductCard from './ProductCard';
 import MotoAlertButton from './MotoAlertButton';
+import { useT } from '../lib/i18n';
 
 /**
  * Tarjetas que se pintan al principio en cada carrusel de «Recambios compatibles». Con motos muy completas (p. ej. una KTM 125 SX
@@ -24,6 +25,7 @@ interface CompatibleProductsProps {
 }
 
 export default function CompatibleProducts({ selectedBike, onAddToCart, onNotifyMe }: CompatibleProductsProps) {
+  const t = useT();
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -226,19 +228,19 @@ export default function CompatibleProducts({ selectedBike, onAddToCart, onNotify
     return (
       <div className="w-full">
         <h3 className="text-[10px] font-mono font-bold text-text-muted uppercase tracking-wider mb-4 px-4 md:px-0">
-          {selectedBike ? 'Recambios Compatibles' : 'Recambios Destacados'}
+          {selectedBike ? t('Recambios Compatibles') : t('Recambios Destacados')}
         </h3>
         <div className="flex flex-col justify-center items-center py-16 gap-3.5 min-h-[160px] bg-card/40 border border-card-border/40 rounded-lg my-2">
           <Loader2 className="w-7 h-7 text-accent animate-spin" />
           <div className="text-center px-4 transition-all duration-300">
             {loadingStep === 0 ? (
               <p className="text-xs font-mono font-semibold text-foreground tracking-wide animate-fade-in flex items-center justify-center gap-1.5">
-                <span>Estamos asegurando la compatibilidad</span>
+                <span>{t('Estamos asegurando la compatibilidad')}</span>
                 <span className="inline-flex">...</span>
               </p>
             ) : (
               <p className="text-xs font-mono font-bold text-accent tracking-wide animate-fade-in flex items-center justify-center gap-1">
-                <span>No te vayas 😉</span>
+                <span>{t('No te vayas 😉')}</span>
               </p>
             )}
           </div>
@@ -251,17 +253,17 @@ export default function CompatibleProducts({ selectedBike, onAddToCart, onNotify
     return (
       <div className="w-full">
         <h3 className="text-[10px] font-mono font-bold text-text-muted uppercase tracking-wider mb-4 px-4 md:px-0">
-          {selectedBike ? 'Recambios Compatibles' : 'Recambios Destacados'}
+          {selectedBike ? t('Recambios Compatibles') : t('Recambios Destacados')}
         </h3>
         <div className="flex flex-col items-center justify-center py-12 gap-3">
           <AlertCircle className="w-6 h-6 text-text-muted" />
-          <p className="text-xs text-text-muted font-mono">{error}</p>
+          <p className="text-xs text-text-muted font-mono">{t(error)}</p>
           <button
             type="button"
             onClick={retry}
             className="flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase font-bold border border-accent text-accent rounded hover:bg-accent/10 transition-colors"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Reintentar
+            <RefreshCw className="w-3.5 h-3.5" /> {t('Reintentar')}
           </button>
         </div>
       </div>
@@ -317,10 +319,10 @@ export default function CompatibleProducts({ selectedBike, onAddToCart, onNotify
             <Wrench className="w-10 h-10 text-text-muted" />
             <div>
               <p className="text-xs text-foreground font-mono uppercase font-bold">
-                Aún no tenemos recambios compatibles
+                {t('Aún no tenemos recambios compatibles')}
               </p>
               <p className="text-[10px] text-text-muted font-mono mt-2 max-w-[320px] mx-auto">
-                Estamos ampliando el catálogo. Te avisamos en cuanto lleguen piezas para tu moto, o pide ayuda a un asesor: las buscamos y te preparamos el pedido.
+                {t('Estamos ampliando el catálogo. Te avisamos en cuanto lleguen piezas para tu moto, o pide ayuda a un asesor: las buscamos y te preparamos el pedido.')}
               </p>
             </div>
             <div className="mt-2 w-full">
@@ -331,21 +333,21 @@ export default function CompatibleProducts({ selectedBike, onAddToCart, onNotify
               onClick={() => openAdvisorChat(`Busco recambios para mi ${selectedBike} y en la web no aparece ninguno compatible. ¿Me ayudáis?`)}
               className="px-4 py-2 text-xs font-mono uppercase font-bold rounded border border-accent text-accent hover:bg-accent/10 transition-colors"
             >
-              Pedir ayuda a un asesor
+              {t('Pedir ayuda a un asesor')}
             </button>
             <div className="flex gap-2">
               <Link
                 href="/universales"
                 className="px-4 py-2 text-xs font-mono uppercase font-bold rounded border border-card-border text-foreground hover:bg-icon-box transition-colors"
               >
-                Ver catálogo
+                {t('Ver catálogo')}
               </Link>
               <Link
                 href="/"
                 onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}
                 className="px-4 py-2 text-xs font-mono uppercase font-bold rounded border border-card-border text-foreground hover:bg-icon-box transition-colors"
               >
-                Cambiar moto
+                {t('Cambiar moto')}
               </Link>
             </div>
           </div>
@@ -363,9 +365,9 @@ export default function CompatibleProducts({ selectedBike, onAddToCart, onNotify
                 >
                   <div className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
-                    <span>{categoryName}</span>
+                    <span>{t(categoryName)}</span>
                     <span className="text-[10px] text-text-muted font-normal lowercase">
-                      ({totalCount} productos)
+                      {t('({n} productos)', { n: totalCount })}
                     </span>
                   </div>
                   {isCollapsed ? (
@@ -394,7 +396,7 @@ export default function CompatibleProducts({ selectedBike, onAddToCart, onNotify
                             ) : (
                               <ChevronUp className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
                             )}
-                            <span>{subName}</span>
+                            <span>{t(subName)}</span>
                             <span className="text-[9px] font-normal font-sans lowercase text-text-muted">
                               ({subProducts.length})
                             </span>
@@ -412,8 +414,8 @@ export default function CompatibleProducts({ selectedBike, onAddToCart, onNotify
                                   onClick={() => setExpandedGroups((prev) => ({ ...prev, [subKey]: true }))}
                                   className="snap-start shrink-0 w-full md:col-span-full mx-auto flex flex-col items-center justify-center gap-1 min-h-[120px] rounded-md border border-dashed border-card-border text-text-muted hover:text-foreground hover:border-accent transition-colors"
                                 >
-                                  <span className="text-xs font-mono uppercase font-bold text-accent-text">Ver las {subProducts.length - GROUP_PREVIEW} restantes</span>
-                                  <span className="text-[10px] font-mono lowercase">de {subName}</span>
+                                  <span className="text-xs font-mono uppercase font-bold text-accent-text">{t('Ver las {n} restantes', { n: subProducts.length - GROUP_PREVIEW })}</span>
+                                  <span className="text-[10px] font-mono lowercase">{t('de {nombre}', { nombre: t(subName) })}</span>
                                 </button>
                               )}
                             </div>
@@ -441,7 +443,7 @@ export default function CompatibleProducts({ selectedBike, onAddToCart, onNotify
               href="/universales"
               className="text-[10px] font-mono uppercase tracking-wider text-accent hover:underline"
             >
-              Ver más recambios →
+              {t('Ver más recambios →')}
             </Link>
           </div>
         </div>

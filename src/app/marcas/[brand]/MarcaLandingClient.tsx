@@ -13,6 +13,7 @@ import { SORT_OPTIONS } from '../../../lib/catalogParams';
 import type { Product } from '../../../types';
 import type { ManufacturerBrandLandingData } from '../../../lib/brandSeo';
 import type { BrandContent } from '../../../lib/brandContent';
+import { useT } from '../../../lib/i18n';
 
 interface Props {
   data: ManufacturerBrandLandingData;
@@ -20,7 +21,7 @@ interface Props {
   initialInStock: boolean;
   initialSort: string;
   initialQuery: string;
-  faqs: { question: string; answer: string }[];
+  faqs: { question: string; answer: string; pregunta?: string; plantilla?: string; valores?: Record<string, string | number> }[];
   content?: BrandContent;
 }
 
@@ -46,6 +47,7 @@ export default function MarcaLandingClient({
   content,
 }: Props) {
   const router = useRouter();
+  const t = useT();
   const { addToCart } = useCart();
   const [selectedBike, setSelectedBike] = useState('');
   const [searchInput, setSearchInput] = useState(initialQuery);
@@ -106,10 +108,10 @@ export default function MarcaLandingClient({
       <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 py-5 md:py-7 flex flex-col gap-6">
         {/* Cabecera de la marca */}
         <section className="p-5 md:p-6 rounded-xl bg-card border border-card-border flex flex-col gap-3">
-          <nav aria-label="Ruta" className="flex items-center gap-1.5 text-[11px] font-mono text-text-muted">
-            <Link href="/" className="hover:text-foreground">Inicio</Link>
+          <nav aria-label={t('Ruta')} className="flex items-center gap-1.5 text-[11px] font-mono text-text-muted">
+            <Link href="/" className="hover:text-foreground">{t('Inicio')}</Link>
             <span aria-hidden="true">›</span>
-            <Link href="/marcas" className="hover:text-foreground">Marcas</Link>
+            <Link href="/marcas" className="hover:text-foreground">{t('Marcas')}</Link>
             <span aria-hidden="true">›</span>
             <span className="text-foreground font-semibold">{brand.name}</span>
           </nav>
@@ -119,31 +121,31 @@ export default function MarcaLandingClient({
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
                   {content
-                    ? content.h1
+                    ? t(content.h1)
                     : brand.isEscapeSpecialist
-                      ? `Escapes y recambios ${brand.name} para moto`
-                      : `Recambios y equipamiento ${brand.name} para moto`}
-                  {page > 1 && <span className="text-base font-normal text-text-muted ml-2">· Página {page}</span>}
+                      ? t('Escapes y recambios {marca} para moto', { marca: brand.name })
+                      : t('Recambios y equipamiento {marca} para moto', { marca: brand.name })}
+                  {page > 1 && <span className="text-base font-normal text-text-muted ml-2">{t('· Página {n}', { n: page })}</span>}
                 </h1>
                 {brand.isEscapeSpecialist && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-accent/15 text-accent-text text-[11px] font-mono font-bold uppercase">
-                    <Flame className="w-3 h-3" /> Especialista escapes
+                    <Flame className="w-3 h-3" /> {t('Especialista escapes')}
                   </span>
                 )}
               </div>
               {content && page === 1 && !hasFilters && (
-                <p className="text-sm text-foreground leading-relaxed">{content.intro}</p>
+                <p className="text-sm text-foreground leading-relaxed">{t(content.intro)}</p>
               )}
               <p className="text-xs md:text-sm text-text-muted leading-relaxed">
-                Explora {brand.modelCount.toLocaleString('es-ES')} modelos ({brand.productCount.toLocaleString('es-ES')} referencias) de la marca <strong className="text-foreground">{brand.name}</strong>
-                {brand.inStockCount > 0 ? `, con ${brand.inStockCount.toLocaleString('es-ES')} unidades disponibles en stock` : ''}.
-                Envío gratis desde 200 € y garantía de 3 años.
+                {t('Explora {modelos} modelos ({refs} referencias) de la marca {marca}', { modelos: brand.modelCount.toLocaleString('es-ES'), refs: brand.productCount.toLocaleString('es-ES'), marca: brand.name })}
+                {brand.inStockCount > 0 ? t(', con {n} unidades disponibles en stock', { n: brand.inStockCount.toLocaleString('es-ES') }) : ''}.
+                {t('Envío gratis desde 200 € y garantía de 3 años.')}
               </p>
             </div>
 
             <div className="text-xs font-mono text-text-muted shrink-0 md:text-right">
-              <span className="text-foreground font-bold">{total.toLocaleString('es-ES')}</span> modelo{total !== 1 ? 's' : ''}
-              {refs && refs > total ? <> · {refs.toLocaleString('es-ES')} ref.</> : null}
+              <span className="text-foreground font-bold">{total.toLocaleString('es-ES')}</span> {total !== 1 ? t('modelos') : t('modelo')}
+              {refs && refs > total ? <> · {t('{n} ref.', { n: refs.toLocaleString('es-ES') })}</> : null}
             </div>
           </div>
 
@@ -152,7 +154,7 @@ export default function MarcaLandingClient({
             <div className="flex flex-col gap-2.5 pt-1">
               {content.groups.map((g) => (
                 <div key={g.heading} className="flex flex-col gap-1.5">
-                  <h2 className="text-[11px] font-mono font-bold uppercase tracking-wider text-text-muted">{g.heading}</h2>
+                  <h2 className="text-[11px] font-mono font-bold uppercase tracking-wider text-text-muted">{t(g.heading)}</h2>
                   <div className="flex flex-wrap gap-1.5">
                     {g.links.map((l) => (
                       <Link
@@ -160,7 +162,7 @@ export default function MarcaLandingClient({
                         href={buildHref({ q: l.q, categoryId: null, page: 1 })}
                         className="px-3 py-1.5 rounded-full text-xs border bg-background text-foreground border-card-border hover:border-accent transition-colors"
                       >
-                        {l.label}
+                        {t(l.label)}
                       </Link>
                     ))}
                   </div>
@@ -180,7 +182,7 @@ export default function MarcaLandingClient({
                     : 'bg-background text-foreground border-card-border hover:border-accent'
                 }`}
               >
-                Todo {brand.name}
+                {t('Todo {marca}', { marca: brand.name })}
               </Link>
               {brand.topCategories.map((cat) => {
                 const active = initialCategoryId === cat.id;
@@ -216,8 +218,8 @@ export default function MarcaLandingClient({
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={`Buscar dentro de ${brand.name} (modelo, moto o referencia)…`}
-              aria-label={`Buscar productos de ${brand.name}`}
+              placeholder={t('Buscar dentro de {marca} (modelo, moto o referencia)…', { marca: brand.name })}
+              aria-label={t('Buscar productos de {marca}', { marca: brand.name })}
               className="w-full pl-9 pr-8 py-2 rounded-md bg-card border border-card-border text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
             />
             {searchInput && (
@@ -227,7 +229,7 @@ export default function MarcaLandingClient({
                   setSearchInput('');
                   router.push(buildHref({ q: '', page: 1 }));
                 }}
-                aria-label="Limpiar búsqueda"
+                aria-label={t('Limpiar búsqueda')}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -244,13 +246,13 @@ export default function MarcaLandingClient({
                   : 'bg-card text-foreground border-card-border hover:border-accent'
               }`}
             >
-              Solo en stock
+              {t('Solo en stock')}
             </Link>
 
             <select
               value={initialSort}
               onChange={(e) => router.push(buildHref({ sort: e.target.value, page: 1 }))}
-              aria-label="Ordenar productos"
+              aria-label={t('Ordenar productos')}
               className="px-3 py-2 rounded-md border border-card-border bg-card text-xs sm:text-sm cursor-pointer focus:outline-none focus:border-accent"
             >
               {SORT_OPTIONS.map((o) => (
@@ -267,11 +269,11 @@ export default function MarcaLandingClient({
           <div className="py-16 px-6 rounded-lg border border-dashed border-card-border flex flex-col items-center justify-center gap-3 text-center">
             <Wrench className="w-10 h-10 text-text-muted" />
             <p className="text-sm text-text-muted">
-              No hay productos de {brand.name} que coincidan con los filtros seleccionados.
+              {t('No hay productos de {marca} que coincidan con los filtros seleccionados.', { marca: brand.name })}
             </p>
             {hasFilters && (
               <Link href={basePath} className="text-xs font-mono font-bold text-accent-text hover:underline">
-                Ver todo el catálogo de {brand.name}
+                {t('Ver todo el catálogo de {marca}', { marca: brand.name })}
               </Link>
             )}
           </div>
@@ -291,13 +293,13 @@ export default function MarcaLandingClient({
 
             {/* Paginación HTML rastreable (<a href>) */}
             {totalPages > 1 && (
-              <nav aria-label={`Paginación de ${brand.name}`} className="flex flex-wrap items-center justify-center gap-1.5 mt-4">
+              <nav aria-label={t('Paginación de {marca}', { marca: brand.name })} className="flex flex-wrap items-center justify-center gap-1.5 mt-4">
                 {page > 1 ? (
                   <Link
                     href={buildHref({ page: page - 1 })}
                     rel="prev"
                     className="p-2 border border-card-border rounded bg-card hover:border-accent transition-colors"
-                    aria-label="Página anterior"
+                    aria-label={t('Página anterior')}
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </Link>
@@ -337,7 +339,7 @@ export default function MarcaLandingClient({
                     href={buildHref({ page: page + 1 })}
                     rel="next"
                     className="p-2 border border-card-border rounded bg-card hover:border-accent transition-colors"
-                    aria-label="Página siguiente"
+                    aria-label={t('Página siguiente')}
                   >
                     <ChevronRight className="w-4 h-4" />
                   </Link>
@@ -363,7 +365,7 @@ export default function MarcaLandingClient({
             <div className="flex flex-col gap-2.5">
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
-                  Motos más buscadas compatibles con {brand.name}
+                  {t('Motos más buscadas compatibles con {marca}', { marca: brand.name })}
                 </h2>
                 <Link href="/escapes" className="text-xs font-mono font-bold text-accent-text hover:underline">
                   Catálogo por moto →
@@ -380,7 +382,7 @@ export default function MarcaLandingClient({
                       {m.fullName}
                     </span>
                     <span className="text-[10px] font-mono text-text-muted mt-1.5 flex items-center justify-between">
-                      <span>{m.escapeCount > 0 ? `${m.escapeCount} escapes` : `${m.productCount} piezas`}</span>
+                      <span>{m.escapeCount > 0 ? t('{n} escapes', { n: m.escapeCount }) : t('{n} piezas', { n: m.productCount })}</span>
                       <span className="text-accent-text group-hover:translate-x-0.5 transition-transform">→</span>
                     </span>
                   </Link>
@@ -392,7 +394,7 @@ export default function MarcaLandingClient({
           {brand.topCategories.length > 0 && (
             <div className="flex flex-col gap-2">
               <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
-                Categorías del catálogo donde destaca {brand.name}
+                {t('Categorías del catálogo donde destaca {marca}', { marca: brand.name })}
               </h2>
               <div className="flex flex-wrap gap-2">
                 {brand.topCategories.map((cat) => (
@@ -412,10 +414,10 @@ export default function MarcaLandingClient({
             <div className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
-                  Otras marcas recomendadas
+                  {t('Otras marcas recomendadas')}
                 </h2>
                 <Link href="/marcas" className="text-xs font-mono font-bold text-accent-text hover:underline">
-                  Todas las marcas →
+                  {t('Todas las marcas →')}
                 </Link>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -438,16 +440,16 @@ export default function MarcaLandingClient({
           {faqs.length > 0 && (
             <div className="flex flex-col gap-2.5">
               <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">
-                Preguntas frecuentes sobre {brand.name}
+                {t('Preguntas frecuentes sobre {marca}', { marca: brand.name })}
               </h2>
               <div className="divide-y divide-card-border rounded-lg border border-card-border bg-card">
                 {faqs.map((f, idx) => (
                   <details key={f.question} name="marca-faq" open={idx === 0} className="group px-4">
                     <summary className="py-3.5 cursor-pointer list-none select-none flex items-center justify-between gap-3 text-sm font-medium text-foreground">
-                      <span>{f.question}</span>
+                      <span>{t(f.pregunta ?? f.question, f.valores)}</span>
                       <ChevronDown className="w-4 h-4 text-text-muted shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
                     </summary>
-                    <p className="pb-4 text-xs text-text-muted leading-relaxed">{f.answer}</p>
+                    <p className="pb-4 text-xs text-text-muted leading-relaxed">{t(f.plantilla ?? f.answer, f.valores)}</p>
                   </details>
                 ))}
               </div>

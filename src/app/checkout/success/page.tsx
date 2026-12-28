@@ -8,10 +8,13 @@ import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { formatOrderNumber, apiRequest } from '../../../lib/constants';
 import { trackPurchase } from '../../../lib/analytics';
 import { tiktokServerContext } from '../../../lib/tiktok';
+import { useT } from '../../../lib/i18n';
+import { T } from '../../../lib/i18n/T';
 
 type Status = 'loading' | 'ok' | 'error' | 'pending';
 
 function SuccessContent() {
+  const t = useT();
   const searchParams = useSearchParams();
   const router = useRouter();
   const { clearPaidCart: clearCart } = useCart();
@@ -20,7 +23,8 @@ function SuccessContent() {
   const redirectStatus = searchParams.get('redirect_status');
 
   const [status, setStatus] = useState<Status>('loading');
-  const [errorMsg, setErrorMsg] = useState<string>('');
+  // Se guarda el texto en español y se traduce al pintarlo (así sigue al idioma sin relanzar el efecto).
+  const [errorMsg, setErrorMsg] = useState<{ texto: string; estado?: string }>({ texto: '' });
   const [orderId, setOrderId] = useState<number | null>(null);
   const [alreadyProcessed, setAlreadyProcessed] = useState(false);
 
@@ -34,8 +38,8 @@ function SuccessContent() {
       setStatus('pending');
       setErrorMsg(
         redirectStatus === 'processing'
-          ? 'Tu pago está siendo procesado. Te avisaremos por email cuando se confirme.'
-          : `El pago está en estado: ${redirectStatus}. Te avisaremos por email cuando se confirme.`
+          ? { texto: 'Tu pago está siendo procesado. Te avisaremos por email cuando se confirme.' }
+          : { texto: 'El pago está en estado: {estado}. Te avisaremos por email cuando se confirme.', estado: redirectStatus }
       );
       return;
     }
@@ -91,12 +95,12 @@ function SuccessContent() {
           setStatus('ok');
         } else {
           setStatus('error');
-          setErrorMsg(data.error || 'Error al procesar el pago');
+          setErrorMsg({ texto: data.error || 'Error al procesar el pago' });
         }
       } catch (err) {
         if (cancelled) return;
         setStatus('error');
-        setErrorMsg((err as Error)?.message || 'Error de red al procesar el pago');
+        setErrorMsg({ texto: (err as Error)?.message || 'Error de red al procesar el pago' });
       }
     })();
 
@@ -110,10 +114,10 @@ function SuccessContent() {
           <Loader2 className="h-10 w-10 text-yellow-600 animate-spin" />
         </div>
         <h1 className="text-2xl font-bold font-mono text-slate-900 tracking-tight mb-2">
-          Procesando tu pago...
+          {t('Procesando tu pago...')}
         </h1>
         <p className="text-sm text-slate-500">
-          Estamos confirmando tu pedido con Stripe. Esto suele tardar unos segundos.
+          {t('Estamos confirmando tu pedido con Stripe. Esto suele tardar unos segundos.')}
         </p>
       </div>
     );
@@ -126,17 +130,17 @@ function SuccessContent() {
           <AlertCircle className="h-10 w-10 text-red-600" />
         </div>
         <h1 className="text-2xl font-bold font-mono text-slate-900 tracking-tight mb-2">
-          Hubo un problema
+          {t('Hubo un problema')}
         </h1>
-        <p className="text-sm text-slate-600 mb-6 font-mono break-words">{errorMsg}</p>
+        <p className="text-sm text-slate-600 mb-6 font-mono break-words">{t(errorMsg.texto, { estado: errorMsg.estado || '' })}</p>
         <p className="text-xs text-slate-500 mb-8">
-          Si tu pago se completó, recibirás un email de confirmación en breve. No te preocupes, no se ha realizado ningún cargo adicional.
+          {t('Si tu pago se completó, recibirás un email de confirmación en breve. No te preocupes, no se ha realizado ningún cargo adicional.')}
         </p>
         <Link
           href="/"
           className="inline-block bg-yellow-500 hover:bg-yellow-600 text-black font-bold font-mono uppercase tracking-wide py-3 px-8 rounded-md transition-colors shadow-sm"
         >
-          Volver a la tienda
+          {t('Volver a la tienda')}
         </Link>
       </div>
     );
@@ -149,14 +153,14 @@ function SuccessContent() {
           <Loader2 className="h-10 w-10 text-blue-600" />
         </div>
         <h1 className="text-2xl font-bold font-mono text-slate-900 tracking-tight mb-2">
-          Pago en proceso
+          {t('Pago en proceso')}
         </h1>
-        <p className="text-sm text-slate-600 mb-8">{errorMsg}</p>
+        <p className="text-sm text-slate-600 mb-8">{t(errorMsg.texto, { estado: errorMsg.estado || '' })}</p>
         <Link
           href="/"
           className="inline-block bg-yellow-500 hover:bg-yellow-600 text-black font-bold font-mono uppercase tracking-wide py-3 px-8 rounded-md transition-colors shadow-sm"
         >
-          Volver a la tienda
+          {t('Volver a la tienda')}
         </Link>
       </div>
     );
@@ -169,18 +173,18 @@ function SuccessContent() {
       </div>
 
       <h1 className="text-3xl font-bold font-mono text-slate-900 tracking-tight mb-2">
-        ¡Pago Completado!
+        {t('¡Pago Completado!')}
       </h1>
       <p className="text-lg text-slate-600 mb-4">
-        Tu pedido{orderId ? ` #${formatOrderNumber(orderId)}` : ''} se ha confirmado correctamente.
+        {t('Tu pedido{numero} se ha confirmado correctamente.', { numero: orderId ? ` #${formatOrderNumber(orderId)}` : '' })}
       </p>
       <p className="text-sm text-slate-500 mb-8">
-        Te enviaremos un email con los detalles del envío. ¡Gracias por tu compra!
+        {t('Te enviaremos un email con los detalles del envío. ¡Gracias por tu compra!')}
       </p>
 
       {alreadyProcessed && (
         <div className="mb-6 p-3 bg-blue-50 rounded border border-blue-200 text-xs font-mono text-blue-700">
-          Este pedido ya fue procesado anteriormente.
+          {t('Este pedido ya fue procesado anteriormente.')}
         </div>
       )}
 
@@ -188,7 +192,7 @@ function SuccessContent() {
         href="/"
         className="inline-block bg-yellow-500 hover:bg-yellow-600 text-black font-bold font-mono uppercase tracking-wide py-3 px-8 rounded-md transition-colors shadow-sm"
       >
-        Volver a la tienda
+        {t('Volver a la tienda')}
       </Link>
     </div>
   );
@@ -197,7 +201,7 @@ function SuccessContent() {
 export default function CheckoutSuccessPage() {
   return (
     <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 font-sans flex items-center justify-center">
-      <Suspense fallback={<div className="text-slate-900 font-mono animate-pulse">Cargando confirmación...</div>}>
+      <Suspense fallback={<div className="text-slate-900 font-mono animate-pulse"><T texto="Cargando confirmación..." /></div>}>
         <SuccessContent />
       </Suspense>
     </div>

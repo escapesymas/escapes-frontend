@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '../lib/i18n';
+
 interface RatingStarsProps {
   rating: number;
   count?: number;
@@ -15,6 +17,7 @@ export default function RatingStars({
   showCount = true,
   className = '',
 }: RatingStarsProps) {
+  const t = useT();
   const safe = Math.max(0, Math.min(5, rating));
   const full = Math.floor(safe);
   const half = safe - full >= 0.5;
@@ -27,7 +30,7 @@ export default function RatingStars({
 
   if (count === 0) {
     return (
-      <div className={`inline-flex items-center gap-0.5 ${className}`} aria-label="Sin valoraciones">
+      <div className={`inline-flex items-center gap-0.5 ${className}`} aria-label={t('Sin valoraciones')}>
         {[0, 1, 2, 3, 4].map((i) => (
           <Star key={i} filled={false} half={false} sizeClass={sizeClass} />
         ))}
@@ -36,7 +39,7 @@ export default function RatingStars({
   }
 
   return (
-    <div className={`inline-flex items-center gap-1 ${className}`} aria-label={`${rating.toFixed(1)} de 5 estrellas (${count} valoraciones)`}>
+    <div className={`inline-flex items-center gap-1 ${className}`} aria-label={t('{nota} de 5 estrellas ({total} valoraciones)', { nota: rating.toFixed(1), total: count })}>
       <span className={`inline-flex items-center gap-0.5`}>
         {Array.from({ length: full }).map((_, i) => (
           <Star key={`f${i}`} filled={true} half={false} sizeClass={sizeClass} />

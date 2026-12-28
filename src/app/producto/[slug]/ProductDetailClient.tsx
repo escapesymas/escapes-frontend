@@ -24,6 +24,7 @@ import { slugifyManufacturerBrand, isExcludedSupplierBrand } from '../../../lib/
 import { flyToCart } from '../../../lib/flyToCart';
 import KlarnaPlazos from '../../../components/KlarnaPlazos';
 import { useIdioma, type Valores } from '../../../lib/i18n';
+import { useProductoTraducido, useCategoria } from '../../../lib/i18n/catalogo';
 
 const FrequentlyBoughtTogether = dynamic(
   () => import('../../../components/FrequentlyBoughtTogether'),
@@ -116,6 +117,10 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.id]);
 
+  // Traducción al portugués (solo para pintar; la ficha, el JSON-LD y las URLs siguen con los datos originales).
+  const trad = useProductoTraducido(product?.sku);
+  const traducirCategoria = useCategoria();
+
   const compatRows = useMemo(() => (product?.compatibility || []).map(normalizeCompat), [product?.compatibility]);
   const fits = useMemo(() => (selectedBike ? fitsBike(compatRows, selectedBike) : null), [compatRows, selectedBike]);
 
@@ -153,6 +158,8 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
   const savingPct = onSale ? Math.round((1 - price / product.price) * 100) : 0;
   const images: ProductImageType[] = product.images?.length ? product.images : [{ src: product.image, alt: product.name } as ProductImageType];
   const description = product.description?.trim() || '';
+  const descripcionMostrada = trad?.description?.trim() || description;
+  const nombreMostrado = trad?.name || product.name;
   const publicBrand = product.brand && !isExcludedSupplierBrand(product.brand) ? product.brand : '';
   const brandSlug = publicBrand ? slugifyManufacturerBrand(publicBrand) : '';
   const canonicalSku = encodeURIComponent(product.sku || slug);
@@ -180,7 +187,7 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
   const crumbs = [
     { name: t('Catálogo'), href: '/universales' },
     ...path.map((c, i) => ({
-      name: c.name,
+      name: traducirCategoria(c.name),
       href: i === 0 ? `/universales/${c.slug}` : `/universales/${path[0].slug}/${path[Math.min(i, 1)].slug}`,
     })),
   ];
@@ -258,7 +265,7 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
         <div className="md:grid md:grid-cols-2 md:gap-10">
           <ProductGallery
             images={images}
-            alt={product.name}
+            alt={nombreMostrado}
             badge={!inStock ? (
               restocking
                 ? <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-amber-500 text-slate-950">{t('Reaprovisionando')}</span>
@@ -278,7 +285,7 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
                   {publicBrand}
                 </Link>
               )}
-              <h1 className="text-xl md:text-2xl font-semibold leading-snug text-foreground">{product.name}</h1>
+              <h1 className="text-xl md:text-2xl font-semibold leading-snug text-foreground">{nombreMostrado}</h1>
               <p className="text-[11px] text-text-muted">Ref. {product.sku}</p>
             </div>
 
@@ -344,18 +351,18 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
             </ul>
 
             <div className="border-t border-card-border mt-2">
-              {description && (
+              {descripcionMostrada && (
                 <Section title={t('Descripción')} defaultOpen>
                   <div className={`relative ${descExpanded ? '' : 'max-h-56 overflow-hidden'}`}>
                     <div
                       className="text-sm leading-relaxed text-foreground prose prose-sm max-w-none [&_ul]:list-disc [&_ul]:pl-5 [&_p]:mb-2"
-                      dangerouslySetInnerHTML={{ __html: sanitizeHTML(description) }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeHTML(descripcionMostrada) }}
                     />
-                    {!descExpanded && description.length > 600 && (
+                    {!descExpanded && descripcionMostrada.length > 600 && (
                       <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background to-transparent" />
                     )}
                   </div>
-                  {description.length > 600 && (
+                  {descripcionMostrada.length > 600 && (
                     <button
                       type="button"
                       onClick={() => setDescExpanded((v) => !v)}
@@ -367,7 +374,7 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
                 </Section>
               )}
 
-              <Section title={t('Características')} defaultOpen={!description}>
+              <Section title={t('Características')} defaultOpen={!descripcionMostrada}>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
                   {specs.map(([k, v]) => (
                     <React.Fragment key={k}>

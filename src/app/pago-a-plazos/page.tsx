@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import Header from '../../components/Header';
+import { T } from '../../lib/i18n/T';
 import { KLARNA_LEGAL, KLARNA_MAX, KLARNA_MIN, KLARNA_MIN_PEDIDO, KLARNA_NOTA } from '../../lib/klarna';
 
 export const metadata: Metadata = {
@@ -57,7 +58,8 @@ const PREGUNTAS = [
   {
     pregunta: '¿Cuánto puedo aplazar?',
     respuesta:
-      `En España, el pago en 3 plazos de Klarna va de ${KLARNA_MIN} € a ${KLARNA_MAX.toLocaleString('es-ES')} € por compra, y el importe mínimo y máximo puede variar según el comercio. Además está sujeto a la aprobación de Klarna: si no te lo aprueban, puedes pagar con tarjeta o Bizum sin problema. En nuestra tienda lo anunciamos a partir de ${KLARNA_MIN_PEDIDO} € de pedido (productos + envío − descuentos): por debajo de esa cantidad te decimos cuánto falta por añadir.`,
+      'En España, el pago en 3 plazos de Klarna va de {minimo} € a {maximo} € por compra, y el importe mínimo y máximo puede variar según el comercio. Además está sujeto a la aprobación de Klarna: si no te lo aprueban, puedes pagar con tarjeta o Bizum sin problema. En nuestra tienda lo anunciamos a partir de {pedido} € de pedido (productos + envío − descuentos): por debajo de esa cantidad te decimos cuánto falta por añadir.',
+    valores: { minimo: KLARNA_MIN, maximo: KLARNA_MAX.toLocaleString('es-ES'), pedido: KLARNA_MIN_PEDIDO },
   },
   {
     pregunta: '¿Es seguro pagar con Klarna aquí?',
@@ -72,16 +74,15 @@ export default function PagoAPlazosPage() {
       <Header />
       <main id="main-content" className="flex-grow max-w-3xl mx-auto px-4 py-10 w-full">
         <h1 className="font-mono text-2xl font-bold uppercase text-foreground mb-2">
-          Paga en 3 plazos sin intereses con Klarna
+          <T texto="Paga en 3 plazos sin intereses con Klarna" />
         </h1>
         <p className="text-xs font-sans text-foreground/80 leading-relaxed mb-8">
-          Todos los escapes y recambios de la tienda se pueden pagar en tres plazos sin intereses. Pagas el primer plazo al
-          confirmar el pedido y los otros dos más adelante, sin que te cueste nada.
+          <T texto="Todos los escapes y recambios de la tienda se pueden pagar en tres plazos sin intereses. Pagas el primer plazo al confirmar el pedido y los otros dos más adelante, sin que te cueste nada." />
         </p>
 
         <div className="text-xs font-sans text-foreground/80 leading-relaxed space-y-4">
           <section>
-            <h2 className="font-mono text-sm font-bold uppercase text-foreground mb-3">Cómo funciona</h2>
+            <h2 className="font-mono text-sm font-bold uppercase text-foreground mb-3"><T texto="Cómo funciona" /></h2>
             <ol className="space-y-3">
               {PASOS.map((paso, i) => (
                 <li key={paso.titulo} className="flex gap-3">
@@ -89,8 +90,8 @@ export default function PagoAPlazosPage() {
                     {i + 1}
                   </span>
                   <div>
-                    <h3 className="font-mono font-bold uppercase text-foreground">{paso.titulo}</h3>
-                    <p>{paso.texto}</p>
+                    <h3 className="font-mono font-bold uppercase text-foreground"><T texto={paso.titulo} /></h3>
+                    <p><T texto={paso.texto} /></p>
                   </div>
                 </li>
               ))}
@@ -98,41 +99,40 @@ export default function PagoAPlazosPage() {
           </section>
 
           <section>
-            <h2 className="font-mono text-sm font-bold uppercase text-foreground mb-2">Sin intereses, sin comisiones</h2>
+            <h2 className="font-mono text-sm font-bold uppercase text-foreground mb-2"><T texto="Sin intereses, sin comisiones" /></h2>
             <p>
-              El producto «Paga en 3 plazos sin intereses» es un producto ofrecido por Klarna Bank AB. Cuando eliges Klarna
-              en el momento de pagar, Klarna te muestra las opciones disponibles para tu compra y tú decides.
+              <T texto="El producto «Paga en 3 plazos sin intereses» es un producto ofrecido por Klarna Bank AB. Cuando eliges Klarna en el momento de pagar, Klarna te muestra las opciones disponibles para tu compra y tú decides." />
             </p>
             <p>{KLARNA_LEGAL}</p>
-            <p>{KLARNA_NOTA}</p>
+            <p><T texto={KLARNA_NOTA} /></p>
           </section>
 
           <section>
-            <h2 className="font-mono text-sm font-bold uppercase text-foreground mb-2">Preguntas frecuentes</h2>
+            <h2 className="font-mono text-sm font-bold uppercase text-foreground mb-2"><T texto="Preguntas frecuentes" /></h2>
             <dl className="space-y-4">
               {PREGUNTAS.map((p) => (
                 <div key={p.pregunta}>
-                  <dt className="font-mono font-bold uppercase text-foreground">{p.pregunta}</dt>
-                  <dd className="mt-1">{p.respuesta}</dd>
+                  <dt className="font-mono font-bold uppercase text-foreground"><T texto={p.pregunta} /></dt>
+                  <dd className="mt-1"><T texto={p.respuesta} valores={(p as { valores?: Record<string, string | number> }).valores} /></dd>
                 </div>
               ))}
             </dl>
           </section>
 
           <section>
-            <h2 className="font-mono text-sm font-bold uppercase text-foreground mb-2">Lo de siempre</h2>
+            <h2 className="font-mono text-sm font-bold uppercase text-foreground mb-2"><T texto="Lo de siempre" /></h2>
             <ul className="list-disc pl-5 space-y-1">
-              <li>14 días para devolverlo, sin usar ni montar.</li>
-              <li>3 años de garantía legal para particulares.</li>
-              <li>Envío gratis desde 200 € y 5-10 días laborables en España.</li>
-              <li>Pago seguro gestionado por Stripe.</li>
+              <li><T texto="14 días para devolverlo, sin usar ni montar." /></li>
+              <li><T texto="3 años de garantía legal para particulares." /></li>
+              <li><T texto="Envío gratis desde 200 € y 5-10 días laborables en España." /></li>
+              <li><T texto="Pago seguro gestionado por Stripe." /></li>
             </ul>
             <p className="mt-3">
-              <Link href="/devoluciones" className="underline underline-offset-2">Política de devoluciones</Link>
+              <Link href="/devoluciones" className="underline underline-offset-2"><T texto="Política de devoluciones" /></Link>
               {' · '}
-              <Link href="/terminos" className="underline underline-offset-2">Términos y condiciones</Link>
+              <Link href="/terminos" className="underline underline-offset-2"><T texto="Términos y condiciones" /></Link>
               {' · '}
-              <Link href="/universales" className="underline underline-offset-2">Ver el catálogo</Link>
+              <Link href="/universales" className="underline underline-offset-2"><T texto="Ver el catálogo" /></Link>
             </p>
           </section>
         </div>

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { ChatProduct } from '../../lib/chatApi';
 import { flyToCart } from '../../lib/flyToCart';
+import { useIdioma, useT, type Idioma } from '../../lib/i18n';
 
 interface ProductCardMessageProps {
   product: ChatProduct;
@@ -10,14 +11,16 @@ interface ProductCardMessageProps {
   onView: (product: ChatProduct) => void;
 }
 
-function formatPrice(cents: number): string {
-  return (cents / 100).toLocaleString('es-ES', {
+function formatPrice(cents: number, idioma: Idioma): string {
+  return (cents / 100).toLocaleString(idioma === 'pt' ? 'pt-PT' : 'es-ES', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 }
 
 export default function ProductCardMessage({ product, onAddToCart, onView }: ProductCardMessageProps) {
+  const t = useT();
+  const { idioma } = useIdioma();
   const [imageError, setImageError] = useState(false);
   const [added, setAdded] = useState(false);
   const [nowMs] = useState(() => Date.now());
@@ -28,7 +31,7 @@ export default function ProductCardMessage({ product, onAddToCart, onView }: Pro
   // «25 de noviembre»: solo si la fecha es futura o de hoy (una pasada ya no dice nada).
   const restock = product.restock_date ? new Date(`${product.restock_date.slice(0, 10)}T12:00:00`) : null;
   const restockLabel = restock && !Number.isNaN(restock.getTime()) && restock.getTime() >= nowMs - 86400000
-    ? restock.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })
+    ? restock.toLocaleDateString(idioma === 'pt' ? 'pt-PT' : 'es-ES', { day: 'numeric', month: 'long' })
     : null;
 
   const handleAdd = (source?: Element | null) => {
@@ -67,11 +70,11 @@ export default function ProductCardMessage({ product, onAddToCart, onView }: Pro
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 mb-0.5">
             <span className="text-[9px] font-mono uppercase tracking-wider text-accent">
-              {product.brand || 'Genérico'}
+              {product.brand || t('Genérico')}
             </span>
             {!isInStock && (
               <span className="text-[9px] font-mono uppercase tracking-wider text-red-400">
-                · Sin stock
+                · {t('Sin stock')}
               </span>
             )}
           </div>
@@ -79,15 +82,15 @@ export default function ProductCardMessage({ product, onAddToCart, onView }: Pro
             {product.name}
           </p>
           {!isInStock && restockLabel && (
-            <p className="text-[10px] text-muted-foreground mb-0.5">En reaprovisionamiento: previsto el {restockLabel}</p>
+            <p className="text-[10px] text-muted-foreground mb-0.5">{t('En reaprovisionamiento: previsto el {fecha}', { fecha: restockLabel })}</p>
           )}
           <div className="flex items-baseline gap-1.5">
             <span className="text-sm font-bold text-foreground">
-              {formatPrice(price)}€
+              {formatPrice(price, idioma)}€
             </span>
             {hasDiscount && (
               <span className="text-[10px] text-muted-foreground line-through">
-                {formatPrice(product.price)}€
+                {formatPrice(product.price, idioma)}€
               </span>
             )}
           </div>
@@ -99,14 +102,14 @@ export default function ProductCardMessage({ product, onAddToCart, onView }: Pro
           onClick={(e) => handleAdd(e.currentTarget)}
           disabled={!isInStock || added}
           className="flex-1 px-3 py-2 text-xs font-mono uppercase font-bold text-accent hover:bg-accent hover:text-accent-foreground disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-1.5"
-          aria-label={`Añadir ${product.name} al carrito`}
+          aria-label={t('Añadir {nombre} al carrito', { nombre: product.name })}
         >
           {added ? (
             <>
               <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
-              Añadido
+              {t('Añadido')}
             </>
           ) : (
             <>
@@ -115,20 +118,20 @@ export default function ProductCardMessage({ product, onAddToCart, onView }: Pro
                 <circle cx="20" cy="21" r="1" />
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
               </svg>
-              {isInStock ? 'Añadir' : 'Sin stock'}
+              {isInStock ? t('Añadir') : t('Sin stock')}
             </>
           )}
         </button>
         <button
           onClick={() => onView(product)}
           className="flex-1 px-3 py-2 text-xs font-mono uppercase font-bold text-muted-foreground hover:text-foreground hover:bg-background transition-colors flex items-center justify-center gap-1.5"
-          aria-label={`Ver detalles de ${product.name}`}
+          aria-label={t('Ver detalles de {nombre}', { nombre: product.name })}
         >
           <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
             <circle cx="12" cy="12" r="3" />
           </svg>
-          Ver producto
+          {t('Ver producto')}
         </button>
       </div>
     </div>

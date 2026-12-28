@@ -18,6 +18,7 @@ import RatingForm from './RatingForm';
 import AdvisorAccountCard from './chat/AdvisorAccountCard';
 import { apiResendVerification } from '../lib/api';
 import { canAutoResume, clearPending, readPending, savePending } from '../lib/chatPending';
+import { useIdioma, useT, type Idioma } from '../lib/i18n';
 
 const SUGGESTIONS = [
   'Pastillas de freno para mi moto',
@@ -40,14 +41,16 @@ const SUGGESTIONS_PRODUCT = [
   '¿Puedo devolverlo si no me gusta?',
 ];
 
-const eur = (cents: number) => `${(cents / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+const eur = (cents: number, idioma: Idioma) => `${(cents / 100).toLocaleString(idioma === 'pt' ? 'pt-PT' : 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
 /** Pedido preparado por el asesor: productos, importe orientativo y botón al checkout. */
 function OrderCard({ order }: { order: LiveOrderPayload }) {
+  const t = useT();
+  const { idioma } = useIdioma();
   return (
     <div className="bg-card border-2 border-accent rounded-xl overflow-hidden text-foreground">
       <div className="px-3 py-2 bg-accent/10 border-b border-card-border">
-        <p className="text-[10px] font-mono uppercase tracking-wider text-accent font-bold">Tu pedido preparado</p>
+        <p className="text-[10px] font-mono uppercase tracking-wider text-accent font-bold">{t('Tu pedido preparado')}</p>
         {order.note && <p className="text-xs mt-0.5 whitespace-pre-wrap">{order.note}</p>}
       </div>
       <ul className="divide-y divide-card-border">
@@ -62,23 +65,23 @@ function OrderCard({ order }: { order: LiveOrderPayload }) {
               {!!l.discount && <span className="ml-1 text-[10px] font-bold text-emerald-600">−{String(l.discount).replace('.', ',')} %</span>}
             </span>
             <span className="text-xs whitespace-nowrap text-right">
-              {l.list ? <span className="block text-[10px] text-muted-foreground line-through">{eur(l.list)}</span> : null}
-              {l.quantity} × {eur(l.unit)}
+              {l.list ? <span className="block text-[10px] text-muted-foreground line-through">{eur(l.list, idioma)}</span> : null}
+              {l.quantity} × {eur(l.unit, idioma)}
             </span>
           </li>
         ))}
       </ul>
       <div className="px-3 py-2 text-xs space-y-0.5 border-t border-card-border">
-        {order.discount > 0 && <p className="flex justify-between text-emerald-600"><span>Descuento</span><span>−{eur(order.discount)}</span></p>}
-        <p className="flex justify-between"><span>Envío (Península)</span><span>{order.shipping > 0 ? eur(order.shipping) : 'Gratis'}</span></p>
-        <p className="flex justify-between font-bold text-sm"><span>Total aprox.</span><span>{eur(order.total)}</span></p>
-        <p className="text-[10px] text-muted-foreground">El importe final se calcula con tu dirección de envío.</p>
+        {order.discount > 0 && <p className="flex justify-between text-emerald-600"><span>{t('Descuento')}</span><span>−{eur(order.discount, idioma)}</span></p>}
+        <p className="flex justify-between"><span>{t('Envío (Península)')}</span><span>{order.shipping > 0 ? eur(order.shipping, idioma) : t('Gratis')}</span></p>
+        <p className="flex justify-between font-bold text-sm"><span>{t('Total aprox.')}</span><span>{eur(order.total, idioma)}</span></p>
+        <p className="text-[10px] text-muted-foreground">{t('El importe final se calcula con tu dirección de envío.')}</p>
       </div>
       <a
         href={order.url}
         className="block text-center px-3 py-2.5 bg-accent text-accent-foreground font-mono uppercase font-bold text-xs hover:bg-accent/90"
       >
-        Ir al envío y pago
+        {t('Ir al envío y pago')}
       </a>
     </div>
   );
@@ -132,6 +135,8 @@ function ChatText({ text }: { text: string }) {
 }
 
 export default function ChatWidget() {
+  const t = useT();
+  const { idioma } = useIdioma();
   const { isAuthenticated, user, isLoading, login, register } = useAuth();
   const { addToCart } = useCart();
   const { showToast } = useToast();
@@ -367,7 +372,7 @@ export default function ChatWidget() {
         lastLiveIdRef.current = Math.max(lastLiveIdRef.current, message.id);
         setLiveMessages((prev) => [...prev, message]);
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'No se pudo enviar el mensaje');
+        setError(e instanceof Error ? e.message : t('No se pudo enviar el mensaje'));
         setInput(clean);
       }
       return;
@@ -414,7 +419,7 @@ export default function ChatWidget() {
         });
         setStreaming(false);
       },
-    }, sessionIdRef.current);
+    }, sessionIdRef.current, idioma);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -460,7 +465,7 @@ export default function ChatWidget() {
       setLiveMessages([]);
       await pollLive();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo avisar al asesor');
+      setError(e instanceof Error ? e.message : t('No se pudo avisar al asesor'));
     } finally {
       setHandoffBusy(false);
     }
@@ -473,8 +478,8 @@ export default function ChatWidget() {
   };
 
   const sendPhoto = async (file: File) => {
-    if (!file.type.startsWith('image/')) { setError('Solo se pueden enviar imágenes.'); return; }
-    if (file.size > 12 * 1024 * 1024) { setError('La foto supera los 12 MB.'); return; }
+    if (!file.type.startsWith('image/')) { setError(t('Solo se pueden enviar imágenes.')); return; }
+    if (file.size > 12 * 1024 * 1024) { setError(t('La foto supera los 12 MB.')); return; }
     setPhotoBusy(true);
     setError(null);
     try {
@@ -483,7 +488,7 @@ export default function ChatWidget() {
       lastLiveIdRef.current = Math.max(lastLiveIdRef.current, message.id);
       setLiveMessages((prev) => [...prev, message]);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo enviar la foto');
+      setError(e instanceof Error ? e.message : t('No se pudo enviar la foto'));
     } finally {
       setPhotoBusy(false);
     }
@@ -495,7 +500,7 @@ export default function ChatWidget() {
       await rateLive(rating, ratingComment.trim());
       setRatingSent(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo enviar la valoración');
+      setError(e instanceof Error ? e.message : t('No se pudo enviar la valoración'));
     }
   };
 
@@ -518,7 +523,7 @@ export default function ChatWidget() {
   };
 
   const endLive = async () => {
-    if (!window.confirm('¿Terminar la conversación con el asesor?')) return;
+    if (!window.confirm(t('¿Terminar la conversación con el asesor?'))) return;
     try { await closeLive(); } catch {}
     await pollLive();
   };
@@ -549,7 +554,7 @@ export default function ChatWidget() {
       1
     );
     tiktokAddToCart({ id: product.id, name: product.name, price: product.sale_price ?? product.price, salePrice: null }, 1);
-    showToast({ message: 'Producto añadido al carrito', type: 'success' });
+    showToast({ message: t('Producto añadido al carrito'), type: 'success' });
   };
 
   const handleViewProduct = (product: ChatProduct) => {
@@ -576,7 +581,7 @@ export default function ChatWidget() {
             type="button"
             onClick={() => setOpen((v) => { if (!v) trackEvent.chatInteraction('open'); return !v; })}
             className="relative motion-ping bg-accent hover:bg-accent/90 text-accent-foreground rounded-full p-3.5 shadow-lg transition-all duration-300 group-hover:scale-110 cursor-pointer"
-            aria-label="Abrir asistente IA"
+            aria-label={t('Abrir asistente IA')}
             aria-expanded={open}
           >
             <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -595,20 +600,20 @@ export default function ChatWidget() {
           // Escritorio y tablet: 70 % del alto visible (`dvh`, que sí sigue a las barras), con tope de 640 px.
           className="fixed top-[calc(var(--header-h)_+_0.5rem)] bottom-[calc(8.5rem+env(safe-area-inset-bottom,0px))] md:top-auto md:bottom-24 right-4 md:right-20 z-40 w-[calc(100vw-2rem)] max-w-sm md:h-[min(70dvh,640px)] max-h-[640px] flex flex-col bg-card border border-card-border rounded-2xl shadow-2xl overflow-hidden animate-scale-up"
           role="dialog"
-          aria-label="Asistente IA de Escapes y Más"
+          aria-label={t('Asistente IA de Escapes y Más')}
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-card-border bg-card">
             <div>
               <p className="font-mono font-bold text-xs uppercase tracking-wider text-foreground">
-                {live ? 'Chat con un asesor' : 'Asistente IA'}
+                {live ? t('Chat con un asesor') : t('Asistente IA')}
               </p>
               <p className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1.5">
                 {live ? (
                   <>
                     <span className={`w-1.5 h-1.5 rounded-full ${live.status === 'open' ? 'bg-emerald-500' : live.status === 'waiting' ? 'bg-amber-500 animate-pulse' : 'bg-muted-foreground'}`} />
-                    {live.status === 'waiting' ? (live.offline ? 'Mensaje enviado al equipo' : 'Avisando a un asesor…') : live.status === 'open' ? live.agentName : 'Conversación cerrada'}
+                    {live.status === 'waiting' ? (live.offline ? t('Mensaje enviado al equipo') : t('Avisando a un asesor…')) : live.status === 'open' ? live.agentName : t('Conversación cerrada')}
                   </>
-                ) : isAuthenticated ? `Hola${user?.firstName ? `, ${user.firstName}` : ''} · Recambios, pedidos y envíos` : 'Recambios, pedidos y envíos'}
+                ) : isAuthenticated ? t('Hola{nombre} · Recambios, pedidos y envíos', { nombre: user?.firstName ? `, ${user.firstName}` : '' }) : t('Recambios, pedidos y envíos')}
               </p>
             </div>
             <div className="flex gap-2">
@@ -616,24 +621,24 @@ export default function ChatWidget() {
                 <button
                   onClick={endLive}
                   className="text-[10px] font-mono uppercase text-muted-foreground hover:text-foreground px-2"
-                  aria-label="Terminar la conversación con el asesor"
+                  aria-label={t('Terminar la conversación con el asesor')}
                 >
-                  Finalizar
+                  {t('Finalizar')}
                 </button>
               )}
               {!live && messages.length > 0 && (
                 <button
                   onClick={reset}
                   className="text-[10px] font-mono uppercase text-muted-foreground hover:text-foreground px-2"
-                  aria-label="Nueva conversación"
+                  aria-label={t('Nueva conversación')}
                 >
-                  Nueva
+                  {t('Nueva')}
                 </button>
               )}
               <button
                 onClick={() => setOpen(false)}
                 className="text-muted-foreground hover:text-foreground w-6 h-6 flex items-center justify-center"
-                aria-label="Cerrar"
+                aria-label={t('Cerrar')}
               >
                 ✕
               </button>
@@ -649,7 +654,7 @@ export default function ChatWidget() {
                   ) : (
                     m.kind === 'product' && m.payload ? (
                       <div key={m.id} className="space-y-1">
-                        <p className="text-[9px] font-mono uppercase tracking-wider text-accent">{live.agentName} te recomienda</p>
+                        <p className="text-[9px] font-mono uppercase tracking-wider text-accent">{t('{nombre} te recomienda', { nombre: live.agentName })}</p>
                         <ProductCardMessage product={m.payload} onAddToCart={handleAddToCart} onView={handleViewProduct} />
                       </div>
                     ) : m.kind === 'order' && m.payload ? (
@@ -657,9 +662,9 @@ export default function ChatWidget() {
                     ) : m.kind === 'image' && m.payload?.url ? (
                       <div key={m.id} className={`flex ${m.sender === 'customer' ? 'justify-end' : 'justify-start'}`}>
                         <div className="max-w-[80%] space-y-1">
-                          <button type="button" onClick={() => setImageView(m.payload.url)} className="block cursor-zoom-in" aria-label="Ampliar imagen">
+                          <button type="button" onClick={() => setImageView(m.payload.url)} className="block cursor-zoom-in" aria-label={t('Ampliar imagen')}>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={m.payload.url} alt={m.content || (m.sender === 'customer' ? 'Tu foto' : 'Imagen del asesor')} className="rounded-xl border border-card-border max-h-64 object-contain bg-background" loading="lazy" />
+                            <img src={m.payload.url} alt={m.content || (m.sender === 'customer' ? t('Tu foto') : t('Imagen del asesor'))} className="rounded-xl border border-card-border max-h-64 object-contain bg-background" loading="lazy" />
                           </button>
                           {m.content && <p className="text-xs px-1">{m.content}</p>}
                         </div>
@@ -675,7 +680,7 @@ export default function ChatWidget() {
                       }`}>
                         {m.sender !== 'customer' && (
                           <p className="text-[9px] font-mono uppercase tracking-wider mb-0.5 text-accent">
-                            {m.sender === 'agent' ? live.agentName : 'Asistente IA'}
+                            {m.sender === 'agent' ? live.agentName : t('Asistente IA')}
                           </p>
                         )}
                         {m.sender === 'ai' ? <ChatText text={m.content} /> : m.content}
@@ -688,27 +693,27 @@ export default function ChatWidget() {
                   // «Visto» bajo tu último mensaje cuando el asesor lo ha leído.
                   const lastMine = [...liveMessages].reverse().find((m) => m.sender === 'customer');
                   return lastMine && (live.agentReadId || 0) >= lastMine.id && live.status !== 'waiting'
-                    ? <p className="text-[10px] text-right text-muted-foreground -mt-1.5">Visto</p> : null;
+                    ? <p className="text-[10px] text-right text-muted-foreground -mt-1.5">{t('Visto')}</p> : null;
                 })()}
                 {live.agentTyping && liveActive && (
-                  <p className="text-[11px] text-muted-foreground italic">{live.agentName} está escribiendo…</p>
+                  <p className="text-[11px] text-muted-foreground italic">{t('{nombre} está escribiendo…', { nombre: live.agentName })}</p>
                 )}
                 {live.status === 'waiting' && (
                   <div className="text-xs bg-accent/10 border border-accent/30 rounded-xl p-3 text-foreground">
                     {live.offline
-                      ? 'Mensaje recibido. Te responderemos en cuanto un asesor se conecte y te avisaremos con una notificación y por email.'
+                      ? t('Mensaje recibido. Te responderemos en cuanto un asesor se conecte y te avisaremos con una notificación y por email.')
                       : !live.queuePosition || live.queuePosition <= 1
-                        ? 'Eres el siguiente: un asesor te atenderá enseguida.'
-                        : `Hay ${live.queuePosition - 1} persona${live.queuePosition - 1 === 1 ? '' : 's'} delante de ti. Te atenderemos en cuanto un asesor quede libre.`}
+                        ? t('Eres el siguiente: un asesor te atenderá enseguida.')
+                        : t('Hay {n} persona{s} delante de ti. Te atenderemos en cuanto un asesor quede libre.', { n: live.queuePosition - 1, s: live.queuePosition - 1 === 1 ? '' : 's' })}
                   </div>
                 )}
                 {live.status === 'closed' && !live.rated && live.closedBy !== 'auto' && (
                   ratingSent ? (
-                    <p className="text-xs text-center text-muted-foreground">¡Gracias por tu valoración!</p>
+                    <p className="text-xs text-center text-muted-foreground">{t('¡Gracias por tu valoración!')}</p>
                   ) : (
                     <RatingForm
-                      title="¿Qué tal te hemos atendido?"
-                      subtitle={live.agentName ? `A ${live.agentName}` : undefined}
+                      title={t('¿Qué tal te hemos atendido?')}
+                      subtitle={live.agentName ? t('A {nombre}', { nombre: live.agentName }) : undefined}
                       rating={rating}
                       comment={ratingComment}
                       onChangeRating={setRating}
@@ -721,11 +726,11 @@ export default function ChatWidget() {
                     también al asistente (la IA cuenta como un asesor más). */}
                 {live.status === 'closed' && live.closedBy !== 'auto' && live.aiAnswered && !live.aiRated && (
                   aiRatingSent ? (
-                    <p className="text-xs text-center text-muted-foreground">¡Gracias por valorar al asistente!</p>
+                    <p className="text-xs text-center text-muted-foreground">{t('¡Gracias por valorar al asistente!')}</p>
                   ) : (
                     <RatingForm
-                      title="¿Qué tal te ha atendido el asistente?"
-                      subtitle="Al asistente de la web"
+                      title={t('¿Qué tal te ha atendido el asistente?')}
+                      subtitle={t('Al asistente de la web')}
                       rating={aiRating}
                       comment={aiRatingComment}
                       onChangeRating={setAiRating}
@@ -738,16 +743,16 @@ export default function ChatWidget() {
                 )}
                 {liveActive && pushState === 'default' && (
                   <div className="text-xs bg-card border border-card-border rounded-xl p-3 space-y-2">
-                    <p className="text-foreground font-bold">¿Te avisamos cuando te respondamos, aunque cierres la web?</p>
+                    <p className="text-foreground font-bold">{t('¿Te avisamos cuando te respondamos, aunque cierres la web?')}</p>
                     <p className="text-muted-foreground">
-                      Solo usaremos las notificaciones para la atención de tu asesor: sus respuestas y el pedido que te prepare.
-                      Nunca te enviaremos publicidad por este medio.
+                      {t('Solo usaremos las notificaciones para la atención de tu asesor: sus respuestas y el pedido que te prepare.')}
+                      {' '}{t('Nunca te enviaremos publicidad por este medio.')}
                     </p>
                     <div className="flex items-center gap-3">
                       <button onClick={activatePush} className="px-2.5 py-1.5 rounded-lg bg-accent text-accent-foreground font-mono uppercase font-bold text-[10px]">
-                        Activar avisos
+                        {t('Activar avisos')}
                       </button>
-                      <a href="/politica-privacidad#chat" target="_blank" rel="noopener noreferrer" className="text-[10px] text-muted-foreground underline">Más información</a>
+                      <a href="/politica-privacidad#chat" target="_blank" rel="noopener noreferrer" className="text-[10px] text-muted-foreground underline">{t('Más información')}</a>
                     </div>
                   </div>
                 )}
@@ -756,7 +761,7 @@ export default function ChatWidget() {
                     onClick={backToAssistant}
                     className="block mx-auto text-xs px-3 py-2 rounded-lg bg-card border border-card-border hover:border-accent hover:text-accent transition-colors"
                   >
-                    Volver al asistente IA
+                    {t('Volver al asistente IA')}
                   </button>
                 )}
               </div>
@@ -765,12 +770,12 @@ export default function ChatWidget() {
               <div className="space-y-2">
                 <p className="text-xs text-muted-foreground mb-3">
                   {onProductPage
-                    ? 'Pregúntame lo que quieras de este producto: compatibilidad con tu moto, stock, envío…'
-                    : 'Estoy aquí para ayudarte con catálogo, pedidos y soporte de la web.'}
+                    ? t('Pregúntame lo que quieras de este producto: compatibilidad con tu moto, stock, envío…')
+                    : t('Estoy aquí para ayudarte con catálogo, pedidos y soporte de la web.')}
                   {!isAuthenticated && (
                     <>
-                      {' '}<Link href="/login?tab=login" onClick={() => setOpen(false)} className="underline hover:text-foreground">Inicia sesión</Link>
-                      {' '}y también consulto tus pedidos y las motos de tu garaje.
+                      {' '}<Link href="/login?tab=login" onClick={() => setOpen(false)} className="underline hover:text-foreground">{t('Inicia sesión')}</Link>
+                      {' '}{t('y también consulto tus pedidos y las motos de tu garaje.')}
                     </>
                   )}
                 </p>
@@ -781,7 +786,7 @@ export default function ChatWidget() {
                     className="block w-full text-left text-xs px-3 py-2 rounded-lg bg-card border border-card-border hover:border-accent hover:text-accent transition-colors"
                     disabled={streaming}
                   >
-                    {s}
+                    {t(s)}
                   </button>
                 ))}
                 <button
@@ -792,7 +797,7 @@ export default function ChatWidget() {
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
                   </svg>
-                  {handoffBusy ? 'Un momento…' : 'Hablar con un asesor'}
+                  {handoffBusy ? t('Un momento…') : t('Hablar con un asesor')}
                 </button>
               </div>
             )}
@@ -808,7 +813,7 @@ export default function ChatWidget() {
                   {m.role === 'assistant' ? (
                     <>
                       {!m.content && streaming && i === messages.length - 1 && (
-                        <div className="px-3 py-2.5 bg-card border border-card-border rounded-2xl inline-flex items-center gap-1 text-text-muted" role="status" aria-label="El asistente está escribiendo">
+                        <div className="px-3 py-2.5 bg-card border border-card-border rounded-2xl inline-flex items-center gap-1 text-text-muted" role="status" aria-label={t('El asistente está escribiendo')}>
                           <span className="typing-dot" />
                           <span className="typing-dot" />
                           <span className="typing-dot" />
@@ -840,7 +845,7 @@ export default function ChatWidget() {
                           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
                           </svg>
-                          {handoffBusy ? 'Un momento…' : offer.kind === 'message' ? 'Dejar un mensaje al equipo' : 'Hablar con un asesor'}
+                          {handoffBusy ? t('Un momento…') : offer.kind === 'message' ? t('Dejar un mensaje al equipo') : t('Hablar con un asesor')}
                         </button>
                       )}
                     </>
@@ -853,11 +858,11 @@ export default function ChatWidget() {
             {/* Valoración del asistente (cuando el cliente no pasó a una persona). */}
             {!live && aiRatingOffer && (
               aiRatingSent ? (
-                <p className="text-xs text-center text-muted-foreground">¡Gracias por valorar al asistente!</p>
+                <p className="text-xs text-center text-muted-foreground">{t('¡Gracias por valorar al asistente!')}</p>
               ) : (
                 <RatingForm
-                  title="¿Qué tal te ha atendido el asistente?"
-                  subtitle="Al asistente de la web"
+                  title={t('¿Qué tal te ha atendido el asistente?')}
+                  subtitle={t('Al asistente de la web')}
                   rating={aiRating}
                   comment={aiRatingComment}
                   onChangeRating={setAiRating}
@@ -883,17 +888,17 @@ export default function ChatWidget() {
             )}
             {isAuthenticated && resumeOffer !== null && !liveActive && (
               <div className="space-y-2.5 text-sm bg-card border border-accent/40 rounded-xl p-3">
-                <p className="text-xs font-semibold text-foreground">Ya puedes hablar con un asesor</p>
-                <p className="text-xs text-foreground">Pediste hablar con un asesor y ya tienes sesión iniciada. ¿Te pasamos ahora? Le avisaremos y te responderá por aquí.</p>
+                <p className="text-xs font-semibold text-foreground">{t('Ya puedes hablar con un asesor')}</p>
+                <p className="text-xs text-foreground">{t('Pediste hablar con un asesor y ya tienes sesión iniciada. ¿Te pasamos ahora? Le avisaremos y te responderá por aquí.')}</p>
                 <div className="flex gap-2">
                   <button
                     onClick={() => { const ctx = resumeOffer; setResumeOffer(null); talkToAdvisor(ctx); }}
                     disabled={handoffBusy}
                     className="flex-1 px-3 py-2.5 rounded-lg bg-accent text-slate-950 text-xs font-mono uppercase font-bold disabled:opacity-60"
                   >
-                    Pasar con un asesor
+                    {t('Pasar con un asesor')}
                   </button>
-                  <button onClick={() => setResumeOffer(null)} className="px-3 py-2.5 text-xs text-text-muted hover:text-foreground underline">Ahora no</button>
+                  <button onClick={() => setResumeOffer(null)} className="px-3 py-2.5 text-xs text-text-muted hover:text-foreground underline">{t('Ahora no')}</button>
                 </div>
               </div>
             )}
@@ -910,7 +915,7 @@ export default function ChatWidget() {
                 <>
                   <button type="button" onClick={() => photoRef.current?.click()} disabled={photoBusy}
                     className="px-2.5 py-2 border border-card-border rounded-lg text-muted-foreground hover:text-foreground disabled:opacity-50"
-                    aria-label="Enviar una foto" title="Enviar una foto (de tu moto, la pieza…)">
+                    aria-label={t('Enviar una foto')} title={t('Enviar una foto (de tu moto, la pieza…)')}>
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" />
                     </svg>
@@ -930,23 +935,23 @@ export default function ChatWidget() {
                     sendLiveTyping();
                   }
                 }}
-                placeholder={photoBusy ? 'Enviando foto…' : liveActive ? 'Escribe al asesor…' : 'Escribe tu pregunta…'}
+                placeholder={photoBusy ? t('Enviando foto…') : liveActive ? t('Escribe al asesor…') : t('Escribe tu pregunta…')}
                 disabled={streaming}
                 className="flex-1 px-3 py-2 text-sm bg-background border border-card-border rounded-lg focus:outline-none focus:border-accent disabled:opacity-50"
                 maxLength={500}
-                aria-label="Mensaje"
+                aria-label={t('Mensaje')}
               />
               <button
                 type="submit"
                 disabled={streaming || !input.trim()}
                 className="px-3 py-2 bg-accent text-accent-foreground rounded-lg text-xs font-mono uppercase font-bold disabled:opacity-50"
-                aria-label="Enviar"
+                aria-label={t('Enviar')}
               >
-                Enviar
+                {t('Enviar')}
               </button>
             </div>
             <p className="text-[9px] text-muted-foreground mt-1.5 text-center">
-              {liveActive ? 'Hablas con una persona del equipo de Escapes y Más.' : 'Solo responde sobre catálogo, pedidos y soporte web. Guardamos la conversación para mejorar el servicio.'}
+              {liveActive ? t('Hablas con una persona del equipo de Escapes y Más.') : t('Solo responde sobre catálogo, pedidos y soporte web. Guardamos la conversación para mejorar el servicio.')}
             </p>
           </form>}
         </div>
@@ -955,16 +960,16 @@ export default function ChatWidget() {
         <div
           className="fixed inset-0 z-[70] bg-black/85 flex items-center justify-center p-4"
           role="dialog"
-          aria-label="Imagen ampliada"
+          aria-label={t('Imagen ampliada')}
           onClick={() => setImageView(null)}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={imageView} alt="Imagen ampliada" className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl" onClick={(e) => e.stopPropagation()} />
+          <img src={imageView} alt={t('Imagen ampliada')} className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl" onClick={(e) => e.stopPropagation()} />
           <button
             type="button"
             onClick={() => setImageView(null)}
             className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/60 text-white text-xl flex items-center justify-center"
-            aria-label="Cerrar"
+            aria-label={t('Cerrar')}
           >
             ✕
           </button>
