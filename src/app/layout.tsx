@@ -14,6 +14,7 @@ import StagingBadge from "../components/StagingBadge";
 import TikTokPixel from "../components/TikTokPixel";
 import VisitorTracker from "../components/VisitorTracker";
 import { GtmScript, GtmNoScript } from "../lib/analytics";
+import { IdiomaProvider } from '../lib/i18n';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://escapesymas.com'),
@@ -91,18 +92,20 @@ export default function RootLayout({
         >
           Saltar al contenido principal
         </a>
-        <AuthProvider>
-          <ToastProvider>
-            <CartProvider>
-              <div className="flex-1 flex flex-col">
-                {children}
-              </div>
-              <Footer />
-              <CookieBanner />
-              <ChatWidget />
-            </CartProvider>
-          </ToastProvider>
-        </AuthProvider>
+        <IdiomaProvider>
+          <AuthProvider>
+            <ToastProvider>
+              <CartProvider>
+                <div className="flex-1 flex flex-col">
+                  {children}
+                </div>
+                <Footer />
+                <CookieBanner />
+                <ChatWidget />
+              </CartProvider>
+            </ToastProvider>
+          </AuthProvider>
+        </IdiomaProvider>
       </body>
     </html>
   );

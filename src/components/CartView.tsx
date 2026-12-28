@@ -21,6 +21,7 @@ import { getStripeKey } from '../lib/stripeKey';
 import OrderSuccessView from './OrderSuccessView';
 import EmptyCartView from './EmptyCartView';
 import KlarnaPlazos from './KlarnaPlazos';
+import { useIdioma, type Valores } from '../lib/i18n';
 
 // Audit 2026-08-15, finding #41: hardcoded pk_live_ was committed.
 // Fix: NEVER bake a real publishable key into the bundle. The key MUST come
@@ -66,10 +67,25 @@ interface ProposalItem {
   quantity: number;
 }
 
+// Texto del aviso de carrito recuperado/reabierto (se traduce al pintarlo, según el idioma).
+function textoRecuperacion(m: { reabierto: boolean; n: number; cupon?: string }, t: (texto: string, valores?: Valores) => string) {
+  const base = m.reabierto
+    ? (m.n === 1
+      ? t('Carrito reabierto · 1 producto añadido. Esta vez te avisaremos si no completas el pago.')
+      : t('Carrito reabierto · {n} productos añadidos. Esta vez te avisaremos si no completas el pago.', { n: m.n }))
+    : (m.n === 1
+      ? t('Carrito recuperado · 1 producto añadido.')
+      : t('Carrito recuperado · {n} productos añadidos.', { n: m.n }));
+  return m.cupon ? `${base} ${t('Hemos aplicado tu cupón {cupon}.', { cupon: m.cupon })}` : base;
+}
+
 export default function CartView({ onContinueShopping, initialStep = 'cart' }: CartViewProps) {
   const cartCtx = useCart();
   const { addToCart, isInitialized, isSynced, cartEmail, setCartEmail } = cartCtx;
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+  // Idioma de la tienda: los textos visibles pasan por t(); pedidos, precios y analítica no cambian.
+  const { idioma, t } = useIdioma();
+  const locale = idioma === 'pt' ? 'pt-PT' : 'es-ES';
 
   // Pedido preparado por un asesor en el chat. «Solo este pedido»: se paga
   // aparte con sus productos y el carrito del cliente no se toca. «Añadirlo a mi
@@ -91,7 +107,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
   // El estado sirve para pintar; la ref, para los efectos (sin depender del render).
   // La ref se calcula ya; el estado empieza en false como en el servidor y se
   // activa antes del primer pintado: si no, el HTML del servidor («carrito
-  // vacío») no coincidía con el del navegador («Cargando tu pedido…») y React
+  // vacío») no coincidía con el del navegador («{t('Cargando tu pedido…')}») y React
   // daba el error #418 y volvía a pintar la página entera.
   const [linkPending, setLinkPending] = useState(false);
   const linkPendingRef = useRef<boolean | null>(null);
@@ -112,7 +128,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
   const [promoError, setPromoError] = useState<string | null>(null);
   const [promoRequiresAuth, setPromoRequiresAuth] = useState(false);
   const [promoSuccessMsg, setPromoSuccessMsg] = useState<string | null>(null);
-  const [recoveryMessage, setRecoveryMessage] = useState<string | null>(null);
+  const [recoveryMessage, setRecoveryMessage] = useState<{ reabierto: boolean; n: number; cupon?: string } | null>(null);
   const [recoveryError, setRecoveryError] = useState<string | null>(null);
 
   // Cross-selling / Recommendations
@@ -162,6 +178,13 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
     city: user?.billing?.city || '',
     postcode: user?.billing?.postcode || '',
   });
+
+  // En portugués, el país por defecto del envío es Portugal, si aún no hay código postal.
+  // Depende solo del idioma: no pisa un código postal que ya haya escrito el cliente.
+  useEffect(() => {
+    if (idioma !== 'pt') return;
+    setShippingData((prev) => (prev.postcode ? prev : { ...prev, country: 'PT' }));
+  }, [idioma]);
 
   // Stripe payment state
   const initialStripeKey = getStripeKey();
@@ -262,15 +285,13 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
           } as unknown as CartProductArg, Math.max(1, parseInt(it.quantity) || 1));
         }
         sessionStorage.setItem(`recovered_${recoverToken}`, '1');
-        setRecoveryMessage(data.already_recovered
-          ? `Carrito reabierto · ${data.cart.length} producto${data.cart.length === 1 ? '' : 's'} añadidos. Esta vez te avisaremos si no completas el pago.`
-          : `Carrito recuperado · ${data.cart.length} producto${data.cart.length === 1 ? '' : 's'} añadidos.`);
+        setRecoveryMessage({ reabierto: !!data.already_recovered, n: data.cart.length });
         // Recordatorios con descuento: el correo trae un cupón de un solo uso
         // que se aplica aquí sin que el cliente tenga que escribirlo.
         if (typeof data.coupon_code === 'string' && data.coupon_code) {
           setPromoCodeInput(data.coupon_code);
           applyPromoCode(data.coupon_code);
-          setRecoveryMessage(prev => `${prev} Hemos aplicado tu cupón ${data.coupon_code}.`);
+          setRecoveryMessage((prev) => (prev ? { ...prev, cupon: data.coupon_code } : prev));
         }
         url.searchParams.delete('recover');
         window.history.replaceState({}, '', url.toString());
@@ -589,7 +610,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
   useEffect(() => {
     if (cart.length === 0) return;
     const ctrl = new AbortController();
-    const t = setTimeout(async () => {
+    const retardo = setTimeout(async () => {
       try {
         const res = await apiRequest('/cart/quote', {
           method: 'POST',
@@ -612,7 +633,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
         }
       } catch { /* se queda el cálculo local */ }
     }, 300);
-    return () => { clearTimeout(t); ctrl.abort(); };
+    return () => { clearTimeout(retardo); ctrl.abort(); };
   }, [quoteKey]);
   const quote = serverQuote && serverQuote.key === quoteKey ? serverQuote : null;
   // Destino no admitido: primero lo que se ve en el formulario (CP de Canarias, Ceuta…) y, si no, lo que diga el servidor.
@@ -632,7 +653,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
   const itemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   const formatPrice = (amount: number) => {
-    return new Intl.NumberFormat('es-ES', {
+    return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: 'EUR',
     }).format(amount);
@@ -813,11 +834,11 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
       <div className="min-h-[50vh] flex flex-col items-center justify-center text-center px-4 gap-3">
         {recoveryError ? (
           <>
-            <p className="text-foreground font-bold">{recoveryError}</p>
-            <p className="text-sm text-muted-foreground">Escríbenos por el chat o a info@escapesymas.com y te lo preparamos de nuevo.</p>
+            <p className="text-foreground font-bold">{t(recoveryError)}</p>
+            <p className="text-sm text-muted-foreground">{t('Escríbenos por el chat o a info@escapesymas.com y te lo preparamos de nuevo.')}</p>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground animate-pulse">Cargando tu pedido…</p>
+          <p className="text-sm text-muted-foreground animate-pulse">{t('Cargando tu pedido…')}</p>
         )}
       </div>
     );
@@ -841,16 +862,16 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
         <div className="max-w-2xl mx-auto mb-4 bg-accent/10 border border-accent/40 rounded p-3 flex items-start gap-3 text-sm">
           <ShoppingBag className="w-5 h-5 text-accent shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="font-bold text-foreground">Pedido preparado por {proposalAgent}</p>
+            <p className="font-bold text-foreground">{t('Pedido preparado por {agente}', { agente: proposalAgent })}</p>
             <p className="text-xs text-text-muted mt-0.5">
               {proposalCart
-                ? 'Lo pagas aparte: los productos de tu carrito siguen guardados para otra compra.'
-                : 'Lo hemos añadido a tu carrito: pagarás todo junto.'}
+                ? t('Lo pagas aparte: los productos de tu carrito siguen guardados para otra compra.')
+                : t('Lo hemos añadido a tu carrito: pagarás todo junto.')}
             </p>
           </div>
           {proposalCart && (
             <button type="button" onClick={exitProposal} className="text-[10px] font-mono uppercase text-text-muted hover:text-foreground whitespace-nowrap">
-              Ver mi carrito
+              {t('Ver mi carrito')}
             </button>
           )}
         </div>
@@ -859,9 +880,9 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overlay-in">
           <div className="bg-card border border-card-border rounded-lg max-w-md w-full p-6 space-y-4 shadow-2xl modal-in">
             <div>
-              <p className="font-mono font-bold uppercase text-foreground">Pedido preparado por {proposalChoice.agentName}</p>
+              <p className="font-mono font-bold uppercase text-foreground">{t('Pedido preparado por {agente}', { agente: proposalChoice.agentName })}</p>
               <p className="text-sm text-text-muted mt-1">
-                Ya tienes {cartCtx.cart.reduce((n, i) => n + i.quantity, 0)} producto{cartCtx.cart.reduce((n, i) => n + i.quantity, 0) === 1 ? '' : 's'} en tu carrito. ¿Cómo quieres hacer este pedido?
+                {(() => { const n = cartCtx.cart.reduce((acc, i) => acc + i.quantity, 0); return t(n === 1 ? 'Ya tienes {n} producto en tu carrito. ¿Cómo quieres hacer este pedido?' : 'Ya tienes {n} productos en tu carrito. ¿Cómo quieres hacer este pedido?', { n }); })()}
               </p>
             </div>
             <ul className="text-xs text-foreground space-y-1 bg-background border border-card-border rounded p-3">
@@ -870,14 +891,14 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
             <button type="button"
               onClick={() => startProposal(proposalChoice.token, proposalChoice.agentName, proposalChoice.items, 'solo')}
               className="w-full py-3 rounded bg-accent text-accent-foreground font-mono font-bold uppercase text-xs">
-              Pagar solo este pedido
-              <span className="block normal-case font-sans font-normal text-[11px] opacity-80">Tu carrito se queda como está</span>
+              {t('Pagar solo este pedido')}
+              <span className="block normal-case font-sans font-normal text-[11px] opacity-80">{t('Tu carrito se queda como está')}</span>
             </button>
             <button type="button"
               onClick={() => startProposal(proposalChoice.token, proposalChoice.agentName, proposalChoice.items, 'merge')}
               className="w-full py-3 rounded border border-card-border text-foreground font-mono font-bold uppercase text-xs hover:border-accent">
-              Añadirlo a mi carrito
-              <span className="block normal-case font-sans font-normal text-[11px] text-text-muted">Pagas todo junto en un solo pedido</span>
+              {t('Añadirlo a mi carrito')}
+              <span className="block normal-case font-sans font-normal text-[11px] text-text-muted">{t('Pagas todo junto en un solo pedido')}</span>
             </button>
           </div>
         </div>
@@ -889,15 +910,15 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
             onClick={() => { trackUmami('checkout_back'); setIsCheckingOut(false); }}
             className="text-text-muted hover:text-foreground text-xs font-mono font-bold uppercase tracking-widest transition-colors flex items-center gap-2 mb-6 cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" /> Volver al Carrito
+            <ArrowLeft className="w-4 h-4" /> {t('Volver al Carrito')}
           </button>
 
-          <h2 className="text-2xl font-mono font-bold uppercase text-foreground mb-6 italic">Detalles de Facturación y Envío</h2>
+          <h2 className="text-2xl font-mono font-bold uppercase text-foreground mb-6 italic">{t('Detalles de Facturación y Envío')}</h2>
 
           {/* Selector de Direcciones Guardadas */}
           {user && Array.isArray(user.billing?.addresses) && user.billing.addresses.length > 0 && (
             <div className="mb-6 font-sans">
-              <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-2">Dirección de Envío y Facturación</label>
+              <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-2">{t('Dirección de Envío y Facturación')}</label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                 {(user.billing.addresses as SavedAddress[]).map((addr) => (
                   <button
@@ -926,7 +947,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                     <div className="flex justify-between items-center mb-1">
                       <span className="font-bold text-foreground font-mono text-xs">{addr.alias}</span>
                       <span className="text-[8px] font-mono font-bold px-1.5 py-0.5 rounded bg-tag text-tag-text uppercase border border-tag-border/40">
-                        {addr.type === 'envio' ? 'Envío' : 'Fiscal'}
+                        {addr.type === 'envio' ? t('Envío') : t('Fiscal')}
                       </span>
                     </div>
                     <p className="text-text-muted text-xs leading-tight truncate w-full">{addr.address_1}</p>
@@ -955,8 +976,8 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                       : 'border-card-border bg-background hover:bg-card-border/25'
                   }`}
                 >
-                  <span className="font-bold text-foreground font-mono text-xs">+ Otra Dirección</span>
-                  <span className="text-[9px] text-text-muted mt-1 font-mono">Rellenar datos a mano</span>
+                  <span className="font-bold text-foreground font-mono text-xs">{t('+ Otra Dirección')}</span>
+                  <span className="text-[9px] text-text-muted mt-1 font-mono">{t('Rellenar datos a mano')}</span>
                 </button>
               </div>
             </div>
@@ -971,58 +992,58 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                 className="w-4 h-4 accent-accent"
               />
               <span className="font-sans">
-                ¿La dirección de facturación es diferente a la de envío? <span className="text-text-muted">(empresas, autónomos)</span>
+                {t('¿La dirección de facturación es diferente a la de envío?')} <span className="text-text-muted">{t('(empresas, autónomos)')}</span>
               </span>
             </label>
 
             {billingDifferent && (
               <div className="bg-card border border-card-border rounded-md p-4 space-y-4">
-                <h3 className="font-mono font-bold text-sm uppercase tracking-wide text-foreground">Datos de facturación</h3>
+                <h3 className="font-mono font-bold text-sm uppercase tracking-wide text-foreground">{t('Datos de facturación')}</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">Empresa / Razón social</label>
+                    <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">{t('Empresa / Razón social')}</label>
                     <input
                       type="text"
                       value={billingData.companyName}
                       onChange={(e) => setBillingData({ ...billingData, companyName: e.target.value })}
-                      placeholder="Ej. Mi Moto S.L."
+                      placeholder={t('Ej. Mi Moto S.L.')}
                       className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">NIF / CIF</label>
+                    <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">{t('NIF / CIF')}</label>
                     <input
                       type="text"
                       value={billingData.nif}
                       onChange={(e) => setBillingData({ ...billingData, nif: e.target.value })}
-                      placeholder="Ej. B12345678"
+                      placeholder={t('Ej. B12345678')}
                       className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">Dirección de facturación</label>
+                  <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">{t('Dirección de facturación')}</label>
                   <input
                     type="text"
                     value={billingData.address1}
                     onChange={(e) => setBillingData({ ...billingData, address1: e.target.value })}
-                    placeholder="Calle, número, piso..."
+                    placeholder={t('Calle, número, piso...')}
                     className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">Ciudad</label>
+                    <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">{t('Ciudad')}</label>
                     <input
                       type="text"
                       value={billingData.city}
                       onChange={(e) => setBillingData({ ...billingData, city: e.target.value })}
-                      placeholder="Ej. Madrid"
+                      placeholder={t('Ej. Madrid')}
                       className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">Código postal</label>
+                    <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">{t('Código postal')}</label>
                     <input
                       type="text"
                       value={billingData.postcode}
@@ -1037,67 +1058,67 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">Nombre</label>
+                <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">{t('Nombre')}</label>
                 <input
                   type="text"
                   required
                   value={shippingData.firstName}
                   onChange={(e) => setShippingData({ ...shippingData, firstName: e.target.value })}
-                  placeholder="Ej. Juan"
+                  placeholder={t('Ej. Juan')}
                   className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">Apellidos</label>
+                <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">{t('Apellidos')}</label>
                 <input
                   type="text"
                   required
                   value={shippingData.lastName}
                   onChange={(e) => setShippingData({ ...shippingData, lastName: e.target.value })}
-                  placeholder="Ej. García"
+                  placeholder={t('Ej. García')}
                   className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">Dirección de Envío</label>
+              <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">{t('Dirección de Envío')}</label>
               <input
                 type="text"
                 required
                 value={shippingData.address1}
                 onChange={(e) => setShippingData({ ...shippingData, address1: e.target.value })}
-                placeholder="Calle, número, piso, puerta..."
+                placeholder={t('Calle, número, piso, puerta...')}
                 className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
               />
             </div>
 
             <div>
-              <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">País</label>
+              <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">{t('País')}</label>
               <select
                 value={shippingData.country}
                 onChange={(e) => setShippingData({ ...shippingData, country: e.target.value as PaisEnvio })}
                 className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground focus:outline-none focus:border-accent"
               >
-                <option value="ES">España</option>
-                <option value="PT">Portugal</option>
+                <option value="ES">{t('España')}</option>
+                <option value="PT">{t('Portugal')}</option>
               </select>
             </div>
 
             <div className="grid grid-cols-3 gap-4">
               <div className="col-span-2">
-                <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">Ciudad</label>
+                <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">{t('Ciudad')}</label>
                 <input
                   type="text"
                   required
                   value={shippingData.city}
                   onChange={(e) => setShippingData({ ...shippingData, city: e.target.value })}
-                  placeholder="Ej. Madrid"
+                  placeholder={t('Ej. Madrid')}
                   className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">C.P.</label>
+                <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">{t('C.P.')}</label>
                 <input
                   type="text"
                   required
@@ -1105,34 +1126,34 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   autoComplete="postal-code"
                   value={shippingData.postcode}
                   onChange={(e) => setShippingData({ ...shippingData, postcode: e.target.value.trim() })}
-                  placeholder={shippingData.country === 'PT' ? 'Ej. 1000-001' : 'Ej. 28001'}
+                  placeholder={shippingData.country === 'PT' ? t('Ej. 1000-001') : t('Ej. 28001')}
                   className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                 />
               </div>
             </div>
             {destinoError && (
-              <p role="alert" className="text-red-500 text-xs font-mono font-bold">{destinoError}</p>
+              <p role="alert" className="text-red-500 text-xs font-mono font-bold">{t(destinoError)}</p>
             )}
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">Teléfono</label>
+                <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">{t('Teléfono')}</label>
                 <input
                   type="text"
                   required
                   value={shippingData.phone}
                   onChange={(e) => setShippingData({ ...shippingData, phone: e.target.value })}
-                  placeholder={shippingData.country === 'PT' ? 'Ej. 912345678' : 'Ej. 600123456'}
+                  placeholder={shippingData.country === 'PT' ? t('Ej. 912345678') : t('Ej. 600123456')}
                   className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">NIF / CIF (Factura)</label>
+                <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">{t('NIF / CIF (Factura)')}</label>
                 <input
                   type="text"
                   value={shippingData.nif}
                   onChange={(e) => setShippingData({ ...shippingData, nif: e.target.value })}
-                  placeholder="Ej. 12345678Z"
+                  placeholder={t('Ej. 12345678Z')}
                   className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                 />
               </div>
@@ -1141,7 +1162,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
             {!user && (
               <div className="mt-4">
                 <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">
-                  Email (para la confirmación del pedido)
+                  {t('Email (para la confirmación del pedido)')}
                 </label>
                 <input
                   type="email"
@@ -1155,27 +1176,27 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
             )}
 
             <div className="border-t border-card-border pt-4 mt-6">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-foreground mb-4">Resumen de Pago</h3>
+              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-foreground mb-4">{t('Resumen de Pago')}</h3>
               <div className="bg-background border border-card-border rounded p-4 text-xs font-mono text-text-muted space-y-2">
                 <div className="flex justify-between">
-                  <span>Subtotal{taxExempt ? ' (sin IVA)' : ''}:</span>
+                  <span>{t('Subtotal')}{taxExempt ? ` (${t('sin IVA')})` : ''}:</span>
                   <span className="text-foreground">{formatPrice(shownSubtotal)}</span>
                 </div>
                 {discountAmount > 0 && (
                   <div className="flex justify-between text-accent-text">
-                    <span>Descuentos acumulados:</span>
+                    <span>{t('Descuentos acumulados:')}</span>
                     <span>-{formatPrice(discountAmount)}</span>
                   </div>
                 )}
                 {quote?.discountCapped && (
                   <p className="text-[10px] leading-snug text-text-muted">
-                    Descuento limitado: algunos productos ya tienen el precio al mínimo y no admiten más rebaja.
+                    {t('Descuento limitado: algunos productos ya tienen el precio al mínimo y no admiten más rebaja.')}
                   </p>
                 )}
                 <div className="flex justify-between">
-                  <span>Gastos de Envío:</span>
+                  <span>{t('Gastos de Envío:')}</span>
                   <span className="text-foreground">
-                    {isEstimatingShipping ? 'Calculando...' : (shippingCost === 0 ? 'GRATIS' : formatPrice(shippingCost))}
+                    {isEstimatingShipping ? t('Calculando...') : (shippingCost === 0 ? t('GRATIS') : formatPrice(shippingCost))}
                   </span>
                 </div>
                 {taxExempt && (
@@ -1185,12 +1206,12 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   </div>
                 )}
                 <div className="flex justify-between border-t border-card-border pt-2 text-sm font-bold text-foreground">
-                  <span>Total a Pagar{taxExempt ? '' : ' (IVA inc.)'}:</span>
+                  <span>{t('Total a Pagar')}{taxExempt ? '' : ` (${t('IVA inc.')})`}:</span>
                   <span className="text-accent-text">{formatPrice(total)}</span>
                 </div>
                 {taxExempt && (
                   <p className="text-[10px] leading-snug">
-                    Envío fuera del territorio del IVA: el IGIC / IPSI y los gastos de despacho de aduana corren a cargo del destinatario.
+                    {t('Envío fuera del territorio del IVA: el IGIC / IPSI y los gastos de despacho de aduana corren a cargo del destinatario.')}
                   </p>
                 )}
                 <KlarnaPlazos amount={total} pedido variant="resumen" className="mt-2 pt-2 border-t border-card-border/60" />
@@ -1199,12 +1220,12 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
 
             {destinoError && (
               <p role="alert" className="text-red-500 text-xs font-mono font-bold mt-2 flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5" /> {destinoError}
+                <AlertCircle className="w-3.5 h-3.5" /> {t(destinoError)}
               </p>
             )}
             {orderError && (
               <p className="text-red-500 text-xs font-mono font-bold mt-2 flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5" /> {orderError}
+                <AlertCircle className="w-3.5 h-3.5" /> {t(orderError)}
               </p>
             )}
             {stockIssues && stockIssues.length > 0 && (
@@ -1213,7 +1234,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   <div key={s.id} className="flex items-center justify-between gap-3">
                     <p className="text-xs font-mono text-foreground flex-1">
                       {s.title}
-                      {s.available > 0 ? ` — solo quedan ${s.available}` : ' — sin stock'}
+                      {s.available > 0 ? ` — ${t('solo quedan {n}', { n: s.available })}` : ` — ${t('sin stock')}`}
                     </p>
                     {s.available > 0 ? (
                       <button
@@ -1225,7 +1246,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                         }}
                         className="shrink-0 border border-accent text-accent-text hover:bg-accent hover:text-slate-950 transition-colors px-2 py-1 rounded text-[10px] font-mono font-bold uppercase cursor-pointer"
                       >
-                        Dejar {s.available}
+                        {t('Dejar {n}', { n: s.available })}
                       </button>
                     ) : (
                       <button
@@ -1237,7 +1258,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                         }}
                         className="shrink-0 border border-red-500/50 text-red-500 hover:bg-red-500 hover:text-white transition-colors px-2 py-1 rounded text-[10px] font-mono font-bold uppercase cursor-pointer"
                       >
-                        Quitar
+                        {t('Quitar')}
                       </button>
                     )}
                   </div>
@@ -1246,7 +1267,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
             )}
             {!orderError && quote?.belowMinimum && (
               <p className="text-amber-600 text-xs font-mono font-bold mt-2 flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5" /> {quote.minimumMessage || 'El importe mínimo para pagar es de 0,50 €.'}
+                <AlertCircle className="w-3.5 h-3.5" /> {t(quote.minimumMessage || 'El importe mínimo para pagar es de 0,50 €.')}
               </p>
             )}
 
@@ -1257,10 +1278,10 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
             >
               {isSubmittingOrder ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Procesando...
+                  <Loader2 className="w-4 h-4 animate-spin" /> {t('Procesando...')}
                 </>
               ) : (
-                <>Confirmar y Pagar {formatPrice(total)}</>
+                <>{t('Confirmar y Pagar {importe}', { importe: formatPrice(total) })}</>
               )}
             </button>
           </form>
@@ -1271,9 +1292,9 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
           <div className="flex flex-col md:flex-row justify-between items-end gap-3 mb-4">
             <div>
               <h1 className="text-3xl font-mono font-bold text-foreground uppercase italic flex items-center gap-3">
-                Carrito de Compra{' '}
+                {t('Carrito de Compra')}{' '}
                 <span className="text-text-muted text-sm not-italic font-normal">
-                  ({itemsCount} productos)
+                  {t('({n} productos)', { n: itemsCount })}
                 </span>
               </h1>
             </div>
@@ -1281,7 +1302,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
               onClick={onContinueShopping}
               className="text-text-muted hover:text-accent-text text-xs font-mono font-bold uppercase tracking-widest transition-colors flex items-center gap-2 mb-1 cursor-pointer"
             >
-              <ArrowLeft className="w-4 h-4" /> Seguir comprando
+              <ArrowLeft className="w-4 h-4" /> {t('Seguir comprando')}
             </button>
           </div>
 
@@ -1291,14 +1312,14 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
             <div data-testid="recovery-banner" className="bg-green-500/10 border border-green-500/30 p-4 rounded-sm mb-6 flex items-start gap-3 font-sans">
               <RotateCcw className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-green-500 font-mono font-bold text-xs uppercase tracking-wide">Carrito Recuperado</h4>
-                <p className="text-text-muted text-xs mt-1 leading-normal">{recoveryMessage}</p>
+                <h4 className="text-green-500 font-mono font-bold text-xs uppercase tracking-wide">{t('Carrito Recuperado')}</h4>
+                <p className="text-text-muted text-xs mt-1 leading-normal">{textoRecuperacion(recoveryMessage, t)}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setRecoveryMessage(null)}
                 className="ml-auto text-text-muted hover:text-accent-text text-xs"
-                aria-label="Cerrar mensaje"
+                aria-label={t('Cerrar mensaje')}
               >
                 ×
               </button>
@@ -1309,14 +1330,14 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
             <div data-testid="recovery-banner-error" className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-sm mb-6 flex items-start gap-3 font-sans">
               <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-amber-500 font-mono font-bold text-xs uppercase tracking-wide">No se pudo recuperar</h4>
-                <p className="text-text-muted text-xs mt-1 leading-normal">{recoveryError}</p>
+                <h4 className="text-amber-500 font-mono font-bold text-xs uppercase tracking-wide">{t('No se pudo recuperar')}</h4>
+                <p className="text-text-muted text-xs mt-1 leading-normal">{t(recoveryError)}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setRecoveryError(null)}
                 className="ml-auto text-text-muted hover:text-accent-text text-xs"
-                aria-label="Cerrar mensaje"
+                aria-label={t('Cerrar mensaje')}
               >
                 ×
               </button>
@@ -1327,8 +1348,8 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
             <div className="bg-red-500/10 border border-red-500/30 p-4 rounded-sm mb-6 flex items-start gap-3 font-sans">
               <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-red-500 font-mono font-bold text-xs uppercase tracking-wide">Error en el Pago</h4>
-                <p className="text-text-muted text-xs mt-1 leading-normal">{orderError}</p>
+                <h4 className="text-red-500 font-mono font-bold text-xs uppercase tracking-wide">{t('Error en el Pago')}</h4>
+                <p className="text-text-muted text-xs mt-1 leading-normal">{t(orderError)}</p>
               </div>
             </div>
           )}
@@ -1409,10 +1430,10 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   </div>
                   <div>
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-wider text-foreground">
-                      Garantía de 3 años
+                      {t('Garantía de 3 años')}
                     </h4>
                     <p className="text-[9px] text-text-muted leading-tight mt-0.5">
-                      Garantía legal para particulares.
+                      {t('Garantía legal para particulares.')}
                     </p>
                   </div>
                 </div>
@@ -1422,13 +1443,13 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   </div>
                   <div>
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-wider text-foreground">
-                      Entrega en {DELIVERY_ES.replace(' laborables', '')}
+                      {t('Entrega en {plazo}', { plazo: t(DELIVERY_ES.replace(' laborables', '')) })}
                     </h4>
                     <p className="text-[9px] text-text-muted leading-tight mt-0.5">
-                      Días laborables en España peninsular y Baleares; {DELIVERY_EU} a Portugal.
+                      {t('Días laborables en España peninsular y Baleares; {plazo} a Portugal.', { plazo: t(DELIVERY_EU) })}
                     </p>
                     <p className="text-[9px] text-text-muted leading-tight mt-0.5">
-                      Solo enviamos a España peninsular, Baleares y Portugal continental.
+                      {t('Solo enviamos a España peninsular, Baleares y Portugal continental.')}
                     </p>
                   </div>
                 </div>
@@ -1438,10 +1459,10 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   </div>
                   <div>
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-wider text-foreground">
-                      Devolución 14 días
+                      {t('Devolución 14 días')}
                     </h4>
                     <p className="text-[9px] text-text-muted leading-tight mt-0.5">
-                      Sin preguntas. Reembolso íntegro.
+                      {t('Sin preguntas. Reembolso íntegro.')}
                     </p>
                   </div>
                 </div>
@@ -1451,10 +1472,10 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   </div>
                   <div>
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-wider text-foreground">
-                      Pago seguro SSL
+                      {t('Pago seguro SSL')}
                     </h4>
                     <p className="text-[9px] text-text-muted leading-tight mt-0.5">
-                      Cifrado 256-bit vía Stripe.
+                      {t('Cifrado 256-bit vía Stripe.')}
                     </p>
                   </div>
                 </div>
@@ -1465,7 +1486,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
               {!user && (
                 <div className="bg-card border border-card-border rounded p-4">
                   <label className="block text-[10px] font-mono font-bold text-text-muted uppercase mb-1">
-                    Tu correo
+                    {t('Tu correo')}
                   </label>
                   <input
                     type="email"
@@ -1478,7 +1499,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                     className="w-full bg-background border border-card-border rounded px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:border-accent"
                   />
                   <p className="text-[10px] font-mono text-text-muted mt-2 leading-snug">
-                    Te guardamos el carrito y te escribimos si vuelve a haber stock. Además te enviamos el 5 % de bienvenida (código BIENVENIDA5).
+                    {t('Te guardamos el carrito y te escribimos si vuelve a haber stock. Además te enviamos el 5 % de bienvenida (código BIENVENIDA5).')}
                   </p>
                 </div>
               )}
@@ -1488,12 +1509,12 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
             <div className="lg:col-span-1">
               <div className="bg-card border border-card-border p-6 rounded sticky top-[calc(var(--header-h)_+_1rem)] shadow-md">
                 <h3 className="text-foreground font-mono font-bold uppercase mb-6 tracking-wider text-base italic">
-                  Resumen
+                  {t('Resumen')}
                 </h3>
 
                 <div className="space-y-4 mb-6">
                   <div className="flex justify-between text-text-muted text-xs font-bold uppercase tracking-wider">
-                    <span>Subtotal</span>
+                    <span>{t('Subtotal')}</span>
                     <span className="text-foreground font-mono">{formatPrice(shownSubtotal)}</span>
                   </div>
 
@@ -1501,32 +1522,32 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   {quote ? (
                     discountAmount > 0 && (
                       <div className="flex justify-between text-accent-text text-xs font-bold uppercase">
-                        <span>Descuento {currentTier.discount > 0 ? currentTier.label : ''}{appliedPromo ? `${currentTier.discount > 0 ? ' + ' : ''}cupón` : ''}</span>
+                        <span>{t('Descuento')} {currentTier.discount > 0 ? currentTier.label : ''}{appliedPromo ? ` ${currentTier.discount > 0 ? '+ ' : ''}${t('cupón')}` : ''}</span>
                         <span className="font-mono">-{formatPrice(discountAmount)}</span>
                       </div>
                     )
                   ) : tierDiscount > 0 && (
                     <div className="flex justify-between text-accent-text text-xs font-bold uppercase">
-                      <span>Descuento {currentTier.label}</span>
+                      <span>{t('Descuento')} {currentTier.label}</span>
                       <span className="font-mono">-{formatPrice(tierDiscount)}</span>
                     </div>
                   )}
 
                   {quote?.discountCapped && (
                     <p className="text-[10px] leading-snug text-text-muted normal-case">
-                      Descuento limitado: algunos productos ya tienen el precio al mínimo y no admiten más rebaja.
+                      {t('Descuento limitado: algunos productos ya tienen el precio al mínimo y no admiten más rebaja.')}
                     </p>
                   )}
 
                   {!quote && promoDiscount > 0 && (
                     <div className="flex justify-between text-emerald-500 text-xs font-bold uppercase">
-                      <span>Cupón {appliedPromo}</span>
+                      <span>{t('Cupón {codigo}', { codigo: appliedPromo ?? '' })}</span>
                       <span className="font-mono">-{formatPrice(promoDiscount)}</span>
                     </div>
                   )}
 
                   <div className="flex justify-between text-text-muted text-xs font-bold uppercase tracking-wider items-center gap-2">
-                    <span>Envío</span>
+                    <span>{t('Envío')}</span>
                     <span
                       className={
                         isFreeShipping
@@ -1534,28 +1555,28 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                           : 'text-foreground font-mono'
                       }
                     >
-                      {isFreeShipping ? 'GRATIS' : formatPrice(shippingCost)}
+                      {isFreeShipping ? t('GRATIS') : formatPrice(shippingCost)}
                     </span>
                   </div>
                   {!isFreeShipping && (
                     <p className="text-[10px] leading-snug text-text-muted normal-case -mt-1">
-                      Envío gratis a partir de {formatPrice(FREE_SHIPPING_MIN)}.
+                      {t('Envío gratis a partir de {importe}.', { importe: formatPrice(FREE_SHIPPING_MIN) })}
                     </p>
                   )}
 
                   {/* Promo Code Section */}
                   <div className="border-t border-card-border pt-4 mt-2">
                     <span className="text-foreground font-mono font-bold text-[10px] uppercase tracking-wide block mb-2">
-                      ¿Tienes un cupón de descuento?
+                      {t('¿Tienes un cupón de descuento?')}
                     </span>
                     {appliedPromo ? (
                       <div className="bg-emerald-500/10 border border-emerald-500/30 rounded p-3 flex items-center justify-between">
                         <div>
                           <span className="text-emerald-500 font-mono font-bold text-xs block uppercase">
-                            Cupón {appliedPromo}
+                            {t('Cupón {codigo}', { codigo: appliedPromo })}
                           </span>
                           <span className="text-text-muted text-[10px]">
-                            {promoType === 'percent' ? `${promoValue}% de descuento adicional` : promoType === 'free_shipping' ? 'Envío Gratuito' : `${formatPrice(promoValue / 100)} de descuento`}
+                            {promoType === 'percent' ? t('{n}% de descuento adicional', { n: promoValue }) : promoType === 'free_shipping' ? t('Envío Gratuito') : t('{importe} de descuento', { importe: formatPrice(promoValue / 100) })}
                           </span>
                           {quote?.promo && quote.promo.code === appliedPromo && !quote.promo.valid && (
                             <span className="text-amber-600 text-[10px] font-mono font-semibold block mt-1">
@@ -1573,7 +1594,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                           onClick={removePromoCode}
                           className="text-red-500 hover:text-red-400 font-bold uppercase text-[10px] tracking-wide cursor-pointer"
                         >
-                          Quitar
+                          {t('Quitar')}
                         </button>
                       </div>
                     ) : (
@@ -1581,7 +1602,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                         <div className="flex gap-2">
                           <input
                             type="text"
-                            placeholder="Introduce tu cupón"
+                            placeholder={t('Introduce tu cupón')}
                             value={promoCodeInput}
                             onChange={(e) => {
                               setPromoCodeInput(e.target.value);
@@ -1595,13 +1616,13 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                             onClick={() => applyPromoCode(promoCodeInput)}
                             className="bg-accent text-slate-950 font-mono font-bold uppercase py-2 px-4 rounded text-xs transition-colors hover:bg-accent-hover cursor-pointer"
                           >
-                            Aplicar
+                            {t('Aplicar')}
                           </button>
                         </div>
                         {promoError && (
                           <div className="mt-1.5 space-y-1">
                             <p className="text-red-500 text-[10px] font-mono font-semibold flex items-center gap-1">
-                              <AlertCircle className="w-3 h-3 shrink-0" /> {promoError}
+                              <AlertCircle className="w-3 h-3 shrink-0" /> {t(promoError)}
                             </p>
                             {promoRequiresAuth && (
                               <Link
@@ -1609,7 +1630,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                                 className="inline-flex items-center gap-1 text-[11px] font-mono text-accent font-bold hover:underline mt-1"
                               >
                                 <Gift className="w-3.5 h-3.5" />
-                                <span>Crear cuenta gratis para aplicar 5% DTO →</span>
+                                <span>{t('Crear cuenta gratis para aplicar 5% DTO →')}</span>
                               </Link>
                             )}
                           </div>
@@ -1618,10 +1639,10 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                           <div className="mt-2.5 p-2.5 rounded bg-accent/10 border border-accent/30 flex items-center justify-between gap-2 text-[10px] font-mono">
                             <div className="flex items-center gap-1.5 text-foreground min-w-0">
                               <Gift className="w-3.5 h-3.5 text-accent shrink-0" />
-                              <span className="truncate">¿Primera compra? Usa <strong>BIENVENIDA5</strong> al registrarte.</span>
+                              <span className="truncate">{t('¿Primera compra? Usa')} <strong>BIENVENIDA5</strong> {t('al registrarte.')}</span>
                             </div>
                             <Link href="/login?tab=register&from=/checkout" className="text-accent font-bold hover:underline shrink-0">
-                              Crear cuenta →
+                              {t('Crear cuenta →')}
                             </Link>
                           </div>
                         )}
@@ -1633,14 +1654,14 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                 <div className="border-t border-dashed border-card-border pt-6 mb-6">
                   <div className="flex justify-between items-end">
                     <span className="text-text-muted font-mono font-bold uppercase text-[10px] italic">
-                      Total
+                      {t('Total')}
                     </span>
                     <div className="text-right">
                       <span className="text-3xl font-mono font-bold text-foreground block leading-none">
                         {formatPrice(total)}
                       </span>
                       <span className="text-text-muted text-[8px] uppercase tracking-widest font-bold mt-1.5 block">
-                        {isFreeShipping ? 'IVA Incluido · Envío gratis' : 'IVA Incluido · Envío incluido'}
+                        {isFreeShipping ? t('IVA Incluido · Envío gratis') : t('IVA Incluido · Envío incluido')}
                       </span>
                     </div>
                   </div>
@@ -1658,7 +1679,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   }}
                   className="w-full bg-accent text-slate-950 font-mono font-bold uppercase tracking-widest py-4 rounded hover:bg-accent-hover transition-colors flex items-center justify-center gap-2 cursor-pointer group"
                 >
-                  Tramitar Pedido{' '}
+                  {t('Tramitar Pedido')}{' '}
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
@@ -1678,7 +1699,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   <ShieldCheck className="w-5 h-5 text-accent" />
                 </div>
                 <div>
-                  <h3 className="font-mono font-bold text-sm uppercase tracking-wide text-foreground">Pago Seguro</h3>
+                  <h3 className="font-mono font-bold text-sm uppercase tracking-wide text-foreground">{t('Pago Seguro')}</h3>
                 </div>
               </div>
               <span className="font-mono text-xs font-bold text-accent-text bg-accent/5 px-2.5 py-1 rounded border border-accent/10">
@@ -1691,14 +1712,14 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
               <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded text-red-500 text-xs font-mono flex items-start gap-2 animate-fade-in">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold">Error en la transacción</p>
-                  <p className="text-[10px] text-red-400/90">{paymentError}</p>
+                  <p className="font-bold">{t('Error en la transacción')}</p>
+                  <p className="text-[10px] text-red-400/90">{t(paymentError)}</p>
                 </div>
               </div>
             )}
 
             {/* Stripe Elements */}
-            <Elements stripe={stripePromise} options={{ clientSecret }}>
+            <Elements stripe={stripePromise} options={{ clientSecret, locale: idioma === 'pt' ? 'pt' : 'es' }}>
               <StripePaymentForm
                 orderId={stripePaymentOrderId}
                 clientSecret={clientSecret}

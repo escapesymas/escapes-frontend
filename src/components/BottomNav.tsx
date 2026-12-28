@@ -5,6 +5,7 @@ import { ShoppingBag, Bike, Cpu, MessageSquare, User, LogIn, Library } from 'luc
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
 import { useAppearOnce } from '../lib/appearOnce';
+import { useT } from '../lib/i18n';
 
 interface BottomNavProps {
   activeTab: string;
@@ -16,10 +17,11 @@ export default function BottomNav({ activeTab, onTabChange, selectedBike }: Bott
   const appear = useAppearOnce('bottom-nav', 'widget-up');
   const { user, isAuthenticated } = useAuth();
 
+  const t = useT();
   const navItems = [
-    { id: 'shop', label: 'Tienda', icon: ShoppingBag },
-    { id: 'catalog', label: 'Catálogo', icon: Library, href: '/universales' as const },
-    { id: 'garage', label: selectedBike ? truncateForNav(selectedBike) : 'Mi Moto', icon: Bike },
+    { id: 'shop', label: t('Tienda'), icon: ShoppingBag },
+    { id: 'catalog', label: t('Catálogo'), icon: Library, href: '/universales' as const },
+    { id: 'garage', label: selectedBike ? truncateForNav(selectedBike) : t('Mi Moto'), icon: Bike },
     // { id: 'paddock', label: 'Paddock', icon: MessageSquare },
   ];
 
@@ -97,7 +99,7 @@ export default function BottomNav({ activeTab, onTabChange, selectedBike }: Bott
           <Link
             href="/perfil"
             className="flex flex-col items-center justify-center flex-1 py-1 px-2 h-full transition-all relative group"
-            aria-label="Perfil"
+            aria-label={t('Perfil')}
           >
             <div className={`relative transition-all duration-300 ${isProfileActive ? 'scale-110' : ''}`}>
               <div className={`w-7 h-7 rounded-full overflow-hidden border-2 transition-colors ${
@@ -122,7 +124,7 @@ export default function BottomNav({ activeTab, onTabChange, selectedBike }: Bott
             <span className={`text-[9px] font-mono uppercase tracking-wider transition-colors mt-0.5 ${
               isProfileActive ? 'text-accent-text font-bold' : 'text-text-muted'
             }`}>
-              Perfil
+              {t('Perfil')}
             </span>
             {isProfileActive && (
               <span className="absolute bottom-0 w-8 h-[2px] bg-accent rounded-t-full shadow-[0_-2px_4px_rgba(250,204,21,0.5)]" />
@@ -132,7 +134,7 @@ export default function BottomNav({ activeTab, onTabChange, selectedBike }: Bott
           <Link
             href="/login"
             className="flex flex-col items-center justify-center flex-1 py-1 px-2 h-full transition-all relative group"
-            aria-label="Acceder"
+            aria-label={t('Acceder')}
           >
             <div className={`p-1.5 rounded-md transition-all duration-300 ${
               isProfileActive
@@ -144,7 +146,7 @@ export default function BottomNav({ activeTab, onTabChange, selectedBike }: Bott
             <span className={`text-[9px] font-mono uppercase tracking-wider transition-colors mt-0.5 ${
               isProfileActive ? 'text-accent-text font-bold' : 'text-text-muted'
             }`}>
-              Acceder
+              {t('Acceder')}
             </span>
             {isProfileActive && (
               <span className="absolute bottom-0 w-8 h-[2px] bg-accent rounded-t-full shadow-[0_-2px_4px_rgba(250,204,21,0.5)]" />

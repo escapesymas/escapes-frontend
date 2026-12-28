@@ -1,4 +1,5 @@
 'use client';
+import { useIdioma } from '../lib/i18n';
 
 import { useState } from 'react';
 import { X, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
@@ -17,6 +18,7 @@ export default function NotifyMeModal({ isOpen, onClose, productName, productId 
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
 
+  const { t } = useIdioma();
   if (!isOpen) return null;
 
   const handleSubmit = async () => {
@@ -57,7 +59,7 @@ export default function NotifyMeModal({ isOpen, onClose, productName, productId 
         <button
           onClick={onClose}
           className="absolute top-3 right-3 p-1 rounded hover:bg-icon-box/40 transition-colors cursor-pointer text-text-muted hover:text-foreground"
-          aria-label="Cerrar"
+          aria-label={t('Cerrar')}
         >
           <X className="w-4 h-4" />
         </button>
@@ -66,9 +68,9 @@ export default function NotifyMeModal({ isOpen, onClose, productName, productId 
           <div className="p-6 flex flex-col items-center gap-4 text-center">
             <CheckCircle className="w-10 h-10 text-emerald-500" />
             <div>
-              <h3 className="font-mono text-sm font-bold uppercase text-foreground mb-1">¡Te avisaremos!</h3>
+              <h3 className="font-mono text-sm font-bold uppercase text-foreground mb-1">{t('¡Te avisaremos!')}</h3>
               <p className="text-[10px] font-mono text-text-muted">
-                Te enviaremos un correo a <strong className="text-foreground">{email}</strong> cuando este producto vuelva a estar disponible.
+                {t('Te enviaremos un correo a')} <strong className="text-foreground">{email}</strong> {t('cuando este producto vuelva a estar disponible.')}
               </p>
             </div>
             <button
@@ -80,7 +82,7 @@ export default function NotifyMeModal({ isOpen, onClose, productName, productId 
           </div>
         ) : (
           <div className="p-6">
-            <h3 className="font-mono text-sm font-bold uppercase text-foreground mb-1">Avísame cuando vuelva</h3>
+            <h3 className="font-mono text-sm font-bold uppercase text-foreground mb-1">{t('Avísame cuando vuelva')}</h3>
             <p className="text-[10px] font-mono text-text-muted mb-4 leading-relaxed">
               {productName}
             </p>
@@ -88,7 +90,7 @@ export default function NotifyMeModal({ isOpen, onClose, productName, productId 
             <div className="space-y-3">
               <div>
                 <label className="text-[9px] font-mono font-bold uppercase text-text-muted block mb-1">
-                  Correo electrónico
+                  {t('Correo electrónico')}
                 </label>
                 <input
                   type="email"
@@ -103,7 +105,7 @@ export default function NotifyMeModal({ isOpen, onClose, productName, productId 
               {error && (
                 <div className="flex items-center gap-1.5 text-red-400 text-[9px] font-mono">
                   <AlertCircle className="w-3 h-3" />
-                  {error}
+                  {t(error)}
                 </div>
               )}
 
@@ -113,9 +115,9 @@ export default function NotifyMeModal({ isOpen, onClose, productName, productId 
                 className="w-full py-2.5 bg-accent text-slate-950 rounded font-mono text-xs font-bold uppercase hover:bg-accent-hover disabled:opacity-50 disabled:pointer-events-none transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 {submitting ? (
-                  <><Loader2 className="w-4 h-4 animate-spin" /> Enviando...</>
+                  <><Loader2 className="w-4 h-4 animate-spin" /> {t('Enviando...')}</>
                 ) : (
-                  'Notificarme'
+                  t('Notificarme')
                 )}
               </button>
             </div>

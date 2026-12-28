@@ -2,6 +2,7 @@
 
 import { ProductFamily, ProductVariant } from '../types';
 import { colorSwatch } from '../lib/catalogParams';
+import { useIdioma } from '../lib/i18n';
 
 interface Props {
   family: ProductFamily;
@@ -15,6 +16,7 @@ interface Props {
  * elegido en los demás ejes.
  */
 export default function VariantSelector({ family, current, onSelect }: Props) {
+  const { t } = useIdioma();
   const axes = family.axes || {};
   const variants = family.variants || [];
   if (!Object.keys(axes).length || variants.length < 2) return null;
@@ -54,7 +56,7 @@ export default function VariantSelector({ family, current, onSelect }: Props) {
                   type="button"
                   disabled={!target}
                   aria-pressed={selected}
-                  title={!combo ? 'No disponible en esta combinación' : outOfStock ? 'Agotado' : undefined}
+                  title={!combo ? t('No disponible en esta combinación') : outOfStock ? t('Agotado') : undefined}
                   onClick={() => target && !selected && onSelect(target)}
                   className={`relative min-w-[2.5rem] px-2.5 py-1.5 text-[10px] font-mono font-bold uppercase rounded border transition-all cursor-pointer flex items-center gap-1.5 ${
                     selected

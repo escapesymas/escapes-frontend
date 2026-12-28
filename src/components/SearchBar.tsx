@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, X, Loader2 } from 'lucide-react';
 import { trackEvent as trackUmami } from '../lib/umami';
+import { useT } from '../lib/i18n';
 
 interface SearchSuggestion {
   name: string;
@@ -23,6 +24,7 @@ export default function SearchBar({
   placeholder = "Buscar por referencia, SKU o nombre...",
   initialValue = ""
 }: SearchBarProps) {
+  const t = useT();
   const [query, setQuery] = useState(initialValue);
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -139,7 +141,7 @@ export default function SearchBar({
             onFocus={() => setShowSuggestions(true)}
             onKeyDown={handleKeyDown}
             suppressHydrationWarning
-            placeholder={placeholder}
+            placeholder={t(placeholder)}
             className="w-full pl-11 pr-24 py-3 bg-transparent text-foreground text-xs md:text-sm font-sans placeholder-text-muted/60 border-0 focus:outline-none focus:ring-0"
             autoComplete="off"
           />
@@ -150,7 +152,7 @@ export default function SearchBar({
                 type="button"
                 onClick={handleClear}
                 className="p-1.5 hover:bg-icon-box/50 rounded-sm text-text-muted hover:text-foreground transition-colors cursor-pointer"
-                aria-label="Limpiar búsqueda"
+                aria-label={t('Limpiar búsqueda')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -160,7 +162,7 @@ export default function SearchBar({
               type="submit"
               className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-slate-950 font-mono font-bold text-[10px] uppercase rounded-sm transition-all cursor-pointer shadow-sm"
             >
-              Buscar
+              {t('Buscar')}
             </button>
           </div>
         </div>
@@ -198,7 +200,7 @@ export default function SearchBar({
                   </span>
                   {suggestion.category && (
                     <span className="text-[9px] text-text-muted font-mono">
-                      {suggestion.category}
+                      {suggestion.isBrand ? t('Marca') : suggestion.category}
                     </span>
                   )}
                 </div>

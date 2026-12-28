@@ -1,4 +1,5 @@
 'use client';
+import { useIdioma } from '../../lib/i18n';
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -16,6 +17,7 @@ const PAGE = 12;
  * (en lugar de una tabla de 5 columnas con scroll lateral en móvil).
  */
 export default function CompatibilityList({ rows }: Props) {
+  const { t } = useIdioma();
   const [query, setQuery] = useState('');
   const [visible, setVisible] = useState(PAGE);
 
@@ -55,12 +57,12 @@ export default function CompatibilityList({ rows }: Props) {
         type="search"
         value={query}
         onChange={(e) => { setQuery(e.target.value); setVisible(PAGE); }}
-        placeholder="Busca tu moto (marca, modelo o año)"
-        aria-label="Buscar moto compatible"
+        placeholder={t('Busca tu moto (marca, modelo o año)')}
+        aria-label={t('Buscar moto compatible')}
         className="w-full px-3 py-2 bg-select-bg border border-card-border rounded text-sm placeholder:text-text-muted text-foreground focus:outline-none focus:border-accent/60"
       />
       {groups.length === 0 ? (
-        <p className="text-xs text-text-muted py-2">Ningún vehículo coincide con la búsqueda.</p>
+        <p className="text-xs text-text-muted py-2">{t('Ningún vehículo coincide con la búsqueda.')}</p>
       ) : (
         <ul className="divide-y divide-card-border border border-card-border rounded">
           {groups.slice(0, visible).map((g) => {
@@ -89,7 +91,7 @@ export default function CompatibilityList({ rows }: Props) {
                   ) : (
                     <span>{g.model}</span>
                   )}
-                  {g.cc && <span className="text-text-muted text-xs"> · {g.cc} cc</span>}
+                  {g.cc && <span className="text-text-muted text-xs"> {t('· {cc} cc', { cc: g.cc })}</span>}
                 </span>
                 <span className="text-xs font-mono text-text-muted text-right shrink-0">{yearRange(g.years)}</span>
               </li>
@@ -103,7 +105,7 @@ export default function CompatibilityList({ rows }: Props) {
           onClick={() => setVisible((v) => v + PAGE * 2)}
           className="self-center px-4 py-2 text-xs font-mono font-bold uppercase border border-card-border rounded hover:border-accent cursor-pointer"
         >
-          Ver más ({groups.length - visible})
+          {t('Ver más ({n})', { n: groups.length - visible })}
         </button>
       )}
     </div>

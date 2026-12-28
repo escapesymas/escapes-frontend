@@ -1,4 +1,7 @@
+'use client';
+
 import { formatEuro } from '../lib/pricing';
+import { useIdioma } from '../lib/i18n';
 import KlarnaInfoLink from './KlarnaInfoLink';
 import {
   KLARNA_CARRITO,
@@ -47,6 +50,8 @@ interface KlarnaPlazosProps {
 }
 
 export default function KlarnaPlazos({ amount, pedido = false, variant = 'compacta', desde = false, className = '' }: KlarnaPlazosProps) {
+  // Idioma de la tienda: los textos de klarna.ts pasan por t(); el texto legal (KLARNA_LEGAL) no se traduce.
+  const { t } = useIdioma();
   const plazos = plazos3(amount);
   if (!plazos) return null;
 
@@ -60,21 +65,21 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
           className="text-xs font-mono font-bold uppercase tracking-wide"
           style={{ color: 'var(--klarna-ficha-titulo)' }}
         >
-          Paga en 3 plazos sin intereses con <KlarnaLogo alto={14} className="ml-1" />{' '}
+          {t('Paga en 3 plazos sin intereses con')} <KlarnaLogo alto={14} className="ml-1" />{' '}
           <span className="text-[7px] font-normal" style={{ color: 'var(--klarna-ficha-texto)' }}>
             {KLARNA_TAE_FICHA}
           </span>
         </p>
         {falta > 0 ? (
           <p className="text-[11px] font-mono mt-1.5" style={{ color: 'var(--klarna-ficha-texto)' }}>
-            Añade {formatEuro(falta)} y paga en 3 plazos sin intereses.
+            {t('Añade {importe} y paga en 3 plazos sin intereses.', { importe: formatEuro(falta) })}
           </p>
         ) : (
           <ul className="mt-2 grid grid-cols-3 gap-2 text-center">
             {[
-              { label: '1.er plazo', when: 'Al confirmar el pedido', importe: primero },
-              { label: '2.º plazo', when: '30 días después', importe: primero },
-              { label: '3.er plazo', when: '60 días después', importe: tercero },
+              { label: t('1.er plazo'), when: t('Al confirmar el pedido'), importe: primero },
+              { label: t('2.º plazo'), when: t('30 días después'), importe: primero },
+              { label: t('3.er plazo'), when: t('60 días después'), importe: tercero },
             ].map((p) => (
               <li key={p.label} className="bg-card border border-card-border rounded px-2 py-1.5">
                 <p className="text-[9px] font-mono font-bold uppercase text-text-muted">{p.label}</p>
@@ -85,16 +90,14 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
           </ul>
         )}
         <p className="text-[11px] font-mono mt-2" style={{ color: 'var(--klarna-ficha-texto)' }}>
-          {KLARNA_FICHA_COMISIONES} ·{' '}
+          {t(KLARNA_FICHA_COMISIONES)} ·{' '}
           <KlarnaInfoLink placement="ficha" className="font-bold uppercase text-accent-text hover:underline">
-            Cómo funciona →
+            {t('Cómo funciona →')}
           </KlarnaInfoLink>
         </p>
-        {/* Texto legal de Klarna: va en letra pequeña, al pie del bloque, para que no estorbe. */}
+        {/* Texto legal de Klarna: va en letra pequeña, al pie del bloque, para que no estorbe. Se queda en español (obligatorio). */}
         <p className="text-[10px] leading-relaxed text-text-muted/80 mt-1.5">
-          {KLARNA_LEGAL} {KLARNA_NOTA} El importe de cada plazo se calcula sobre el precio del producto; al pagar se suman
-          el envío y los descuentos y Klarna reparte el total del pedido. El pago a plazos se anuncia a partir de{' '}
-          {KLARNA_MIN_PEDIDO} € de pedido.
+          {KLARNA_LEGAL} {t(KLARNA_NOTA)} {t('El importe de cada plazo se calcula sobre el precio del producto; al pagar se suman el envío y los descuentos y Klarna reparte el total del pedido. El pago a plazos se anuncia a partir de {minimo} € de pedido.', { minimo: KLARNA_MIN_PEDIDO })}
         </p>
       </div>
     );
@@ -105,12 +108,12 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
       <div className={className}>
         {falta > 0 ? (
           <p className="text-[11px] font-mono leading-snug" style={{ color: 'var(--klarna-carrito-texto)' }}>
-            {conImporte(KLARNA_CARRITO_EMPUJE, formatEuro(falta))}{' '}
+            {conImporte(t(KLARNA_CARRITO_EMPUJE), formatEuro(falta))}{' '}
             <KlarnaLogo alto={13} className="mx-0.5" /> <span className="text-[7px]">{KLARNA_TAE_CARRITO}</span>
           </p>
         ) : (
           <p className="text-[11px] font-mono leading-snug" style={{ color: 'var(--klarna-carrito-texto)' }}>
-            {conImporte(KLARNA_CARRITO, formatEuro(primero))} <KlarnaLogo alto={13} className="mx-0.5" />{' '}
+            {conImporte(t(KLARNA_CARRITO), formatEuro(primero))} <KlarnaLogo alto={13} className="mx-0.5" />{' '}
             <span className="text-[7px]">{KLARNA_TAE_CARRITO}</span>
           </p>
         )}
@@ -118,7 +121,7 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
           placement="carrito"
           className="inline-block mt-0.5 text-[10px] font-mono font-bold uppercase text-accent-text hover:underline"
         >
-          Cómo funciona →
+          {t('Cómo funciona →')}
         </KlarnaInfoLink>
       </div>
     );
@@ -128,8 +131,8 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
     return (
       <p className={`text-[11px] font-mono leading-tight ${className}`} style={{ color: 'var(--klarna-tarjeta-mensaje)' }}>
         <span className="block">
-          <span style={{ color: 'var(--klarna-tarjeta-importe)' }}>Añade {formatEuro(falta)}</span>{' '}
-          <span className="text-[10px]">{KLARNA_EMPUJE}</span>
+          <span style={{ color: 'var(--klarna-tarjeta-importe)' }}>{t('Añade {importe}', { importe: formatEuro(falta) })}</span>{' '}
+          <span className="text-[10px]">{t(KLARNA_EMPUJE)}</span>
         </span>
         <span className="block whitespace-nowrap mt-0.5 text-[7px]">
           {KLARNA_TAE_TARJETA} <KlarnaLogo alto={13} className="align-[-1px] ml-0.5" />
@@ -142,10 +145,10 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
     <p className={`text-[11px] font-mono leading-tight ${className}`} style={{ color: 'var(--klarna-tarjeta-mensaje)' }}>
       <span className="block">
         <span style={{ color: 'var(--klarna-tarjeta-importe)' }}>
-          {desde ? '3 × desde ' : '3 × '}
+          {desde ? `${t('3 × desde')} ` : '3 × '}
           {formatEuro(primero)}
         </span>{' '}
-        <span className="text-[10px]">{KLARNA_SIN_INTERESES}</span>
+        <span className="text-[10px]">{t(KLARNA_SIN_INTERESES)}</span>
       </span>
       <span className="block whitespace-nowrap mt-0.5 text-[7px]">
         {KLARNA_TAE_TARJETA} <KlarnaLogo alto={13} className="align-[-1px] ml-0.5" />

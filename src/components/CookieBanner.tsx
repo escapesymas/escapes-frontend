@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronUp, Shield } from 'lucide-react';
+import { useT } from '../lib/i18n';
 
 const STORAGE_KEY = 'cookie_consent';
 type ConsentAction = 'accept_all' | 'reject_all' | 'custom';
@@ -21,6 +22,7 @@ const CATEGORIES = [
 ];
 
 export default function CookieBanner() {
+  const t = useT();
   const [visible, setVisible] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [prefs, setPrefs] = useState<Record<string, ConsentValue>>({
@@ -73,7 +75,7 @@ export default function CookieBanner() {
     <div
       role="dialog"
       aria-live="polite"
-      aria-label="Aviso de cookies"
+      aria-label={t('Aviso de cookies')}
       className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-t border-card-border shadow-2xl p-3 md:p-5 widget-up"
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
     >
@@ -81,11 +83,11 @@ export default function CookieBanner() {
         <div className="flex items-start gap-3">
           <Shield className="w-5 h-5 text-accent shrink-0 mt-0.5 hidden md:block" aria-hidden="true" />
           <div className="flex-1 text-xs font-sans text-foreground/85 leading-relaxed">
-            <p className="font-bold text-foreground mb-1 text-sm">Tu privacidad importa</p>
+            <p className="font-bold text-foreground mb-1 text-sm">{t('Tu privacidad importa')}</p>
             <p>
-              Usamos cookies para que el sitio funcione y, si lo autorizas, para entender cómo lo usas y mejorar la experiencia. Lee nuestra{' '}
+              {t('Usamos cookies para que el sitio funcione y, si lo autorizas, para entender cómo lo usas y mejorar la experiencia. Lee nuestra')}{' '}
               <Link href="/politica-cookies" className="text-accent hover:underline font-bold">
-                política de cookies
+                {t('política de cookies')}
               </Link>.
             </p>
           </div>
@@ -94,7 +96,7 @@ export default function CookieBanner() {
             onClick={() => setExpanded(v => !v)}
             className="shrink-0 p-1.5 text-text-muted hover:text-foreground rounded-full hover:bg-icon-box transition-colors"
             aria-expanded={expanded}
-            aria-label={expanded ? 'Ocultar opciones' : 'Configurar cookies'}
+            aria-label={expanded ? t('Ocultar opciones') : t('Configurar cookies')}
           >
             {expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
           </button>
@@ -117,8 +119,8 @@ export default function CookieBanner() {
                   className="mt-1 w-4 h-4 accent-accent"
                 />
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-mono font-bold text-foreground">{cat.label}{cat.locked ? ' · siempre activas' : ''}</div>
-                  <div className="text-[11px] text-text-muted leading-snug">{cat.desc}</div>
+                  <div className="text-xs font-mono font-bold text-foreground">{t(cat.label)}{cat.locked ? ' · ' + t('siempre activas') : ''}</div>
+                  <div className="text-[11px] text-text-muted leading-snug">{t(cat.desc)}</div>
                 </div>
               </label>
             ))}
@@ -135,7 +137,7 @@ export default function CookieBanner() {
             }}
             className="flex-1 px-3 py-2 text-xs font-mono uppercase font-bold rounded border border-card-border text-foreground hover:bg-icon-box transition-colors min-h-[40px]"
           >
-            Solo necesarias
+            {t('Solo necesarias')}
           </button>
           <button
             type="button"
@@ -148,7 +150,7 @@ export default function CookieBanner() {
             }}
             className="flex-1 px-3 py-2 text-xs font-mono uppercase font-bold rounded bg-accent text-slate-950 hover:opacity-90 transition-opacity min-h-[40px]"
           >
-            Aceptar todas
+            {t('Aceptar todas')}
           </button>
           {expanded && (
             <button
@@ -156,7 +158,7 @@ export default function CookieBanner() {
               onClick={() => save('custom')}
               className="flex-1 px-3 py-2 text-xs font-mono uppercase font-bold rounded border border-accent text-accent hover:bg-accent/10 transition-colors min-h-[40px]"
             >
-              Guardar selección
+              {t('Guardar selección')}
             </button>
           )}
         </div>

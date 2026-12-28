@@ -1,4 +1,5 @@
 'use client';
+import { useIdioma } from '../lib/i18n';
 
 import React from 'react';
 import { Truck, Percent, Trophy, ChevronRight } from 'lucide-react';
@@ -11,6 +12,8 @@ interface CartProgressBarProps {
 }
 
 export default function CartProgressBar({ subtotal, discountCapped }: CartProgressBarProps) {
+  const { idioma, t } = useIdioma();
+  const locale = idioma === 'pt' ? 'pt-PT' : 'es-ES';
   const tiers = [
     { threshold: MARKETING_TIERS.PLATA.min, label: 'Descuento 5%', icon: Percent, color: 'bg-zinc-500' },
     { threshold: FREE_SHIPPING_MIN, label: 'Envío Gratis', icon: Truck, color: 'bg-zinc-500' },
@@ -27,8 +30,8 @@ export default function CartProgressBar({ subtotal, discountCapped }: CartProgre
             <Trophy className="w-5 h-5 text-slate-950" />
           </div>
           <div>
-            <p className="text-sm font-bold text-foreground uppercase italic">Nivel Máximo Alcanzado: ORO</p>
-            <p className="text-xs text-accent-text font-bold uppercase tracking-widest">{discountCapped ? 'HASTA 10% DTO + ENVÍO GRATIS APLICADO' : '10% DTO + ENVÍO GRATIS APLICADO'}</p>
+            <p className="text-sm font-bold text-foreground uppercase italic">{t('Nivel Máximo Alcanzado: ORO')}</p>
+            <p className="text-xs text-accent-text font-bold uppercase tracking-widest">{discountCapped ? t('HASTA 10% DTO + ENVÍO GRATIS APLICADO') : t('10% DTO + ENVÍO GRATIS APLICADO')}</p>
           </div>
         </div>
       </div>
@@ -53,16 +56,16 @@ export default function CartProgressBar({ subtotal, discountCapped }: CartProgre
       <div className="relative z-10">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3 mb-4">
           <div>
-            <p className="text-text-muted text-[10px] font-bold uppercase tracking-widest mb-0.5">Próximo Nivel</p>
+            <p className="text-text-muted text-[10px] font-bold uppercase tracking-widest mb-0.5">{t('Próximo Nivel')}</p>
             <h4 className="text-foreground font-bold uppercase italic text-base flex items-center gap-2">
-              {nextTier.label} <ChevronRight className="w-4 h-4 text-accent animate-pulse" />
+              {t(nextTier.label)} <ChevronRight className="w-4 h-4 text-accent animate-pulse" />
             </h4>
           </div>
           <div className="text-left sm:text-right">
             <p className="text-accent-text text-xl font-bold italic">
-              {new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(remaining)}
+              {new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(remaining)}
             </p>
-            <p className="text-text-muted text-[9px] font-bold uppercase tracking-widest">Para desbloquear</p>
+            <p className="text-text-muted text-[9px] font-bold uppercase tracking-widest">{t('Para desbloquear')}</p>
           </div>
         </div>
 
@@ -86,21 +89,21 @@ export default function CartProgressBar({ subtotal, discountCapped }: CartProgre
             <div className={`p-1 rounded-full ${subtotal >= MARKETING_TIERS.PLATA.min ? 'bg-accent text-slate-950' : 'bg-slate-950 text-text-muted'}`}>
               <Percent className="w-3 h-3" />
             </div>
-            <span className={subtotal >= MARKETING_TIERS.PLATA.min ? 'text-foreground' : ''}>5% DTO</span>
+            <span className={subtotal >= MARKETING_TIERS.PLATA.min ? 'text-foreground' : ''}>{t('5% DTO')}</span>
           </div>
           <div className="w-2 h-px bg-card-border"></div>
           <div className="flex items-center gap-1.5">
             <div className={`p-1 rounded-full ${subtotal >= FREE_SHIPPING_MIN ? 'bg-accent text-slate-950' : 'bg-slate-950 text-text-muted'}`}>
               <Truck className="w-3 h-3" />
             </div>
-            <span className={subtotal >= FREE_SHIPPING_MIN ? 'text-foreground' : ''}>Envío Gratis</span>
+            <span className={subtotal >= FREE_SHIPPING_MIN ? 'text-foreground' : ''}>{t('Envío Gratis')}</span>
           </div>
           <div className="w-2 h-px bg-card-border"></div>
           <div className="flex items-center gap-1.5">
             <div className={`p-1 rounded-full ${subtotal >= MARKETING_TIERS.ORO.min ? 'bg-accent text-slate-950' : 'bg-slate-950 text-text-muted'}`}>
               <Trophy className="w-3 h-3" />
             </div>
-            <span className={subtotal >= MARKETING_TIERS.ORO.min ? 'text-foreground' : ''}>10% DTO</span>
+            <span className={subtotal >= MARKETING_TIERS.ORO.min ? 'text-foreground' : ''}>{t('10% DTO')}</span>
           </div>
         </div>
       </div>

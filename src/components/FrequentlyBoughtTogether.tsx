@@ -1,4 +1,5 @@
 'use client';
+import { useIdioma } from '../lib/i18n';
 
 import { useEffect, useState } from 'react';
 import { ShoppingCart } from 'lucide-react';
@@ -23,6 +24,7 @@ export default function FrequentlyBoughtTogether({ productId }: { productId: num
   const [items, setItems] = useState<RelatedItem[]>([]);
   const [loading, setLoading] = useState(true);
   const { addToCart } = useCart();
+  const { t } = useIdioma();
 
   useEffect(() => {
     let cancelled = false;
@@ -50,10 +52,10 @@ export default function FrequentlyBoughtTogether({ productId }: { productId: num
       <div className="flex items-center gap-2 mb-4">
         <ShoppingCart className="w-4 h-4 text-accent" />
         <h2 className="text-xs font-mono font-bold text-foreground uppercase tracking-wider">
-          Comprado junto con
+          {t('Comprado junto con')}
         </h2>
         <span className="text-[10px] font-mono text-text-muted ml-auto">
-          {items.length} sugerencias
+          {t('{n} sugerencias', { n: items.length })}
         </span>
       </div>
 
@@ -81,9 +83,10 @@ interface RelatedProductCardProps {
  */
 function RelatedProductCard({ item: it, onAddToCart }: RelatedProductCardProps) {
   const prefetchProps = useHoverPrefetch(`/producto/${it.sku}`, 80);
+  const { idioma, t } = useIdioma();
   const price = it.sale_price ?? it.price;
   const formatPrice = (cents: number) =>
-    (cents / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    (cents / 100).toLocaleString(idioma === 'pt' ? 'pt-PT' : 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   return (
     <a
@@ -101,7 +104,7 @@ function RelatedProductCard({ item: it, onAddToCart }: RelatedProductCardProps) 
             className="w-full h-full object-contain p-2"
           />
         ) : (
-          <div className="text-text-muted text-xs">Sin imagen</div>
+          <div className="text-text-muted text-xs">{t('Sin imagen')}</div>
         )}
       </div>
       <div className="p-2 flex flex-col gap-1">
@@ -132,9 +135,9 @@ function RelatedProductCard({ item: it, onAddToCart }: RelatedProductCardProps) 
             }, 1);
           }}
           className="mt-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[10px] font-mono uppercase font-bold rounded bg-accent text-accent-foreground hover:opacity-90 transition-opacity"
-          aria-label={`Añadir ${it.name} al carrito`}
+          aria-label={t('Añadir {producto} al carrito', { producto: it.name })}
         >
-          <ShoppingCart className="w-3 h-3" /> Añadir
+          <ShoppingCart className="w-3 h-3" /> {t('Añadir')}
         </button>
       </div>
     </a>

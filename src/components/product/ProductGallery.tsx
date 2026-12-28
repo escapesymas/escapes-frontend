@@ -1,4 +1,5 @@
 'use client';
+import { useIdioma } from '../../lib/i18n';
 
 import { useRef, useState } from 'react';
 import { Package } from 'lucide-react';
@@ -22,6 +23,7 @@ function srcOf(img: ProductImageType): string {
  * de ocupar media pantalla.
  */
 export default function ProductGallery({ images, alt, badge }: Props) {
+  const { t } = useIdioma();
   const valid = images.filter((img) => srcOf(img));
   const [idx, setIdx] = useState(0);
   const track = useRef<HTMLDivElement>(null);
@@ -31,7 +33,7 @@ export default function ProductGallery({ images, alt, badge }: Props) {
       <div className="relative h-36 md:h-80 bg-image-wrapper border-b md:border md:rounded-md border-card-border flex flex-col items-center justify-center gap-2 text-text-muted">
         {badge && <div className="absolute top-3 left-3 z-10">{badge}</div>}
         <Package className="w-8 h-8" aria-hidden="true" />
-        <span className="text-[10px] font-mono uppercase">Imagen no disponible</span>
+        <span className="text-[10px] font-mono uppercase">{t('Imagen no disponible')}</span>
       </div>
     );
   }

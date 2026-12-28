@@ -9,6 +9,8 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import TopAnnouncementBar from './TopAnnouncementBar';
 import KlarnaStrip from './KlarnaStrip';
+import SelectorIdioma from './SelectorIdioma';
+import { useT } from '../lib/i18n';
 
 interface HeaderProps {
   selectedBike?: string;
@@ -28,6 +30,7 @@ export default function Header({ selectedBike, onCartClick, onTabChange, activeT
   const router = useRouter();
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
+  const t = useT();
 
   // La cabecera es «sticky» y su alto cambia según lo que haya encima (la barra
   // de Klarna, la de avisos y si el visitante la cerró). Se mide y se publica
@@ -71,7 +74,7 @@ export default function Header({ selectedBike, onCartClick, onTabChange, activeT
         {/* IZQUIERDA (móvil y pantallas medianas): Logo / (pantalla grande): placeholder invisible */}
         <Link
           href="/"
-          aria-label="Escapes y Más — Inicio"
+          aria-label={t('Escapes y Más — Inicio')}
           className="xl:hidden h-11 shrink-0 z-10 flex items-center"
         >
           <Image
@@ -97,7 +100,7 @@ export default function Header({ selectedBike, onCartClick, onTabChange, activeT
         <div className="hidden xl:flex absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 h-11 shrink-0 z-10 items-center pointer-events-none">
           <Link
             href="/"
-            aria-label="Escapes y Más — Inicio"
+            aria-label={t('Escapes y Más — Inicio')}
             className="pointer-events-auto h-11 flex items-center"
           >
             <Image
@@ -124,11 +127,13 @@ export default function Header({ selectedBike, onCartClick, onTabChange, activeT
 
         {/* DERECHA: Carrito + Nav desktop */}
         <div className="flex items-center gap-3 md:gap-4 shrink-0 md:ml-auto">
+          {/* Selector ES | PT: visible también en móvil */}
+          <SelectorIdioma />
           {/* Carrito */}
           <button
             onClick={() => (onCartClick ? onCartClick() : router.push('/?tab=cart'))}
             className="relative cursor-pointer p-1.5 text-text-muted hover:text-foreground transition-colors border-0 bg-transparent focus:outline-none"
-            aria-label="Abrir carrito"
+            aria-label={t('Abrir carrito')}
             data-cart-target
           >
             <ShoppingCart className="w-5 h-5" />
@@ -153,29 +158,29 @@ export default function Header({ selectedBike, onCartClick, onTabChange, activeT
               aria-current={homeActive ? 'page' : undefined}
               className={navClass(homeActive)}
             >
-              Inicio
+              {t('Inicio')}
             </Link>
             <Link
               href="/escapes"
-              title="Escapes y recambios por marca y modelo de moto"
+              title={t('Escapes y recambios por marca y modelo de moto')}
               aria-current={escapesActive ? 'page' : undefined}
               className={navClass(Boolean(escapesActive))}
             >
-              Escapes
+              {t('Escapes')}
             </Link>
             <Link
               href="/universales"
               aria-current={catalogActive ? 'page' : undefined}
               className={navClass(Boolean(catalogActive))}
             >
-              Catálogo
+              {t('Catálogo')}
             </Link>
             <button
               onClick={() => goToTab('garage')}
               aria-current={garageActive ? 'page' : undefined}
               className={`${navClass(garageActive)} border-0 bg-transparent flex items-center gap-1.5`}
             >
-              <span>Mi Garaje</span>
+              <span>{t('Mi Garaje')}</span>
               {selectedBike && (
                 <span className="text-[9px] px-1.5 py-0.5 rounded bg-accent/20 border border-accent/40 text-accent font-normal max-w-[96px] truncate">
                   {selectedBike}
@@ -188,11 +193,11 @@ export default function Header({ selectedBike, onCartClick, onTabChange, activeT
                 aria-current={pathname === '/perfil' ? 'page' : undefined}
                 className="hidden md:flex items-center gap-1.5 px-4 py-2 text-xs font-mono font-bold rounded-sm bg-accent text-slate-950 hover:bg-accent-hover transition-all cursor-pointer border-0"
               >
-                Mi Perfil
+                {t('Mi Perfil')}
               </Link>
             ) : (
               <Link href="/login" className="hidden md:flex items-center gap-1.5 px-4 py-2 text-xs font-mono font-bold rounded-sm bg-accent text-slate-950 hover:bg-accent-hover transition-all">
-                Acceder
+                {t('Acceder')}
               </Link>
             )}
           </nav>

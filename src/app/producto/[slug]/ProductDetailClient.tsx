@@ -23,6 +23,7 @@ import { effectivePrice, formatEuro } from '../../../lib/pricing';
 import { slugifyManufacturerBrand, isExcludedSupplierBrand } from '../../../lib/brandSeo';
 import { flyToCart } from '../../../lib/flyToCart';
 import KlarnaPlazos from '../../../components/KlarnaPlazos';
+import { useIdioma, type Valores } from '../../../lib/i18n';
 
 const FrequentlyBoughtTogether = dynamic(
   () => import('../../../components/FrequentlyBoughtTogether'),
@@ -48,19 +49,24 @@ function Section({ title, children, defaultOpen = false, id }: { title: React.Re
 }
 
 /** «previsto el 21 de diciembre (en 5 semanas)»: la fecha que da Bihr, sin prometer más de lo que sabemos. */
-function restockLabel(iso: string): string {
+function restockLabel(iso: string, t: (texto: string, valores?: Valores) => string, locale: string): string {
   const d = new Date(`${iso}T12:00:00`);
-  if (Number.isNaN(d.getTime())) return 'sin fecha confirmada';
+  if (Number.isNaN(d.getTime())) return t('sin fecha confirmada');
   const days = Math.round((d.getTime() - Date.now()) / 86_400_000);
-  const when = d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
-  if (days <= 0) return `previsto para ${when}`;
+  const when = d.toLocaleDateString(locale, { day: 'numeric', month: 'long' });
+  if (days <= 0) return t('previsto para {fecha}', { fecha: when });
   const weeks = Math.max(1, Math.round(days / 7));
-  return `previsto el ${when} (en ${weeks} ${weeks === 1 ? 'semana' : 'semanas'})`;
+  return weeks === 1
+    ? t('previsto el {fecha} (en {semanas} semana)', { fecha: when, semanas: weeks })
+    : t('previsto el {fecha} (en {semanas} semanas)', { fecha: when, semanas: weeks });
 }
 
 export default function ProductDetailClient({ slug, initialProduct }: { slug: string; initialProduct?: Product | null }) {
   const router = useRouter();
   const { addToCart } = useCart();
+  // Idioma de la tienda: los textos visibles pasan por t(); el de la BD y la analítica no.
+  const { idioma, t } = useIdioma();
+  const locale = idioma === 'pt' ? 'pt-PT' : 'es-ES';
   const [product, setProduct] = useState<Product | null>(initialProduct ?? null);
   const [isLoading, setIsLoading] = useState(!initialProduct);
   const [error, setError] = useState('');
@@ -132,9 +138,9 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center gap-4">
         <AlertCircle className="w-10 h-10 text-text-muted" />
-        <p className="text-sm font-mono text-text-muted">{error || 'Producto no encontrado'}</p>
+        <p className="text-sm font-mono text-text-muted">{t(error || 'Producto no encontrado')}</p>
         <Link href="/universales" className="text-xs font-mono font-bold text-accent-text hover:underline">
-          Ver el catálogo
+          {t('Ver el catálogo')}
         </Link>
       </div>
     );
@@ -151,28 +157,28 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
   const brandSlug = publicBrand ? slugifyManufacturerBrand(publicBrand) : '';
   const canonicalSku = encodeURIComponent(product.sku || slug);
   const specs: [string, string][] = [
-    ...(publicBrand ? [['Marca', publicBrand] as [string, string]] : []),
+    ...(publicBrand ? [[t('Marca'), publicBrand] as [string, string]] : []),
     ...Object.entries(product.attributes || {}),
-    ...(product.weight_g ? [['Peso', product.weight_g >= 1000 ? `${(product.weight_g / 1000).toFixed(2)} kg` : `${product.weight_g} g`] as [string, string]] : []),
-    ['Referencia', product.sku],
+    ...(product.weight_g ? [[t('Peso'), product.weight_g >= 1000 ? `${(product.weight_g / 1000).toFixed(2)} kg` : `${product.weight_g} g`] as [string, string]] : []),
+    [t('Referencia'), product.sku],
     ...(product.barcode ? [['EAN', product.barcode] as [string, string]] : []),
   ].filter(([, v]) => v) as [string, string][];
 
   // Sin stock pero con fecha prevista de Bihr: «en reaprovisionamiento».
   const restocking = !inStock && !!product.restocking && !!product.restockDate;
-  const restockText = restocking ? restockLabel(product.restockDate as string) : '';
+  const restockText = restocking ? restockLabel(product.restockDate as string, t, locale) : '';
   const availability = inStock
-    ? { dot: 'bg-emerald-500', text: `${product.dropshipping ? 'Disponible' : 'En stock'} · entrega en ${DELIVERY_ES}` }
+    ? { dot: 'bg-emerald-500', text: t('{estado} · entrega en {plazo}', { estado: t(product.dropshipping ? 'Disponible' : 'En stock'), plazo: t(DELIVERY_ES) }) }
     : restocking
-      ? { dot: 'bg-amber-500', text: `En reaprovisionamiento · ${restockText}` }
-      : { dot: 'bg-red-500', text: 'Agotado' };
+      ? { dot: 'bg-amber-500', text: t('En reaprovisionamiento · {detalle}', { detalle: restockText }) }
+      : { dot: 'bg-red-500', text: t('Agotado') };
 
   // Catálogo › Raíz › Subcategoría › (tercer nivel, sin página propia: se
   // enlaza a su subcategoría).
   // Sin niveles consecutivos con el mismo nombre ("Guantes › Guantes").
   const path = (product.categoryPath || []).filter((c, i, arr) => i === 0 || c.name.toLowerCase() !== arr[i - 1].name.toLowerCase());
   const crumbs = [
-    { name: 'Catálogo', href: '/universales' },
+    { name: t('Catálogo'), href: '/universales' },
     ...path.map((c, i) => ({
       name: c.name,
       href: i === 0 ? `/universales/${c.slug}` : `/universales/${path[0].slug}/${path[Math.min(i, 1)].slug}`,
@@ -190,8 +196,8 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
   };
 
   const buyLabel = inStock
-    ? <><ShoppingCart className="w-4 h-4" /> Añadir al carrito</>
-    : <><Bell className="w-4 h-4" /> Avísame cuando vuelva</>;
+    ? <><ShoppingCart className="w-4 h-4" /> {t('Añadir al carrito')}</>
+    : <><Bell className="w-4 h-4" /> {t('Avísame cuando vuelva')}</>;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -221,7 +227,7 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
             type="application/ld+json"
             dangerouslySetInnerHTML={{
               __html: jsonLd(getBreadcrumbSchema([
-                { name: 'Inicio', url: '/' },
+                { name: 'Inicio', url: '/' }, // JSON-LD: se queda en español (así lo ve Google igual que antes)
                 ...crumbs.map((c) => ({ name: c.name, url: c.href })),
                 ...(publicBrand && brandSlug ? [{ name: publicBrand, url: `/marcas/${brandSlug}` }] : []),
                 { name: product.name, url: `/producto/${canonicalSku}` },
@@ -237,7 +243,7 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
         onTabChange={(tab) => router.push(`/?tab=${tab}`)}
       />
 
-      <nav aria-label="Ruta" className="border-b border-card-border/60 bg-card">
+      <nav aria-label={t('Ruta')} className="border-b border-card-border/60 bg-card">
         <ol className="max-w-6xl mx-auto px-4 py-2 flex items-center gap-1.5 text-[11px] text-text-muted overflow-x-auto no-scrollbar whitespace-nowrap">
           {crumbs.map((c, i) => (
             <li key={`${c.href}-${i}`} className="flex items-center gap-1.5">
@@ -255,10 +261,10 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
             alt={product.name}
             badge={!inStock ? (
               restocking
-                ? <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-amber-500 text-slate-950">Reaprovisionando</span>
-                : <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-red-600 text-white">Agotado</span>
+                ? <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-amber-500 text-slate-950">{t('Reaprovisionando')}</span>
+                : <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-red-600 text-white">{t('Agotado')}</span>
             ) : onSale && product.onPromotion ? (
-              <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-accent text-slate-950">Oferta</span>
+              <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-accent text-slate-950">{t('Oferta')}</span>
             ) : undefined}
           />
 
@@ -286,11 +292,11 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
                   )}
                 </span>
               )}
-              <span className="text-[11px] text-text-muted">IVA incl.</span>
+              <span className="text-[11px] text-text-muted">{t('IVA incl.')}</span>
             </div>
             {product.onPromotion && product.usualPrice != null && product.usualPrice > price && (
               <p className="-mt-2 text-xs text-accent-text font-semibold">
-                Precio de promoción · habitual {formatEuro(product.usualPrice)}
+                {t('Precio de promoción · habitual {precio}', { precio: formatEuro(product.usualPrice) })}
               </p>
             )}
 
@@ -300,21 +306,21 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
             <p className="flex items-center gap-2 text-sm text-foreground">
               <span className={`w-2 h-2 rounded-full ${availability.dot}`} aria-hidden="true" />
               {availability.text}
-              {inStock && product.stock <= 3 && <span className="text-xs font-semibold text-red-600">· últimas {product.stock} uds.</span>}
+              {inStock && product.stock <= 3 && <span className="text-xs font-semibold text-red-600">· {t('últimas {n} uds.', { n: product.stock })}</span>}
             </p>
 
             {compatRows.length > 0 && (
               fits === true ? (
                 <p className="flex items-center gap-2 text-sm rounded-md px-3 py-2 bg-emerald-50 text-emerald-900 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-200 dark:border-emerald-800">
-                  <Check className="w-4 h-4 shrink-0" /> Compatible con tu {bikeLabel(selectedBike)}
+                  <Check className="w-4 h-4 shrink-0" /> {t('Compatible con tu {moto}', { moto: bikeLabel(selectedBike) })}
                 </p>
               ) : fits === false ? (
                 <p className="flex items-center gap-2 text-sm rounded-md px-3 py-2 bg-amber-50 text-amber-900 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-800">
-                  <AlertTriangle className="w-4 h-4 shrink-0" /> No figura como compatible con tu {bikeLabel(selectedBike)}
+                  <AlertTriangle className="w-4 h-4 shrink-0" /> {t('No figura como compatible con tu {moto}', { moto: bikeLabel(selectedBike) })}
                 </p>
               ) : (
                 <a href="#compatibilidad" className="text-sm text-accent-text underline underline-offset-2 self-start">
-                  Compatible con {compatRows.length} versiones de moto · comprueba la tuya
+                  {t('Compatible con {n} versiones de moto · comprueba la tuya', { n: compatRows.length })}
                 </a>
               )
             )}
@@ -332,14 +338,14 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
             </button>
 
             <ul className="grid grid-cols-3 gap-2 text-[10px] text-text-muted text-center">
-              <li className="flex flex-col items-center gap-1"><Truck className="w-4 h-4" aria-hidden="true" />Envío gratis desde {FREE_SHIPPING_MIN} €</li>
-              <li className="flex flex-col items-center gap-1"><RotateCcw className="w-4 h-4" aria-hidden="true" />Devolución 14 días</li>
-              <li className="flex flex-col items-center gap-1"><ShieldCheck className="w-4 h-4" aria-hidden="true" />Pago seguro</li>
+              <li className="flex flex-col items-center gap-1"><Truck className="w-4 h-4" aria-hidden="true" />{t('Envío gratis desde {importe} €', { importe: FREE_SHIPPING_MIN })}</li>
+              <li className="flex flex-col items-center gap-1"><RotateCcw className="w-4 h-4" aria-hidden="true" />{t('Devolución 14 días')}</li>
+              <li className="flex flex-col items-center gap-1"><ShieldCheck className="w-4 h-4" aria-hidden="true" />{t('Pago seguro')}</li>
             </ul>
 
             <div className="border-t border-card-border mt-2">
               {description && (
-                <Section title="Descripción" defaultOpen>
+                <Section title={t('Descripción')} defaultOpen>
                   <div className={`relative ${descExpanded ? '' : 'max-h-56 overflow-hidden'}`}>
                     <div
                       className="text-sm leading-relaxed text-foreground prose prose-sm max-w-none [&_ul]:list-disc [&_ul]:pl-5 [&_p]:mb-2"
@@ -355,17 +361,17 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
                       onClick={() => setDescExpanded((v) => !v)}
                       className="mt-2 text-xs font-mono font-bold uppercase text-accent-text cursor-pointer"
                     >
-                      {descExpanded ? 'Leer menos' : 'Leer más'}
+                      {descExpanded ? t('Leer menos') : t('Leer más')}
                     </button>
                   )}
                 </Section>
               )}
 
-              <Section title="Características" defaultOpen={!description}>
+              <Section title={t('Características')} defaultOpen={!description}>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
                   {specs.map(([k, v]) => (
                     <React.Fragment key={k}>
-                      <dt className="text-text-muted">{k}</dt>
+                      <dt className="text-text-muted">{t(k)}</dt>
                       <dd className="text-foreground break-words">{v}</dd>
                     </React.Fragment>
                   ))}
@@ -373,21 +379,21 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
               </Section>
 
               {compatRows.length > 0 && (
-                <Section id="compatibilidad" title={`Compatibilidad (${compatRows.length})`}>
+                <Section id="compatibilidad" title={t('Compatibilidad ({n})', { n: compatRows.length })}>
                   <p className="text-xs text-text-muted mb-3 leading-relaxed">
-                    Comprueba aquí los modelos verificados en los que monta este producto. Puedes pulsar en cualquier marca o modelo para ver el catálogo completo de escapes y recambios específicos.
+                    {t('Comprueba aquí los modelos verificados en los que monta este producto. Puedes pulsar en cualquier marca o modelo para ver el catálogo completo de escapes y recambios específicos.')}
                   </p>
                   <CompatibilityList rows={compatRows} />
                 </Section>
               )}
 
-              <Section title="Envío y devoluciones">
+              <Section title={t('Envío y devoluciones')}>
                 <ul className="text-sm text-foreground space-y-1.5 list-disc pl-5">
-                  <li>Entrega en {DELIVERY_ES} en España peninsular y Baleares y {DELIVERY_EU} a Portugal continental. Envío {SHIPPING_COST.toFixed(2).replace('.', ',')} €, gratis desde {FREE_SHIPPING_MIN} €.</li>
-                  <li>14 días naturales para devolverlo, sin usar ni montar. Los gastos de la devolución corren por tu cuenta salvo producto defectuoso o error nuestro.</li>
-                  <li>Pago seguro con tarjeta, Bizum o Klarna (3 plazos sin intereses).</li>
+                  <li>{t('Entrega en {plazoEs} en España peninsular y Baleares y {plazoUe} a Portugal continental. Envío {envio} €, gratis desde {minimo} €.', { plazoEs: t(DELIVERY_ES), plazoUe: t(DELIVERY_EU), envio: SHIPPING_COST.toFixed(2).replace('.', ','), minimo: FREE_SHIPPING_MIN })}</li>
+                  <li>{t('14 días naturales para devolverlo, sin usar ni montar. Los gastos de la devolución corren por tu cuenta salvo producto defectuoso o error nuestro.')}</li>
+                  <li>{t('Pago seguro con tarjeta, Bizum o Klarna (3 plazos sin intereses).')}</li>
                 </ul>
-                <Link href="/devoluciones" className="inline-block mt-2 text-xs text-accent-text underline">Política de devoluciones</Link>
+                <Link href="/devoluciones" className="inline-block mt-2 text-xs text-accent-text underline">{t('Política de devoluciones')}</Link>
               </Section>
             </div>
           </div>
@@ -396,7 +402,7 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
         <div className="px-4 md:px-0">
           {product.id && <FrequentlyBoughtTogether productId={product.id} />}
           <section className="mt-8">
-            <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-foreground mb-4">Opiniones de clientes</h2>
+            <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-foreground mb-4">{t('Opiniones de clientes')}</h2>
             <ProductReviews productId={product.id} />
           </section>
         </div>

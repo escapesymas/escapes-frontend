@@ -1,9 +1,13 @@
+'use client';
+
 import Link from 'next/link';
 import CookieSettingsButton from './CookieSettingsButton';
 import KlarnaLogo from './KlarnaLogo';
 import KlarnaInfoLink from './KlarnaInfoLink';
 import { KLARNA_PIE } from '../lib/klarna';
 import { POPULAR_FOOTER_BRANDS } from '../lib/motoSeo';
+import { useT } from '../lib/i18n';
+import SelectorIdioma from './SelectorIdioma';
 
 function InstagramIcon() {
   return (
@@ -24,6 +28,7 @@ function TikTokIcon() {
 }
 
 export default function Footer() {
+  const t = useT();
   return (
     <footer className="bg-card border-t border-card-border mt-auto">
       <div className="max-w-[1400px] mx-auto px-4 pt-8 pb-24 md:pb-8">
@@ -32,7 +37,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
           <div>
             <h4 className="text-[10px] font-mono font-bold uppercase text-foreground tracking-wider mb-3">
-              Escapes por Moto
+              {t('Escapes por Moto')}
             </h4>
             <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5 mb-2.5">
               {POPULAR_FOOTER_BRANDS.map((brand) => (
@@ -41,7 +46,7 @@ export default function Footer() {
                     href={brand.href}
                     className="text-[10px] font-mono text-text-muted hover:text-foreground transition-colors"
                   >
-                    Escapes {brand.name}
+                    {t('Escapes {marca}', { marca: brand.name })}
                   </Link>
                 </li>
               ))}
@@ -50,13 +55,13 @@ export default function Footer() {
               href="/escapes"
               className="text-[10px] font-mono font-bold text-accent-text hover:underline"
             >
-              Ver todas las marcas →
+              {t('Ver todas las marcas →')}
             </Link>
           </div>
 
           <div>
             <h4 className="text-[10px] font-mono font-bold uppercase text-foreground tracking-wider mb-3">
-              Legal
+              {t('Legal')}
             </h4>
             <ul className="space-y-2">
               <li>
@@ -64,7 +69,7 @@ export default function Footer() {
                   href="/aviso-legal"
                   className="text-[10px] font-mono text-text-muted hover:text-foreground transition-colors"
                 >
-                  Aviso Legal
+                  {t('Aviso Legal')}
                 </Link>
               </li>
               <li>
@@ -72,7 +77,7 @@ export default function Footer() {
                   href="/politica-privacidad"
                   className="text-[10px] font-mono text-text-muted hover:text-foreground transition-colors"
                 >
-                  Política de Privacidad
+                  {t('Política de Privacidad')}
                 </Link>
               </li>
               <li>
@@ -80,7 +85,7 @@ export default function Footer() {
                   href="/politica-cookies"
                   className="text-[10px] font-mono text-text-muted hover:text-foreground transition-colors"
                 >
-                  Política de Cookies
+                  {t('Política de Cookies')}
                 </Link>
               </li>
               <li>
@@ -91,7 +96,7 @@ export default function Footer() {
                   href="/terminos"
                   className="text-[10px] font-mono text-text-muted hover:text-foreground transition-colors"
                 >
-                  Términos y Condiciones
+                  {t('Términos y Condiciones')}
                 </Link>
               </li>
               <li>
@@ -99,7 +104,7 @@ export default function Footer() {
                   href="/devoluciones"
                   className="text-[10px] font-mono text-text-muted hover:text-foreground transition-colors"
                 >
-                  Devoluciones
+                  {t('Devoluciones')}
                 </Link>
               </li>
             </ul>
@@ -107,7 +112,7 @@ export default function Footer() {
 
           <div>
             <h4 className="text-[10px] font-mono font-bold uppercase text-foreground tracking-wider mb-3">
-              Contacto
+              {t('Contacto')}
             </h4>
             <ul className="space-y-2">
               <li>
@@ -115,7 +120,7 @@ export default function Footer() {
                   href="/contacto"
                   className="text-[10px] font-mono text-text-muted hover:text-foreground transition-colors"
                 >
-                  Formulario de contacto
+                  {t('Formulario de contacto')}
                 </Link>
               </li>
               <li>
@@ -131,7 +136,7 @@ export default function Footer() {
 
           <div>
             <h4 className="text-[10px] font-mono font-bold uppercase text-foreground tracking-wider mb-3">
-              Síguenos
+              {t('Síguenos')}
             </h4>
             <div className="flex gap-3">
               <a
@@ -139,7 +144,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded border border-card-border hover:border-accent/40 hover:bg-icon-box/20 transition-all text-text-muted hover:text-foreground"
-                aria-label="Instagram @escapesymas"
+                aria-label={t('Instagram @escapesymas')}
               >
                 <InstagramIcon />
               </a>
@@ -148,7 +153,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded border border-card-border hover:border-accent/40 hover:bg-icon-box/20 transition-all text-text-muted hover:text-foreground"
-                aria-label="TikTok @escapesymas"
+                aria-label={t('TikTok @escapesymas')}
               >
                 <TikTokIcon />
               </a>
@@ -158,20 +163,20 @@ export default function Footer() {
 
         <div className="mt-8 pt-6 border-t border-card-border/60 text-center">
           <div className="mb-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] font-mono" style={{ color: 'var(--klarna-pie-texto)' }}>
-            <span className="font-bold uppercase text-foreground">Métodos de pago:</span>
-            <span>Tarjeta</span>
+            <span className="font-bold uppercase text-foreground">{t('Métodos de pago:')}</span>
+            <span>{t('Tarjeta')}</span>
             <span aria-hidden="true">·</span>
             <span>Bizum</span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1.5">
               <KlarnaLogo alto={14} />
-              <span>{KLARNA_PIE} <span className="text-[8px]">TAE 0 %</span></span>
+              <span>{t(KLARNA_PIE)} <span className="text-[8px]">{t('TAE 0 %')}</span></span>
             </span>
             <KlarnaInfoLink
               placement="pie"
               className="font-bold uppercase text-accent-text hover:underline"
             >
-              Cómo funciona
+              {t('Cómo funciona')}
             </KlarnaInfoLink>
           </div>
           <div className="mb-4 flex items-center justify-center gap-2 text-[10px] font-mono text-green-600">
@@ -179,10 +184,13 @@ export default function Footer() {
               <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
               <path d="M7 13l3 3 7-7" />
             </svg>
-            <span>Comprometidos con el medio ambiente — Envíos neutrales en carbono</span>
+            <span>{t('Comprometidos con el medio ambiente — Envíos neutrales en carbono')}</span>
+          </div>
+          <div className="mb-3 flex justify-center">
+            <SelectorIdioma />
           </div>
           <p className="text-[10px] font-mono text-text-muted">
-            &copy; {new Date().getFullYear()} Escapes y M&aacute;s &mdash; Todos los derechos reservados
+            {t('© {anio} Escapes y Más — Todos los derechos reservados', { anio: new Date().getFullYear() })}
           </p>
         </div>
       </div>

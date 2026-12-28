@@ -1,4 +1,5 @@
 'use client';
+import { useIdioma } from '../lib/i18n';
 
 import { useState, useEffect } from 'react';
 import { Star, ThumbsUp, Loader2 } from 'lucide-react';
@@ -28,6 +29,7 @@ interface ProductReviewsProps {
 }
 
 export default function ProductReviews({ productId }: ProductReviewsProps) {
+  const { t } = useIdioma();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [stats, setStats] = useState<ReviewStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -107,7 +109,7 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
                   />
                 ))}
               </div>
-              <p className="text-sm text-muted mt-1">{stats.total} opiniones</p>
+              <p className="text-sm text-muted mt-1">{t('{n} opiniones', { n: stats.total })}</p>
             </div>
           </div>
 
@@ -135,8 +137,8 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
 
       {reviews.length === 0 && !loading && (
         <div className="text-center py-8 text-muted">
-          <p>Este producto aún no tiene opiniones</p>
-          <p className="text-sm mt-1">¡Sé el primero en valorarlo!</p>
+          <p>{t('Este producto aún no tiene opiniones')}</p>
+          <p className="text-sm mt-1">{t('¡Sé el primero en valorarlo!')}</p>
         </div>
       )}
 
@@ -164,7 +166,7 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
                   )}
                 </div>
                 <div>
-                  <p className="font-medium text-sm">{review.username || 'Anónimo'}</p>
+                  <p className="font-medium text-sm">{review.username || t('Anónimo')}</p>
                   <div className="flex items-center gap-1">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Star
@@ -191,7 +193,7 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
             {review.verified_purchase && (
               <div className="flex items-center gap-1 mt-2 text-xs text-green-600">
                 <ThumbsUp size={12} />
-                <span>Compra verificada</span>
+                <span>{t('Compra verificada')}</span>
               </div>
             )}
           </div>
@@ -203,16 +205,16 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
           onClick={() => setShowForm(true)}
           className="w-full py-2 px-4 bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors"
         >
-          Escribir una opinión
+          {t('Escribir una opinión')}
         </button>
       )}
 
       {showForm && (
         <form onSubmit={submitReview} className="bg-card rounded-lg p-4 border border-card-border space-y-4">
-          <h4 className="font-medium">Tu opinión</h4>
+          <h4 className="font-medium">{t('Tu opinión')}</h4>
 
           <div>
-            <label className="block text-sm mb-1">Valoración</label>
+            <label className="block text-sm mb-1">{t('Valoración')}</label>
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -231,30 +233,30 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
           </div>
 
           <div>
-            <label className="block text-sm mb-1">Título (opcional)</label>
+            <label className="block text-sm mb-1">{t('Título (opcional)')}</label>
             <input
               type="text"
               value={newReview.title}
               onChange={(e) => setNewReview({ ...newReview, title: e.target.value })}
               className="w-full px-3 py-2 rounded border border-card-border bg-background text-foreground"
-              placeholder="Resume tu experiencia"
+              placeholder={t('Resume tu experiencia')}
               maxLength={255}
             />
           </div>
 
           <div>
-            <label className="block text-sm mb-1">Tu opinión (opcional)</label>
+            <label className="block text-sm mb-1">{t('Tu opinión (opcional)')}</label>
             <textarea
               value={newReview.content}
               onChange={(e) => setNewReview({ ...newReview, content: e.target.value })}
               className="w-full px-3 py-2 rounded border border-card-border bg-background text-foreground"
-              placeholder="Cuéntanos tu experiencia con el producto"
+              placeholder={t('Cuéntanos tu experiencia con el producto')}
               rows={4}
               maxLength={2000}
             />
           </div>
 
-          {error && <p className="text-sm text-red-500">{error}</p>}
+          {error && <p className="text-sm text-red-500">{t(error)}</p>}
 
           <div className="flex gap-2">
             <button
@@ -262,14 +264,14 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
               disabled={submitting}
               className="flex-1 py-2 px-4 bg-accent text-white rounded-lg hover:bg-accent/90 transition-colors disabled:opacity-50"
             >
-              {submitting ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : 'Enviar'}
+              {submitting ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : t('Enviar')}
             </button>
             <button
               type="button"
               onClick={() => setShowForm(false)}
               className="py-2 px-4 border border-card-border rounded-lg hover:bg-card-border transition-colors"
             >
-              Cancelar
+              {t('Cancelar')}
             </button>
           </div>
         </form>
