@@ -1,3 +1,4 @@
+import { idiomasAlternos } from '../../../lib/i18n/hreflang';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import MotoBrandClient from './MotoBrandClient';
@@ -41,7 +42,7 @@ export async function generateMetadata({
   return {
     title: `Escapes para ${brand.name} — Silenciosos ITV y Recambios por Modelo | Escapes y Más`,
     description: `Catálogo de ${escapeMention}recambios compatibles para ${brand.activeModelCount} modelos de ${brand.name}. Elige tu modelo y año con envío gratis desde 200 €.`,
-    alternates: { canonical },
+    alternates: { canonical, languages: idiomasAlternos(canonical, `/pt${canonical}`) },
     ...(!hasActiveModels ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: `Escapes y Recambios para ${brand.name} | Escapes y Más`,

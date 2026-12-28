@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import { useAuth } from '../context/AuthContext';
 import { Sparkles, X, Gift, ShieldCheck } from 'lucide-react';
 import { useT } from '../lib/i18n';

@@ -1,3 +1,4 @@
+import { idiomasAlternos } from '../../lib/i18n/hreflang';
 import type { Metadata } from 'next';
 import MotosHubClient from './MotosHubClient';
 import { fetchMotosHub, POPULAR_HOME_MOTOS } from '../../lib/motoSeo';
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
     'Encuentra escapes completos, silenciosos homologados y de competición, colectores y recambios verificados para tu marca, modelo y año de moto. Envío gratis desde 200 €.',
   alternates: {
     canonical: '/escapes',
+    languages: idiomasAlternos('/escapes', '/pt/escapes'),
   },
   openGraph: {
     title: 'Escapes y Recambios por Marca y Modelo de Moto | Escapes y Más',

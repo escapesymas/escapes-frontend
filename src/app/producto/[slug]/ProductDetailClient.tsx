@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import Link from 'next/link';
+import Link from '../../../lib/i18n/Link';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { ShoppingCart, Bell, AlertCircle, Check, AlertTriangle, ChevronDown, Truck, RotateCcw, ShieldCheck } from 'lucide-react';
@@ -24,7 +24,7 @@ import { slugifyManufacturerBrand, isExcludedSupplierBrand } from '../../../lib/
 import { flyToCart } from '../../../lib/flyToCart';
 import KlarnaPlazos from '../../../components/KlarnaPlazos';
 import { useIdioma, type Valores } from '../../../lib/i18n';
-import { useProductoTraducido, useCategoria } from '../../../lib/i18n/catalogo';
+import { useProductoTraducido, useCategoria, type ProductoTraducido } from '../../../lib/i18n/catalogo';
 
 const FrequentlyBoughtTogether = dynamic(
   () => import('../../../components/FrequentlyBoughtTogether'),
@@ -62,7 +62,12 @@ function restockLabel(iso: string, t: (texto: string, valores?: Valores) => stri
     : t('previsto el {fecha} (en {semanas} semanas)', { fecha: when, semanas: weeks });
 }
 
-export default function ProductDetailClient({ slug, initialProduct }: { slug: string; initialProduct?: Product | null }) {
+export default function ProductDetailClient({ slug, initialProduct, traduccionInicial }: {
+  slug: string;
+  initialProduct?: Product | null;
+  /** Traducción portuguesa ya resuelta en el servidor (/pt/producto): se usa en el primer pintado sin pedirla de nuevo. */
+  traduccionInicial?: ProductoTraducido | null;
+}) {
   const router = useRouter();
   const { addToCart } = useCart();
   // Idioma de la tienda: los textos visibles pasan por t(); el de la BD y la analítica no.
@@ -118,7 +123,11 @@ export default function ProductDetailClient({ slug, initialProduct }: { slug: st
   }, [product?.id]);
 
   // Traducción al portugués (solo para pintar; la ficha, el JSON-LD y las URLs siguen con los datos originales).
-  const trad = useProductoTraducido(product?.sku);
+  // Si el servidor ya trajo la traducción no se vuelve a pedir (el hook recibe null y no hace petición).
+  // Solo vale para la ficha con la que se pintó: al cambiar de variante (otro SKU) se vuelve a pedir en el cliente.
+  const usarInicial = Boolean(traduccionInicial) && product?.sku === initialProduct?.sku;
+  const tradCliente = useProductoTraducido(usarInicial ? null : product?.sku);
+  const trad = usarInicial ? traduccionInicial : tradCliente;
   const traducirCategoria = useCategoria();
 
   const compatRows = useMemo(() => (product?.compatibility || []).map(normalizeCompat), [product?.compatibility]);

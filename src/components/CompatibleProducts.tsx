@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Wrench, Loader2, AlertCircle, ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import { Product } from '../types';
 import { fetchCategories, fetchProducts, fetchProductsBySkus } from '../lib/api';
 import { parseBike } from '../lib/constants';

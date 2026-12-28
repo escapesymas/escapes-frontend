@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '../../lib/i18n/Link';
 import { Mail, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 import Header from '../../components/Header';
 import { apiRequest } from '../../lib/constants';

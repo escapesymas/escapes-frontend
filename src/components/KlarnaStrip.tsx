@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import { ChevronRight } from 'lucide-react';
 import { trackEvent } from '../lib/umami';
 import { KLARNA_BARRA, KLARNA_BARRA_MOVIL, KLARNA_INFO_URL, KLARNA_TAE_BARRA } from '../lib/klarna';

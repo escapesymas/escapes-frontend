@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 
 import React, { useRef, useEffect, useState } from 'react';
 import { Bike, Sparkles, ArrowUpRight, ChevronDown } from 'lucide-react';

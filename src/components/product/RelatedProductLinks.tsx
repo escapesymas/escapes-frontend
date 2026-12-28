@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../lib/i18n/Link';
 import { getImageUrl } from '../../lib/constants';
 import { T } from '../../lib/i18n/T';
 

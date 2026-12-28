@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import CookieSettingsButton from './CookieSettingsButton';
 import KlarnaLogo from './KlarnaLogo';
 import KlarnaInfoLink from './KlarnaInfoLink';

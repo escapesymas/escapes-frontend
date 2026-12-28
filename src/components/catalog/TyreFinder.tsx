@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '../../lib/i18n/Link';
 import { Loader2, RotateCcw } from 'lucide-react';
 import type { SizedKind } from '../../lib/catalogParams';
 import { useT } from '../../lib/i18n';

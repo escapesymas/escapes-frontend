@@ -3,7 +3,7 @@ import { useIdioma } from '../lib/i18n';
 
 import React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import { ShoppingBag, ArrowLeft } from 'lucide-react';
 import { Product } from '../types';
 

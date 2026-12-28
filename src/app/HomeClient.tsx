@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps, @next/next/no-img-element, @typescript-eslint/no-unused-vars */
 'use client';
 import { trackEvent } from '../lib/analytics';
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';

@@ -1,6 +1,7 @@
+import { idiomasAlternos } from '../../../lib/i18n/hreflang';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '../../../lib/i18n/Link';
 import { redirect, notFound } from 'next/navigation';
 import CatalogClient from './CatalogClient';
 import { Category3, Product, FilterOptions } from '../../../types';
@@ -100,7 +101,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical },
+    alternates: { canonical, languages: idiomasAlternos(path, `/pt${path}`) },
     openGraph: {
       type: 'website',
       title,

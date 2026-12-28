@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '../../lib/i18n/Link';
 import { Search, Flame, ShieldCheck, Wrench, ChevronDown, ArrowRight } from 'lucide-react';
 import Header from '../../components/Header';
 import BottomNav from '../../components/BottomNav';

@@ -1,4 +1,4 @@
-/** Sitemap: índice en /sitemap.xml y partes en /sitemaps/{pages|motos|marcas|escapes|0..N}.xml */
+/** Sitemap: índice en /sitemap.xml y partes en /sitemaps/{pages|motos|marcas|escapes|0..N}.xml; versión portuguesa en /sitemaps/pt-*.xml */
 export const SITE_URL = 'https://escapesymas.com';
 export const API_BASE = process.env.API_URL || 'https://api.escapesymas.com';
 export const PRODUCTS_PER_SITEMAP = 5000;
@@ -11,9 +11,9 @@ export const xmlEscape = (s: string) =>
 export interface ProductCounts { total: number; escapes: number; resto: number }
 
 /** Productos que entran en el sitemap (con stock y foto propia): en total, escapes y resto. */
-export async function productCounts(): Promise<ProductCounts> {
+export async function productCounts(lang: 'es' | 'pt' = 'es'): Promise<ProductCounts> {
   try {
-    const res = await fetch(`${API_BASE}/api/catalog/sitemap-count`, { next: { revalidate: 3600 } });
+    const res = await fetch(`${API_BASE}/api/catalog/sitemap-count${lang === 'pt' ? '?lang=pt' : ''}`, { next: { revalidate: 3600 } });
     if (res.ok) {
       const d = await res.json();
       return { total: Number(d.total) || 0, escapes: Number(d.escapes) || 0, resto: Number(d.resto) || 0 };
@@ -27,3 +27,6 @@ export function xmlResponse(body: string): Response {
     headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600, s-maxage=3600' },
   });
 }
+
+/** Prefijo de las URLs de un idioma en el sitemap. */
+export const prefijoIdioma = (lang: 'es' | 'pt') => (lang === 'pt' ? '/pt' : '');

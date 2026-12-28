@@ -1,3 +1,4 @@
+import { idiomasAlternos } from '../../../lib/i18n/hreflang';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import MarcaLandingClient from './MarcaLandingClient';
@@ -70,7 +71,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical },
+    alternates: { canonical, languages: idiomasAlternos(basePath, `/pt${basePath}`) },
     openGraph: {
       type: 'website',
       title,

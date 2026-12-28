@@ -1,3 +1,4 @@
+import { idiomasAlternos } from '../../lib/i18n/hreflang';
 import type { Metadata } from 'next';
 import MarcasDirectoryClient from './MarcasDirectoryClient';
 import { fetchBrandsDirectory, POPULAR_FOOTER_MANUFACTURER_BRANDS } from '../../lib/brandSeo';
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
     'Directorio completo de más de 200 fabricantes de escapes, frenos, kits de transmisión, cascos y neumáticos de moto: IXIL, Yasuni, Tecnigas, Yoshimura, Brembo, Arai, AFAM y Michelin.',
   alternates: {
     canonical: '/marcas',
+    languages: idiomasAlternos('/marcas', '/pt/marcas'),
   },
   openGraph: {
     title: 'Marcas de Escapes, Recambios y Equipamiento de Moto | Escapes y Más',

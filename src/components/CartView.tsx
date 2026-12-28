@@ -8,7 +8,7 @@ import { tiktokServerContext } from '../lib/tiktok';
 import { trackEvent as trackUmami, short } from '../lib/umami';
 import { useCart, CartItem, CartProductInput } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import { MARKETING_TIERS, MAX_CART_DISCOUNT, FREE_SHIPPING_MIN, DELIVERY_ES, DELIVERY_EU, PHONE_REGEX, getImageUrl, formatOrderNumber, apiRequest } from '../lib/constants';
 import { PaisEnvio, MENSAJE_DESTINO, paisDeCp, cpCompleto, errorDestino } from '../lib/envio';
 import { Product } from '../types';

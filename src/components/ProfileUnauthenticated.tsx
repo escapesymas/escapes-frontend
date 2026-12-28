@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { User } from 'lucide-react';
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import { useT } from '../lib/i18n';
 
 export default function ProfileUnauthenticated() {

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import { trackEvent } from '../lib/umami';
 import { KLARNA_INFO_URL } from '../lib/klarna';
 

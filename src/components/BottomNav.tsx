@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { ShoppingBag, Bike, Cpu, MessageSquare, User, LogIn, Library } from 'lucide-react';
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import { useAuth } from '../context/AuthContext';
 import { useAppearOnce } from '../lib/appearOnce';
 import { useT } from '../lib/i18n';

@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import { idiomasAlternos } from '../../lib/i18n/hreflang';
+import Link from '../../lib/i18n/Link';
 import { Metadata } from 'next';
 import Header from '../../components/Header';
 import { T } from '../../lib/i18n/T';
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
   title: 'Paga en 3 plazos sin intereses con Klarna — Escapes y Más',
   description:
     'Paga tu compra de escapes y recambios de moto en 3 plazos sin intereses con Klarna. Cómo funciona, para quién es y cuánto puedes aplazar.',
-  alternates: { canonical: 'https://escapesymas.com/pago-a-plazos' },
+  alternates: { canonical: 'https://escapesymas.com/pago-a-plazos', languages: idiomasAlternos('/pago-a-plazos', '/pt/pago-a-plazos') },
 };
 
 const PASOS = [

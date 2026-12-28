@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '../../../lib/i18n/Link';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, ChevronDown, Search, Wrench, Flame, X } from 'lucide-react';
 import Header from '../../../components/Header';

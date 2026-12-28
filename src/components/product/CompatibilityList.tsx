@@ -2,7 +2,7 @@
 import { useIdioma } from '../../lib/i18n';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '../../lib/i18n/Link';
 import { CompatRow } from './compat';
 import { resolveKnownBrandSlug, slugifyMoto } from '../../lib/motoSeo';
 

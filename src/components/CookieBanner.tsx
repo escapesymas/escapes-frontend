@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import { ChevronDown, ChevronUp, Shield } from 'lucide-react';
 import { useT } from '../lib/i18n';
 

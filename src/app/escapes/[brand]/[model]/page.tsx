@@ -1,3 +1,4 @@
+import { idiomasAlternos } from '../../../../lib/i18n/hreflang';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import MotoModelClient from './MotoModelClient';
@@ -150,7 +151,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical },
+    alternates: { canonical, languages: idiomasAlternos(canonical, `/pt${canonical}`) },
     ...(shouldNoIndex ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title,

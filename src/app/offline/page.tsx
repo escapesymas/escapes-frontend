@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../lib/i18n/Link';
 import type { Metadata } from 'next';
 import { T } from '../../lib/i18n/T';
 
