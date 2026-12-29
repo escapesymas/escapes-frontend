@@ -6,13 +6,23 @@
  * TAE y, cuando hay sitio, del ejemplo de pago: son los textos que prescribe
  * Klarna para los comercios que cobran a través de Stripe (docs de Klarna,
  * «BNPL promotion rules 101», mercado español).
+ *
+ * Portugal tiene sus propias condiciones (solo residentes en Portugal y tope de
+ * 2100 €): el texto legal en portugués está en `lib/i18n/pt/cuenta.ts`.
  */
 
 import { FREE_SHIPPING_MIN, SHIPPING_COST } from './constants';
+import type { PaisEnvio } from './envio';
 
 /** Importe mínimo y máximo que admite el «paga en 3» de Klarna en España. */
 export const KLARNA_MIN = 1;
 export const KLARNA_MAX = 4500;
+/**
+ * En Portugal el máximo es menor. Comprobado el 29/12/2026 con nuestra cuenta de
+ * Stripe (a 2050 € ofrece los 3 plazos y a 2500 € no) y en la documentación de
+ * Stripe («Klarna payments», país PT).
+ */
+export const KLARNA_MAX_PT = 2100;
 
 /**
  * Importe del pedido a partir del cual se anuncia el pago a plazos.
@@ -38,7 +48,7 @@ export const KLARNA_SIN_INTERESES = 'sin intereses';
 export const KLARNA_EMPUJE = 'y paga a plazos';
 export const KLARNA_CARRITO = 'o 3 plazos de {importe} sin intereses con';
 export const KLARNA_CARRITO_EMPUJE = 'Añade {importe} y paga en 3 plazos sin intereses con';
-export const KLARNA_FICHA_COMISIONES = 'Sin intereses ni comisiones';
+export const KLARNA_FICHA_COMISIONES = 'Sin intereses ni comisiones si pagas a tiempo';
 export const KLARNA_PIE = '3 plazos sin intereses';
 
 /** Sustituye {importe} por la cifra en euros. */
@@ -63,10 +73,11 @@ export const KLARNA_INFO_URL = '/pago-a-plazos';
 /**
  * Reparto del importe en 3 plazos: los dos primeros iguales y el tercero recoge
  * el céntimo sobrante, para que la suma cuadre siempre con el total.
- * Devuelve null si el importe está fuera del rango que admite Klarna.
+ * Devuelve null si el importe está fuera del rango que admite Klarna en ese país.
  */
-export function plazos3(importe: number): [number, number, number] | null {
-  if (!Number.isFinite(importe) || importe < KLARNA_MIN || importe > KLARNA_MAX) return null;
+export function plazos3(importe: number, pais: PaisEnvio = 'ES'): [number, number, number] | null {
+  const maximo = pais === 'PT' ? KLARNA_MAX_PT : KLARNA_MAX;
+  if (!Number.isFinite(importe) || importe < KLARNA_MIN || importe > maximo) return null;
   const centimos = Math.round(importe * 100);
   const base = Math.floor(centimos / 3);
   const resto = centimos - base * 3;

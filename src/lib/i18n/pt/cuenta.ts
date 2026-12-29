@@ -1,4 +1,6 @@
 // Acceso, perfil, pedidos, confirmación, contacto y avisos.
+import { KLARNA_LEGAL } from '../../klarna';
+
 export const cuenta: Record<string, string> = {
   'Tu Perfil': 'O seu perfil',
   'Inicia sesión para ver tu garaje y tu historial de pedidos.': 'Inicie sessão para ver a sua garagem e o histórico de encomendas.',
@@ -190,21 +192,27 @@ export const cuenta: Record<string, string> = {
   'Si es sobre un producto, indica la moto (marca, modelo y año) o la referencia.': 'Se for sobre um produto, indica a mota (marca, modelo e ano) ou a referência.',
   'Enviar mensaje': 'Enviar mensagem',
   'o escribe a': 'ou escreva para',
+  // Klarna en Portugal (29/12/2026). No es una traducción del texto de España: son las condiciones de los
+  // documentos de Klarna para Portugal (pré-contrato «Pague em 3» y términos pt_pt/paylaterin3).
+  [KLARNA_LEGAL]:
+    'O pagamento em 3 prestações sem juros é um crédito oferecido pela Klarna Bank AB. Exemplo para uma compra de 120 €: 3 pagamentos de 40 €, TAN 0 %, TAEG 0 %, montante total 120 €. ' +
+    'Para compras até 2100 €, apenas para maiores de 18 anos residentes em Portugal, e sujeito à aprovação da Klarna. Se se atrasar num pagamento, a Klarna pode cobrar taxas de atraso. ' +
+    'Consulte os termos e condições em https://www.klarna.com/pt/termos-e-condicoes/',
   'Paga en 3 plazos sin intereses con Klarna': 'Paga em 3 prestações sem juros com a Klarna',
-  'Todos los escapes y recambios de la tienda se pueden pagar en tres plazos sin intereses. Pagas el primer plazo al confirmar el pedido y los otros dos más adelante, sin que te cueste nada.': 'Todos os escapes e peças da loja podem ser pagos em três prestações sem juros. Paga a primeira prestação ao confirmar a encomenda e as outras duas mais tarde, sem qualquer custo.',
+  'Todos los escapes y recambios de la tienda se pueden pagar en tres plazos sin intereses. Pagas el primer plazo al confirmar el pedido y los otros dos más adelante, sin que te cueste nada si pagas a tiempo.': 'Os escapes e peças da loja podem ser pagos em três prestações sem juros, em encomendas até 2100 €. Paga a primeira prestação ao confirmar a encomenda e as outras duas mais tarde, sem custos se pagar a tempo.',
   'Cómo funciona': 'Como funciona',
   'Elige Klarna al pagar': 'Escolha a Klarna ao pagar',
-  'En el paso final del pedido, entre tarjeta, Bizum y Klarna, eliges Klarna. No hay que pedirlo por adelantado ni volver a hacerlo después.': 'No passo final da encomenda, entre cartão, Bizum e Klarna, escolhes a Klarna. Não é preciso pedi-lo com antecedência nem voltar a fazê-lo depois.',
+  'En el paso final del pedido, entre tarjeta, Bizum y Klarna, eliges Klarna. No hay que pedirlo por adelantado ni volver a hacerlo después.': 'No passo final da encomenda, escolha a Klarna como forma de pagamento. Não é preciso pedi-lo com antecedência nem voltar a fazê-lo depois.',
   'Klarna te da el visto bueno en el momento': 'A Klarna dá-lhe a aprovação no momento',
-  'Te abre la página de Klarna, introduces tus datos (puedes usar una tarjeta o tu cuenta bancaria) y en unos segundos sabes si te lo aprueban. Es una decisión de Klarna, no nuestra.': 'Abre-se a página da Klarna, introduz os seus dados (pode usar um cartão ou a sua conta bancária) e em poucos segundos fica a saber se é aprovado. É uma decisão da Klarna, não nossa.',
-  'Pagas el primer plazo y el resto solo': 'Pagas a primeira prestação e o resto automaticamente',
-  'Se carga el primer plazo al confirmar el pedido. Los otros dos se cargan automáticamente 30 y 60 días después, sin que tengas que hacer nada.': 'A primeira prestação é debitada ao confirmar a encomenda. As outras duas são debitadas automaticamente 30 e 60 dias depois, sem que tenhas de fazer nada.',
-  'Sin intereses, sin comisiones': 'Sem juros, sem comissões',
+  'Te abre la página de Klarna, introduces tus datos (puedes usar una tarjeta o tu cuenta bancaria) y en unos segundos sabes si te lo aprueban. Es una decisión de Klarna, no nuestra.': 'Abre-se a página da Klarna, introduz os seus dados e um cartão de débito ou de crédito (os pré-pagos não são aceites) e em poucos segundos fica a saber se é aprovado. É uma decisão da Klarna, não nossa.',
+  'Pagas el primer plazo y el resto solo': 'Paga a primeira prestação e o resto é automático',
+  'Se carga el primer plazo al confirmar el pedido. Los otros dos se cargan automáticamente 30 y 60 días después, sin que tengas que hacer nada.': 'A primeira prestação é debitada ao confirmar a encomenda. As outras duas são debitadas automaticamente 30 e 60 dias depois, sem ter de fazer nada.',
+  'Sin intereses, sin comisiones si pagas a tiempo': 'Sem juros',
   'El producto «Paga en 3 plazos sin intereses» es un producto ofrecido por Klarna Bank AB. Cuando eliges Klarna en el momento de pagar, Klarna te muestra las opciones disponibles para tu compra y tú decides.': 'O produto «Paga em 3 prestações sem juros» é oferecido pela Klarna Bank AB. Quando escolhe a Klarna no momento de pagar, a Klarna mostra-lhe as opções disponíveis para a sua compra e é o cliente quem decide.',
   'Para algunas compras Klarna puede pedir un pago inicial más alto. El importe de cada plazo se confirma al pagar.': 'Para algumas compras a Klarna pode pedir um pagamento inicial mais alto. O valor de cada prestação confirma-se ao pagar.',
   'Preguntas frecuentes': 'Perguntas frequentes',
   '¿De verdad no hay intereses ni comisiones?': 'Não há mesmo juros nem comissões?',
-  'Sí. El «paga en 3 plazos» de Klarna va sin intereses: TIN 0 % y TAE 0 %. No pagamos comisión y el importe total que pagas es exactamente el del pedido.': 'Sim. O «paga em 3 prestações» da Klarna é sem juros: TIN 0 % e TAE 0 %. Não cobramos comissão e o montante total que paga é exatamente o da encomenda.',
+  'Sí, si pagas a tiempo. El «paga en 3 plazos» de Klarna va sin intereses: TIN 0 % y TAE 0 %. No pagamos comisión y el importe total que pagas es exactamente el del pedido.': 'Sim. O «paga em 3 prestações» da Klarna é sem juros: TAN 0 % e TAEG 0 %. Se pagar a tempo, o montante total é exatamente o da encomenda. Se se atrasar num pagamento, a Klarna pode cobrar-lhe uma taxa de atraso.',
   '¿Sobre qué importe se calculan los plazos?': 'Sobre que montante são calculadas as prestações?',
   'Sobre el total del pedido: productos, envío y descuentos aplicados. En las fichas y en el catálogo, el importe que se enseña es el del producto sin envío, así que puede variar un poco al llegar al paso de pago. Klarna reparte siempre el importe total del pedido.': 'Sobre o total da encomenda: produtos, envio e descontos aplicados. Nas fichas e no catálogo, o montante apresentado é o do produto sem envio, por isso pode variar um pouco ao chegar ao passo de pagamento. A Klarna divide sempre o montante total da encomenda.',
   '¿Necesito tener cuenta en Klarna?': 'Preciso de ter conta na Klarna?',
@@ -214,13 +222,13 @@ export const cuenta: Record<string, string> = {
   '¿Puedo devolver el producto si lo paga a plazos?': 'Posso devolver o produto se o pagar em prestações?',
   'Claro. Tienes 14 días para desistir, como con cualquier otra compra. Cuando confirmamos el reembolso, Klarna anula los plazos que quedaban pendientes y te devolvemos el dinero. Tienes más detalle en la política de devoluciones.': 'Claro. Tem 14 dias para desistir, como em qualquer outra compra. Quando confirmamos o reembolso, a Klarna anula as prestações que faltavam e devolvemos-lhe o dinheiro. Tem mais detalhes na política de devoluções.',
   '¿Cuánto puedo aplazar?': 'Quanto posso dividir em prestações?',
-  'En España, el pago en 3 plazos de Klarna va de {minimo} € a {maximo} € por compra, y el importe mínimo y máximo puede variar según el comercio. Además está sujeto a la aprobación de Klarna: si no te lo aprueban, puedes pagar con tarjeta o Bizum sin problema. En nuestra tienda lo anunciamos a partir de {pedido} € de pedido (productos + envío − descuentos): por debajo de esa cantidad te decimos cuánto falta por añadir.': 'Em Espanha, o pagamento em 3 prestações da Klarna vai de {minimo} € a {maximo} € por compra, e o montante mínimo e máximo pode variar consoante o comerciante. Além disso, está sujeito à aprovação da Klarna: se não for aprovado, pode pagar com cartão ou Bizum sem problema. Na nossa loja anunciamo-lo a partir de {pedido} € de encomenda (produtos + envio − descontos): abaixo desse valor dizemos-lhe quanto falta adicionar.',
+  'En España, el pago en 3 plazos de Klarna va de {minimo} € a {maximo} € por compra, y el importe mínimo y máximo puede variar según el comercio. Además está sujeto a la aprobación de Klarna: si no te lo aprueban, puedes pagar con tarjeta o Bizum sin problema. En nuestra tienda lo anunciamos a partir de {pedido} € de pedido (productos + envío − descuentos): por debajo de esa cantidad te decimos cuánto falta por añadir.': 'Em Portugal, o pagamento em 3 prestações da Klarna aceita compras até {maximo_pt} €, e o montante mínimo e máximo pode variar consoante o comerciante. Além disso, está sujeito à aprovação da Klarna: se não for aprovado, pode pagar com cartão sem problema. Na nossa loja anunciamo-lo a partir de {pedido} € de encomenda (produtos + envio − descontos): abaixo desse valor dizemos-lhe quanto falta adicionar.',
   '¿Es seguro pagar con Klarna aquí?': 'É seguro pagar com a Klarna aqui?',
   'El pago se hace a través de Stripe, el proveedor que gestiona todas las formas de pago de la tienda. Tus datos no pasan por nosotros ni los guardamos: los gestiona Klarna. Y si algo no cuadra, Escapes y Más responde igual que con cualquier otra compra.': 'O pagamento é feito através da Stripe, o fornecedor que gere todas as formas de pagamento da loja. Os seus dados não passam por nós nem os guardamos: quem os gere é a Klarna. E se algo não bater certo, a Escapes y Más responde como em qualquer outra compra.',
   'Lo de siempre': 'O habitual',
   '14 días para devolverlo, sin usar ni montar.': '14 dias para devolver, sem uso nem montagem.',
   '3 años de garantía legal para particulares.': '3 anos de garantia legal para particulares.',
-  'Envío gratis desde 200 € y 5-10 días laborables en España.': 'Envio grátis a partir de 200 € e 5-10 dias úteis em Espanha.',
+  'Envío gratis desde 200 € y 5-10 días laborables en España.': 'Envio grátis a partir de 200 € e 6-12 dias úteis em Portugal continental.',
   'Pago seguro gestionado por Stripe.': 'Pagamento seguro gerido pela Stripe.',
   'Política de devoluciones': 'Política de devoluções',
   'Términos y condiciones': 'Termos e condições',

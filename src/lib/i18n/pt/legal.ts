@@ -25,7 +25,7 @@ export const legal: Record<string, string> = {
   "5. Forma de pago": "5. Forma de pagamento",
   "Escapes y Más acepta las siguientes formas de pago a través del proveedor seguro Stripe:": "A Escapes y Más aceita as seguintes formas de pagamento através do fornecedor seguro Stripe:",
   "Tarjeta de crédito o débito (Visa, Mastercard, American Express).": "Cartão de crédito ou débito (Visa, Mastercard, American Express).",
-  "Klarna (pago a 3 plazos sin intereses, TIN 0 % y TAE 0 %).": "Klarna (pagamento em 3 prestações sem juros, TIN 0 % e TAE 0 %).",
+  "Klarna (pago a 3 plazos sin intereses, TIN 0 % y TAE 0 %).": "Klarna (pagamento em 3 prestações sem juros, TAN 0 % e TAEG 0 %).",
   "Otros métodos habilitados por Stripe en el momento de la compra.": "Outros métodos disponibilizados pela Stripe no momento da compra.",
   "El pago en 3 plazos con Klarna es un producto ofrecido por Klarna Bank AB, sujeto a la aprobación de Klarna y al importe mínimo y máximo que este admita. La información completa está en la": "O pagamento em 3 prestações com a Klarna é um produto oferecido pela Klarna Bank AB, sujeito à aprovação da Klarna e ao montante mínimo e máximo que esta admita. A informação completa encontra-se na",
   "página de pago a plazos": "página de pagamento a prestações",

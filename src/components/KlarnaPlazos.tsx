@@ -19,6 +19,7 @@ import {
   datosPlazos,
   plazos3,
 } from '../lib/klarna';
+import type { PaisEnvio } from '../lib/envio';
 import KlarnaLogo from './KlarnaLogo';
 
 /**
@@ -30,6 +31,9 @@ import KlarnaLogo from './KlarnaLogo';
  *
  * Si el pedido no llega al importe a partir del cual se anuncia el pago a
  * plazos, en vez de la cuota se dice cuánto falta por añadir.
+ *
+ * Si el importe pasa del máximo de Klarna en el país, no se pinta nada. El país
+ * es el de envío cuando se conoce (carrito) y, si no, el del idioma.
  *
  * Los textos vienen de `lib/klarna.ts` y los colores de variables CSS
  * (`--klarna-*`), que es lo que ajusta el editor local.
@@ -46,13 +50,15 @@ interface KlarnaPlazosProps {
   variant?: 'compacta' | 'resumen' | 'detalle';
   /** El importe es el mínimo de un producto con variantes de precio. */
   desde?: boolean;
+  /** País de envío, si ya se sabe. */
+  pais?: PaisEnvio;
   className?: string;
 }
 
-export default function KlarnaPlazos({ amount, pedido = false, variant = 'compacta', desde = false, className = '' }: KlarnaPlazosProps) {
-  // Idioma de la tienda: los textos de klarna.ts pasan por t(); el texto legal (KLARNA_LEGAL) no se traduce.
-  const { t } = useIdioma();
-  const plazos = plazos3(amount);
+export default function KlarnaPlazos({ amount, pedido = false, variant = 'compacta', desde = false, pais, className = '' }: KlarnaPlazosProps) {
+  // Idioma de la tienda: los textos de klarna.ts pasan por t(); en portugués el legal es el de Portugal.
+  const { t, idioma } = useIdioma();
+  const plazos = plazos3(amount, pais ?? (idioma === 'pt' ? 'PT' : 'ES'));
   if (!plazos) return null;
 
   const [primero, , tercero] = plazos;
@@ -67,7 +73,7 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
         >
           {t('Paga en 3 plazos sin intereses con')} <KlarnaLogo alto={14} className="ml-1" />{' '}
           <span className="text-[7px] font-normal" style={{ color: 'var(--klarna-ficha-texto)' }}>
-            {KLARNA_TAE_FICHA}
+            {t(KLARNA_TAE_FICHA)}
           </span>
         </p>
         {falta > 0 ? (
@@ -95,9 +101,9 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
             {t('Cómo funciona →')}
           </KlarnaInfoLink>
         </p>
-        {/* Texto legal de Klarna: va en letra pequeña, al pie del bloque, para que no estorbe. Se queda en español (obligatorio). */}
+        {/* Texto legal de Klarna: va en letra pequeña, al pie del bloque, para que no estorbe. */}
         <p className="text-[10px] leading-relaxed text-text-muted/80 mt-1.5">
-          {KLARNA_LEGAL} {t(KLARNA_NOTA)} {t('El importe de cada plazo se calcula sobre el precio del producto; al pagar se suman el envío y los descuentos y Klarna reparte el total del pedido. El pago a plazos se anuncia a partir de {minimo} € de pedido.', { minimo: KLARNA_MIN_PEDIDO })}
+          {t(KLARNA_LEGAL)} {t(KLARNA_NOTA)} {t('El importe de cada plazo se calcula sobre el precio del producto; al pagar se suman el envío y los descuentos y Klarna reparte el total del pedido. El pago a plazos se anuncia a partir de {minimo} € de pedido.', { minimo: KLARNA_MIN_PEDIDO })}
         </p>
       </div>
     );
@@ -109,12 +115,12 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
         {falta > 0 ? (
           <p className="text-[11px] font-mono leading-snug" style={{ color: 'var(--klarna-carrito-texto)' }}>
             {conImporte(t(KLARNA_CARRITO_EMPUJE), formatEuro(falta))}{' '}
-            <KlarnaLogo alto={13} className="mx-0.5" /> <span className="text-[7px]">{KLARNA_TAE_CARRITO}</span>
+            <KlarnaLogo alto={13} className="mx-0.5" /> <span className="text-[7px]">{t(KLARNA_TAE_CARRITO)}</span>
           </p>
         ) : (
           <p className="text-[11px] font-mono leading-snug" style={{ color: 'var(--klarna-carrito-texto)' }}>
             {conImporte(t(KLARNA_CARRITO), formatEuro(primero))} <KlarnaLogo alto={13} className="mx-0.5" />{' '}
-            <span className="text-[7px]">{KLARNA_TAE_CARRITO}</span>
+            <span className="text-[7px]">{t(KLARNA_TAE_CARRITO)}</span>
           </p>
         )}
         <KlarnaInfoLink
@@ -135,7 +141,7 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
           <span className="text-[10px]">{t(KLARNA_EMPUJE)}</span>
         </span>
         <span className="block whitespace-nowrap mt-0.5 text-[7px]">
-          {KLARNA_TAE_TARJETA} <KlarnaLogo alto={13} className="align-[-1px] ml-0.5" />
+          {t(KLARNA_TAE_TARJETA)} <KlarnaLogo alto={13} className="align-[-1px] ml-0.5" />
         </span>
       </p>
     );
@@ -151,7 +157,7 @@ export default function KlarnaPlazos({ amount, pedido = false, variant = 'compac
         <span className="text-[10px]">{t(KLARNA_SIN_INTERESES)}</span>
       </span>
       <span className="block whitespace-nowrap mt-0.5 text-[7px]">
-        {KLARNA_TAE_TARJETA} <KlarnaLogo alto={13} className="align-[-1px] ml-0.5" />
+        {t(KLARNA_TAE_TARJETA)} <KlarnaLogo alto={13} className="align-[-1px] ml-0.5" />
       </span>
     </p>
   );

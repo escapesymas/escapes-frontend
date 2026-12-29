@@ -29,7 +29,7 @@ export const comun: Record<string, string> = {
   'TikTok @escapesymas': 'TikTok @escapesymas',
   'Métodos de pago:': 'Métodos de pagamento:',
   'Tarjeta': 'Cartão',
-  'TAE 0 %': 'TAE 0 %',
+  'TAE 0 %': 'TAEG 0 %',
   'Cómo funciona': 'Como funciona',
   'Cómo funciona el pago a plazos': 'Como funciona o pagamento em prestações',
   'Comprometidos con el medio ambiente — Envíos neutrales en carbono': 'Comprometidos com o ambiente — Envios neutros em carbono',

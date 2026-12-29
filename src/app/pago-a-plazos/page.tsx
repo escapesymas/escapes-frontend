@@ -3,7 +3,7 @@ import Link from '../../lib/i18n/Link';
 import { Metadata } from 'next';
 import Header from '../../components/Header';
 import { T } from '../../lib/i18n/T';
-import { KLARNA_LEGAL, KLARNA_MAX, KLARNA_MIN, KLARNA_MIN_PEDIDO, KLARNA_NOTA } from '../../lib/klarna';
+import { KLARNA_LEGAL, KLARNA_MAX, KLARNA_MAX_PT, KLARNA_MIN, KLARNA_MIN_PEDIDO, KLARNA_NOTA } from '../../lib/klarna';
 
 export const metadata: Metadata = {
   title: 'Paga en 3 plazos sin intereses con Klarna — Escapes y Más',
@@ -34,7 +34,7 @@ const PREGUNTAS = [
   {
     pregunta: '¿De verdad no hay intereses ni comisiones?',
     respuesta:
-      'Sí. El «paga en 3 plazos» de Klarna va sin intereses: TIN 0 % y TAE 0 %. No pagamos comisión y el importe total que pagas es exactamente el del pedido.',
+      'Sí, si pagas a tiempo. El «paga en 3 plazos» de Klarna va sin intereses: TIN 0 % y TAE 0 %. No pagamos comisión y el importe total que pagas es exactamente el del pedido.',
   },
   {
     pregunta: '¿Sobre qué importe se calculan los plazos?',
@@ -60,7 +60,8 @@ const PREGUNTAS = [
     pregunta: '¿Cuánto puedo aplazar?',
     respuesta:
       'En España, el pago en 3 plazos de Klarna va de {minimo} € a {maximo} € por compra, y el importe mínimo y máximo puede variar según el comercio. Además está sujeto a la aprobación de Klarna: si no te lo aprueban, puedes pagar con tarjeta o Bizum sin problema. En nuestra tienda lo anunciamos a partir de {pedido} € de pedido (productos + envío − descuentos): por debajo de esa cantidad te decimos cuánto falta por añadir.',
-    valores: { minimo: KLARNA_MIN, maximo: KLARNA_MAX.toLocaleString('es-ES'), pedido: KLARNA_MIN_PEDIDO },
+    // `maximo_pt` solo lo usa la traducción al portugués (en Portugal el tope es otro).
+    valores: { minimo: KLARNA_MIN, maximo: KLARNA_MAX.toLocaleString('es-ES'), maximo_pt: KLARNA_MAX_PT, pedido: KLARNA_MIN_PEDIDO },
   },
   {
     pregunta: '¿Es seguro pagar con Klarna aquí?',
@@ -78,7 +79,7 @@ export default function PagoAPlazosPage() {
           <T texto="Paga en 3 plazos sin intereses con Klarna" />
         </h1>
         <p className="text-xs font-sans text-foreground/80 leading-relaxed mb-8">
-          <T texto="Todos los escapes y recambios de la tienda se pueden pagar en tres plazos sin intereses. Pagas el primer plazo al confirmar el pedido y los otros dos más adelante, sin que te cueste nada." />
+          <T texto="Todos los escapes y recambios de la tienda se pueden pagar en tres plazos sin intereses. Pagas el primer plazo al confirmar el pedido y los otros dos más adelante, sin que te cueste nada si pagas a tiempo." />
         </p>
 
         <div className="text-xs font-sans text-foreground/80 leading-relaxed space-y-4">
@@ -100,11 +101,11 @@ export default function PagoAPlazosPage() {
           </section>
 
           <section>
-            <h2 className="font-mono text-sm font-bold uppercase text-foreground mb-2"><T texto="Sin intereses, sin comisiones" /></h2>
+            <h2 className="font-mono text-sm font-bold uppercase text-foreground mb-2"><T texto="Sin intereses, sin comisiones si pagas a tiempo" /></h2>
             <p>
               <T texto="El producto «Paga en 3 plazos sin intereses» es un producto ofrecido por Klarna Bank AB. Cuando eliges Klarna en el momento de pagar, Klarna te muestra las opciones disponibles para tu compra y tú decides." />
             </p>
-            <p>{KLARNA_LEGAL}</p>
+            <p><T texto={KLARNA_LEGAL} /></p>
             <p><T texto={KLARNA_NOTA} /></p>
           </section>
 

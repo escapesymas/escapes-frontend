@@ -1225,7 +1225,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                     {t('Envío fuera del territorio del IVA: el IGIC / IPSI y los gastos de despacho de aduana corren a cargo del destinatario.')}
                   </p>
                 )}
-                <KlarnaPlazos amount={total} pedido variant="resumen" className="mt-2 pt-2 border-t border-card-border/60" />
+                <KlarnaPlazos amount={total} pedido pais={shippingData.country} variant="resumen" className="mt-2 pt-2 border-t border-card-border/60" />
               </div>
             </div>
 
@@ -1680,7 +1680,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
                   </div>
                 </div>
 
-                <KlarnaPlazos amount={total} pedido variant="resumen" className="mb-5" />
+                <KlarnaPlazos amount={total} pedido pais={shippingData.country} variant="resumen" className="mb-5" />
 
                 <button
                   onClick={() => {
