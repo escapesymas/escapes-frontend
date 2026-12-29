@@ -13,6 +13,8 @@ interface Props {
 }
 
 const PAGE = 12;
+/** Filas que van ya en el HTML (ocultas tras «Ver más») para que Google siga sus enlaces; más engordaría el móvil. */
+const EN_HTML = 48;
 
 /**
  * Compatibilidades agrupadas por marca + modelo con sus años en una línea
@@ -68,13 +70,13 @@ export default function CompatibilityList({ rows, motoPages }: Props) {
         <p className="text-xs text-text-muted py-2">{t('Ningún vehículo coincide con la búsqueda.')}</p>
       ) : (
         <ul className="divide-y divide-card-border border border-card-border rounded">
-          {groups.slice(0, visible).map((g) => {
+          {groups.slice(0, Math.max(visible, EN_HTML)).map((g, i) => {
             const brandSlug = resolveKnownBrandSlug(g.brand);
             const modelSlug = brandSlug && g.model ? slugifyMoto(g.model) : null;
             // Solo se enlaza la página de modelo si existe (evita 404 en Google).
             const tienePagina = !!brandSlug && !!modelSlug && paginas.has(`${brandSlug}/${modelSlug}`);
             return (
-              <li key={`${g.brand}|${g.model}|${g.cc}`} className="px-3 py-2 flex items-baseline justify-between gap-3">
+              <li key={`${g.brand}|${g.model}|${g.cc}`} className={`px-3 py-2 items-baseline justify-between gap-3 ${i < visible ? 'flex' : 'hidden'}`}>
                 <span className="text-sm text-foreground">
                   {brandSlug ? (
                     <Link
