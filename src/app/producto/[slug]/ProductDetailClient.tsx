@@ -62,9 +62,11 @@ function restockLabel(iso: string, t: (texto: string, valores?: Valores) => stri
     : t('previsto el {fecha} (en {semanas} semanas)', { fecha: when, semanas: weeks });
 }
 
-export default function ProductDetailClient({ slug, initialProduct, traduccionInicial }: {
+export default function ProductDetailClient({ slug, initialProduct, traduccionInicial, motoPages }: {
   slug: string;
   initialProduct?: Product | null;
+  /** Páginas de modelo existentes («marca/modelo») calculadas en el servidor para enlazar la compatibilidad. */
+  motoPages?: string[];
   /** Traducción portuguesa ya resuelta en el servidor (/pt/producto): se usa en el primer pintado sin pedirla de nuevo. */
   traduccionInicial?: ProductoTraducido | null;
 }) {
@@ -399,7 +401,7 @@ export default function ProductDetailClient({ slug, initialProduct, traduccionIn
                   <p className="text-xs text-text-muted mb-3 leading-relaxed">
                     {t('Comprueba aquí los modelos verificados en los que monta este producto. Puedes pulsar en cualquier marca o modelo para ver el catálogo completo de escapes y recambios específicos.')}
                   </p>
-                  <CompatibilityList rows={compatRows} />
+                  <CompatibilityList rows={compatRows} motoPages={motoPages} />
                 </Section>
               )}
 

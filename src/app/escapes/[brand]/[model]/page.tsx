@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import MotoModelClient from './MotoModelClient';
 import { fetchMotoModel, MotoModelData } from '../../../../lib/motoSeo';
+import { componerDescripcion, resumenModelo } from '../../../../lib/motoPaginas';
 import {
   getBreadcrumbSchema,
   getFaqSchema,
@@ -137,15 +138,20 @@ export async function generateMetadata({
   let title: string;
   let description: string;
 
+  // «desde X €» (escapes, o recambios si no hay escapes con precio) y hasta 3 categorías en la description.
+  const { desde, cats } = resumenModelo(res);
+  const desdeTxt = desde != null ? ` desde ${desde.toFixed(2).replace('.', ',')} €` : '';
+  const cola = `Envío gratis desde ${FREE_SHIPPING_MIN} €.`;
+
   if (totalPrimaryEscapes > 0) {
     title = `Escapes ${fullName}${yearSpan ? ` (${yearSpan})` : ''} — Silenciosos y Recambios | Escapes y Más`;
-    description = `Compra escapes completos, silenciosos (homologados y de competición) y ${totalProducts} recambios compatibles con ${fullName}${yearSpan ? ` (${yearSpan})` : ''}. Stock real y envío gratis desde ${FREE_SHIPPING_MIN} €.`;
+    description = componerDescripcion(`Escapes y recambios ${fullName}${yearSpan ? ` (${yearSpan})` : ''}${desdeTxt}`, cats, cola);
   } else if (totalEscapes > 0) {
     title = `Recambios y Accesorios de Escape ${fullName}${yearSpan ? ` (${yearSpan})` : ''} | Escapes y Más`;
-    description = `${totalProducts} recambios verificados y accesorios de escape compatibles con ${fullName}${yearSpan ? ` (${yearSpan})` : ''}: frenos, motor, transmisión y mantenimiento. Envío gratis desde ${FREE_SHIPPING_MIN} €.`;
+    description = componerDescripcion(`Recambios y accesorios de escape ${fullName}${yearSpan ? ` (${yearSpan})` : ''}${desdeTxt}`, cats, cola);
   } else {
     title = `Recambios y Accesorios para ${fullName}${yearSpan ? ` (${yearSpan})` : ''} | Escapes y Más`;
-    description = `Catálogo de ${totalProducts} recambios específicos compatibles con ${fullName}${yearSpan ? ` (${yearSpan})` : ''}. Compatibilidad verificada por año y envío gratis desde ${FREE_SHIPPING_MIN} €.`;
+    description = componerDescripcion(`Recambios para ${fullName}${yearSpan ? ` (${yearSpan})` : ''}${desdeTxt}`, cats, cola);
   }
 
   return {

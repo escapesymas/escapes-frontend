@@ -10,6 +10,7 @@ import { getProductSchema, getBreadcrumbSchema, jsonLd } from '../../../../compo
 import { effectivePrice } from '../../../../lib/pricing';
 import { roadHomologation } from '../../../../lib/homologation';
 import RelatedProductLinks from '../../../../components/product/RelatedProductLinks';
+import { motoPaginasDe } from '../../../../lib/motoPaginas';
 
 // Ficha portuguesa: reutiliza la española (datos, componente y JSON-LD) y solo cambia el texto visible,
 // la metadata y las URLs con prefijo /pt. Sin traducción en caché no se indexa (noindex, sin hreflang).
@@ -105,6 +106,8 @@ export default async function ProductoPtPage({ params }: { params: Promise<{ slu
   ];
 
   const related = await fetchRelatedLinks(sku);
+  // Lista de modelos con página propia (una petición cacheada): para enlazar la compatibilidad.
+  const motoPages = await motoPaginasDe(product.compatibility);
   const nombre = traduccion?.name || product.name;
 
   const productSchema = getProductSchema({
@@ -134,7 +137,7 @@ export default async function ProductoPtPage({ params }: { params: Promise<{ slu
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(productSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />
-      <ProductDetailClient slug={slug} initialProduct={product} traduccionInicial={traduccion} />
+      <ProductDetailClient slug={slug} initialProduct={product} traduccionInicial={traduccion} motoPages={motoPages} />
       <RelatedProductLinks items={related} />
     </>
   );

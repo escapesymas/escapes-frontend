@@ -7,6 +7,7 @@ import { getProductSchema, getBreadcrumbSchema, jsonLd } from '../../../componen
 import { effectivePrice } from '../../../lib/pricing';
 import { roadHomologation } from '../../../lib/homologation';
 import RelatedProductLinks from '../../../components/product/RelatedProductLinks';
+import { motoPaginasDe } from '../../../lib/motoPaginas';
 import { SITE_URL, decodeSlug, fetchProductBySlug, fetchRelatedLinks, fetchTraduccionProducto, cleanProductTitle } from './datos';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -106,6 +107,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   ];
 
   const related = await fetchRelatedLinks(product.sku || slug);
+  // Lista de modelos con página propia (una petición cacheada): para enlazar la compatibilidad.
+  const motoPages = await motoPaginasDe(product.compatibility);
 
   const productSchema = getProductSchema({
     name: product.name,
@@ -140,7 +143,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }}
       />
-      <ProductDetailClient slug={slug} initialProduct={product} />
+      <ProductDetailClient slug={slug} initialProduct={product} motoPages={motoPages} />
       <RelatedProductLinks items={related} />
     </>
   );

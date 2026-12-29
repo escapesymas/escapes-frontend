@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { fetchMotoModel } from '../../../../../lib/motoSeo';
+import { componerDescripcion, resumenModelo } from '../../../../../lib/motoPaginas';
 import { FREE_SHIPPING_MIN } from '../../../../../lib/constants';
 import { BASE_URL, idiomasAlternos } from '../../../../../lib/i18n/hreflang';
 
@@ -49,15 +50,20 @@ export async function generateMetadata({
   let title: string;
   let description: string;
 
+  // «desde X €» (escapes, ou peças si no hay escapes con precio) y hasta 3 categorías en la description.
+  const { desde, cats } = resumenModelo(res);
+  const desdeTxt = desde != null ? ` desde ${desde.toFixed(2).replace('.', ',')} €` : '';
+  const cola = `Portes grátis a partir de ${FREE_SHIPPING_MIN} €.`;
+
   if (totalPrimaryEscapes > 0) {
     title = `Escapes ${fullName}${anos} — Silenciosos e Peças | Escapes y Más`;
-    description = `Compre escapes completos, silenciosos (homologados e de competição) e ${totalProducts} peças compatíveis com ${fullName}${anos}. Stock real e portes grátis a partir de ${FREE_SHIPPING_MIN} €.`;
+    description = componerDescripcion(`Escapes e peças ${fullName}${anos}${desdeTxt}`, cats, cola);
   } else if (totalEscapes > 0) {
     title = `Peças e Acessórios de Escape ${fullName}${anos} | Escapes y Más`;
-    description = `${totalProducts} peças verificadas e acessórios de escape compatíveis com ${fullName}${anos}: travões, motor, transmissão e manutenção. Portes grátis a partir de ${FREE_SHIPPING_MIN} €.`;
+    description = componerDescripcion(`Peças e acessórios de escape ${fullName}${anos}${desdeTxt}`, cats, cola);
   } else {
     title = `Peças e Acessórios para ${fullName}${anos} | Escapes y Más`;
-    description = `Catálogo de ${totalProducts} peças específicas compatíveis com ${fullName}${anos}. Compatibilidade verificada por ano e portes grátis a partir de ${FREE_SHIPPING_MIN} €.`;
+    description = componerDescripcion(`Peças para ${fullName}${anos}${desdeTxt}`, cats, cola);
   }
 
   return {

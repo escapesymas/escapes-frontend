@@ -8,6 +8,8 @@ import { resolveKnownBrandSlug, slugifyMoto } from '../../lib/motoSeo';
 
 interface Props {
   rows: CompatRow[];
+  /** Páginas de modelo que existen («marca/modelo», desde el servidor): solo se enlaza si está aquí. */
+  motoPages?: string[];
 }
 
 const PAGE = 12;
@@ -16,10 +18,11 @@ const PAGE = 12;
  * Compatibilidades agrupadas por marca + modelo con sus años en una línea
  * (en lugar de una tabla de 5 columnas con scroll lateral en móvil).
  */
-export default function CompatibilityList({ rows }: Props) {
+export default function CompatibilityList({ rows, motoPages }: Props) {
   const { t } = useIdioma();
   const [query, setQuery] = useState('');
   const [visible, setVisible] = useState(PAGE);
+  const paginas = useMemo(() => new Set(motoPages ?? []), [motoPages]);
 
   const groups = useMemo(() => {
     const q = query.toLowerCase().trim();
@@ -68,6 +71,8 @@ export default function CompatibilityList({ rows }: Props) {
           {groups.slice(0, visible).map((g) => {
             const brandSlug = resolveKnownBrandSlug(g.brand);
             const modelSlug = brandSlug && g.model ? slugifyMoto(g.model) : null;
+            // Solo se enlaza la página de modelo si existe (evita 404 en Google).
+            const tienePagina = !!brandSlug && !!modelSlug && paginas.has(`${brandSlug}/${modelSlug}`);
             return (
               <li key={`${g.brand}|${g.model}|${g.cc}`} className="px-3 py-2 flex items-baseline justify-between gap-3">
                 <span className="text-sm text-foreground">
@@ -81,7 +86,7 @@ export default function CompatibilityList({ rows }: Props) {
                   ) : (
                     <span className="font-semibold">{g.brand}</span>
                   )}{' '}
-                  {brandSlug && modelSlug ? (
+                  {tienePagina ? (
                     <Link
                       href={`/escapes/${brandSlug}/${modelSlug}`}
                       className="text-foreground hover:text-accent-text hover:underline transition-colors"
