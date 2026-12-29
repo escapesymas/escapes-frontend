@@ -24,11 +24,7 @@ import KlarnaPlazos from './KlarnaPlazos';
 import { useIdioma, type Valores } from '../lib/i18n';
 import { useNombreTraducido, useCategoria } from '../lib/i18n/catalogo';
 
-// Audit 2026-08-15, finding #41: hardcoded pk_live_ was committed.
-// Fix: NEVER bake a real publishable key into the bundle. The key MUST come
-// from NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY at build time. If it is missing we
-// surface a clear runtime error instead of silently falling back to a secret.
-// La clave publicable de Stripe sale de lib/stripeKey (la comparten el carrito y «Mis pedidos»).
+// La clave publicable de Stripe la manda el servidor y se valida en lib/stripeKey (la comparten el carrito y «Mis pedidos»).
 
 
 
@@ -194,11 +190,8 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
     setShippingData((prev) => (prev.postcode ? prev : { ...prev, country: 'PT' }));
   }, [idioma]);
 
-  // Stripe payment state
-  const initialStripeKey = getStripeKey();
-  const [stripePromise, setStripePromise] = useState<ReturnType<typeof loadStripe> | null>(() =>
-    initialStripeKey ? loadStripe(initialStripeKey) : null
-  );
+  // Stripe payment state (se crea al pedir el pago, con la clave que manda el servidor)
+  const [stripePromise, setStripePromise] = useState<ReturnType<typeof loadStripe> | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [stripePaymentOrderId, setStripePaymentOrderId] = useState<string | null>(null);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -779,7 +772,7 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
 
       const activeKey = getStripeKey(piData.publishableKey);
       if (!activeKey) {
-        throw new Error('Stripe no está configurado. Falta NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY en el build.');
+        throw new Error('Stripe no está configurado.');
       }
       const promesa = loadStripe(activeKey);
       promesa.catch(() => setPaymentLoadError('No se ha podido descargar el formulario de pago.'));
