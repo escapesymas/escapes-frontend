@@ -419,7 +419,7 @@ export default function ProductDetailClient({ slug, initialProduct, traduccionIn
 
         <div className="px-4 md:px-0">
           {product.id && <FrequentlyBoughtTogether productId={product.id} />}
-          <section className="mt-8">
+          <section id="opiniones" className="mt-8 scroll-mt-[var(--header-h)]">
             <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-foreground mb-4">{t('Opiniones de clientes')}</h2>
             <ProductReviews productId={product.id} />
           </section>
