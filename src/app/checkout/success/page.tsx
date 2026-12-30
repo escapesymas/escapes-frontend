@@ -7,6 +7,7 @@ import { useCart } from '../../../context/CartContext';
 import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { formatOrderNumber, apiRequest } from '../../../lib/constants';
 import { trackPurchase } from '../../../lib/analytics';
+import { ofrecerEncuestaGoogle } from '../../../lib/googleReviews';
 import { tiktokServerContext } from '../../../lib/tiktok';
 import { useT } from '../../../lib/i18n';
 import { T } from '../../../lib/i18n/T';
@@ -90,6 +91,7 @@ function SuccessContent() {
           trackPurchase(paymentIntentId, data.orderId || data.id, Number(data.totalCents) || 0, { items: data.items });
           setStatus('ok');
           clearCart();
+          if (data.survey) ofrecerEncuestaGoogle({ orderId: data.orderId || data.id, ...data.survey });
         } else if (res.status === 409 || (data.error && /already|processed/i.test(data.error))) {
           setAlreadyProcessed(true);
           setStatus('ok');

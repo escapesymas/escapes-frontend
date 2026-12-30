@@ -9,8 +9,8 @@ const isProduction = process.env.NODE_ENV === 'production';
 // in the action plan). For development we keep 'unsafe-eval' because esbuild
 // and SWC rely on it for hot reload.
 const scriptSrc = isProduction
-  ? "'self' 'unsafe-inline' https://js.stripe.com https://m.stripe.com https://*.stripe.com https://umami.escapesymas.com https://analytics.tiktok.com"
-  : "'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://m.stripe.com https://*.stripe.com https://umami.escapesymas.com https://analytics.tiktok.com";
+  ? "'self' 'unsafe-inline' https://js.stripe.com https://m.stripe.com https://*.stripe.com https://umami.escapesymas.com https://analytics.tiktok.com https://apis.google.com"
+  : "'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://m.stripe.com https://*.stripe.com https://umami.escapesymas.com https://analytics.tiktok.com https://apis.google.com";
 
 const connectSrc = isProduction
   ? "'self' https://api.stripe.com https://api.escapesymas.com https://umami.escapesymas.com https://analytics.tiktok.com https://analytics-ipv6.tiktokw.us"
@@ -23,7 +23,8 @@ const csp = [
   "frame-ancestors 'none'",
   "img-src 'self' https: data:",
   `script-src ${scriptSrc}`,
-  "frame-src https://js.stripe.com https://hooks.stripe.com https://*.stripe.com",
+  // Google: encuesta de reseñas en «pedido confirmado».
+  "frame-src https://js.stripe.com https://hooks.stripe.com https://*.stripe.com https://apis.google.com https://www.google.com",
   "style-src 'self' 'unsafe-inline'",
   `connect-src ${connectSrc}`,
   "font-src 'self' data:",

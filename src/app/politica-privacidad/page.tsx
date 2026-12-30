@@ -36,6 +36,7 @@ export default function PoliticaPrivacidadPage() {
               <li>{t('Chat de atención con un asesor y avisos de sus respuestas (cuando el usuario lo active).')}</li>
               <li>{t('Cumplimiento de obligaciones legales y fiscales.')}</li>
               <li>{t('Medición de las compras y visitas que llegan desde TikTok (solo si acepta las cookies de marketing): se comunica a TikTok Technology Limited el importe y los productos comprados, junto con su email y teléfono cifrados (SHA-256) y datos técnicos de la visita.')}</li>
+              <li>{t('Encuesta de opinión de Google (solo si acepta las cookies de marketing): al confirmar un pedido, se comunica a Google Ireland Limited su email, el número de pedido, el país y la fecha estimada de entrega para ofrecerle una encuesta sobre la compra, que solo recibirá si la acepta.')}</li>
             </ul>
           </section>
 
