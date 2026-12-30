@@ -27,7 +27,7 @@ export default function PoliticaCookiesPage() {
             <ul className="list-disc pl-5 mt-2 space-y-2">
               <li><strong>{t('Cookies estrictamente necesarias:')}</strong> {t('imprescindibles para el funcionamiento del sitio web, como la gestión del carrito de la compra, la autenticación de usuarios y la seguridad. Estas cookies no requieren consentimiento.')}</li>
               <li><strong>{t('Cookies de análisis (opcionales):')}</strong> {t('nos permiten medir y analizar la navegación de los usuarios en el sitio para mejorar nuestros servicios y avisar a nuestro equipo de la actividad en la tienda (visita, producto visto, carrito, salida). Solo se activan con tu consentimiento. La estadística agregada de la web no usa cookies.')}</li>
-              <li><strong>{t('Cookies de marketing (opcionales):')}</strong> {t('las usa el píxel de TikTok para medir las compras y visitas que llegan desde nuestras publicaciones y anuncios en TikTok. Solo se activan si aceptas la categoría «Marketing» en el aviso de cookies.')}</li>
+              <li><strong>{t('Cookies de marketing (opcionales):')}</strong> {t('las usa el píxel de TikTok para medir las compras y visitas que llegan desde nuestras publicaciones y anuncios en TikTok, y la encuesta de «Reseñas de clientes» de Google en la página de pedido confirmado. Solo se activan si aceptas la categoría «Marketing» en el aviso de cookies.')}</li>
               <li><strong>{t('Cookies de funcionalidad (opcionales):')}</strong> {t('permiten recordar tus preferencias (idioma, configuración del selector de moto, productos favoritos) para ofrecerte una experiencia personalizada.')}</li>
             </ul>
           </section>
@@ -82,7 +82,7 @@ export default function PoliticaCookiesPage() {
                 </tr>
               </tbody>
             </table>
-            <p className="mt-3">{t('Las únicas cookies publicitarias son las del píxel de TikTok, y solo se instalan si aceptas la categoría «Marketing». Cuando la aceptas y compras, también enviamos a TikTok desde nuestro servidor el importe, los productos y tu email y teléfono cifrados (SHA-256), para medir la compra.')}</p>
+            <p className="mt-3">{t('Las cookies publicitarias son las del píxel de TikTok y las de la encuesta de Google, y solo se instalan si aceptas la categoría «Marketing». Cuando la aceptas y compras, enviamos a TikTok desde nuestro servidor el importe, los productos y tu email y teléfono cifrados (SHA-256), para medir la compra. En la página de pedido confirmado, Google puede usar cookies y balizas web y recibe tu email, el número de pedido, el país y la fecha estimada de entrega para ofrecerte su encuesta. Puedes cambiar tu elección cuando quieras, como se explica en «Gestión de cookies».')}</p>
           </section>
 
           <section>
