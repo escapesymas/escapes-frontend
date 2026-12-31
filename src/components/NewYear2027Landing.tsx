@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from '../lib/i18n/Link';
 import { ArrowRight, Flame, Sparkles, Compass, ShieldCheck, Heart, Wrench, ChevronDown } from 'lucide-react';
 import Header from './Header';
+import { useIdioma } from '../lib/i18n';
 
 const PALETTE = ['#facc15', '#eab308', '#fde047', '#fef08a', '#fb923c', '#ffffff'];
 
@@ -330,8 +331,10 @@ const COPY = {
 } as const;
 
 export default function NewYear2027Landing({ locale = 'es' }: { locale?: 'es' | 'pt' }) {
-  const clockLabel = useNewYearClock(locale);
-  const c = COPY[locale];
+  const { idioma } = useIdioma();
+  const activeLocale: 'es' | 'pt' = locale === 'pt' || idioma === 'pt' ? 'pt' : 'es';
+  const clockLabel = useNewYearClock(activeLocale);
+  const c = COPY[activeLocale];
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#09090b] text-slate-100">
