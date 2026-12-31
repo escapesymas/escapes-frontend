@@ -209,33 +209,129 @@ function FireworksCanvas() {
 }
 
 /** Calcula si ya es 2027 en hora de Madrid o cuánto falta para las campanadas. */
-function useNewYearClock() {
-  const [label, setLabel] = useState<string>('¡BIENVENIDO 2027!');
+function useNewYearClock(locale: 'es' | 'pt') {
+  const [label, setLabel] = useState<string>(
+    locale === 'pt' ? 'BEM-VINDO 2027!' : '¡BIENVENIDO 2027!'
+  );
 
   useEffect(() => {
     const target = new Date('2027-01-01T00:00:00+01:00').getTime();
     const update = () => {
       const diff = target - Date.now();
       if (diff <= 0) {
-        setLabel('¡YA ES 2027 · FELIZ AÑO NUEVO!');
+        setLabel(
+          locale === 'pt'
+            ? 'JÁ É 2027 · FELIZ ANO NOVO!'
+            : '¡YA ES 2027 · FELIZ AÑO NUEVO!'
+        );
         return;
       }
       const h = Math.floor(diff / 3_600_000);
       const m = Math.floor((diff % 3_600_000) / 60_000);
       const s = Math.floor((diff % 60_000) / 1000);
       const pad = (n: number) => String(n).padStart(2, '0');
-      setLabel(`CUENTA ATRÁS PARA 2027 · ${pad(h)}:${pad(m)}:${pad(s)}`);
+      setLabel(
+        locale === 'pt'
+          ? `CONTAGEM DECRESCENTE PARA 2027 · ${pad(h)}:${pad(m)}:${pad(s)}`
+          : `CUENTA ATRÁS PARA 2027 · ${pad(h)}:${pad(m)}:${pad(s)}`
+      );
     };
     update();
     const id = setInterval(update, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [locale]);
 
   return label;
 }
 
-export default function NewYear2027Landing() {
-  const clockLabel = useNewYearClock();
+const COPY = {
+  es: {
+    eyebrow: 'Feliz Año Nuevo',
+    heroTitle: 'Gracias por rodar con nosotros este 2026',
+    heroLeadBefore: 'A cada motero que visitó nuestra web, nos consultó por su moto, confió su pedido o simplemente vino buscando el sonido perfecto: ',
+    heroLeadStrong: 'este año nuevo es también vuestro',
+    ctaEscapes: 'Explorar escapes',
+    ctaCatalog: 'Ver catálogo',
+    ctaBrands: 'Marcas',
+    hint: 'Toca cualquier punto de la pantalla para lanzar una lluvia de chispas',
+    scrollLabel: 'Bajar al mensaje de agradecimiento',
+    marquee: [
+      'Feliz Año Nuevo 2027',
+      'Gracias por vuestra confianza',
+      'Por un año lleno de curvas y buen sonido',
+      'Escapes y Más',
+    ],
+    letterBadge: 'Nuestro mensaje para ti',
+    letterTitle: 'Un 2027 con más carretera, más proyectos y el mismo trato cercano',
+    letterP1: 'Durante todo 2026 hemos ampliado el catálogo, afinado la búsqueda por modelo de moto y mejorado cada detalle de la tienda para que encuentres exactamente lo que encaja con tu máquina sin perder tiempo.',
+    letterP2Before: 'Gracias a los que ya sois clientes, a los que nos escribisteis para resolver una duda técnica y a quienes entrasteis por primera vez desde Google o redes sociales. En ',
+    letterP2After: ' seguimos a vuestro lado en cada salida y en cada cambio de pieza.',
+    sign: '¡Gas y salud para todos! — El equipo de Escapes y Más',
+    season: 'Temporada',
+    cards: [
+      {
+        title: 'Miles de moteros',
+        text: 'Gracias por elegir nuestras páginas por modelo y guías de compatibilidad en 2026.',
+      },
+      {
+        title: 'Catálogo ampliado',
+        text: 'Escapes, frenos, filtros de aire, suspensiones y recambios de las marcas que ya conoces.',
+      },
+      {
+        title: 'Siempre a tu lado',
+        text: 'En 2027 seguimos mejorando tiempos, stock en vivo y atención directa desde el chat.',
+      },
+    ],
+    bottomTitle: '¿Preparando la primera salida de 2027?',
+    bottomText: 'Toda la tienda sigue abierta con stock actualizado y envío gratis desde 200 €.',
+    bottomCta: 'Ir a la tienda',
+  },
+  pt: {
+    eyebrow: 'Feliz Ano Novo',
+    heroTitle: 'Obrigado por rodar connosco em 2026',
+    heroLeadBefore: 'A cada motociclista que visitou o nosso site, nos contactou sobre a sua mota, confiou a sua encomenda ou simplesmente veio à procura do som perfeito: ',
+    heroLeadStrong: 'este ano novo também é vosso',
+    ctaEscapes: 'Explorar escapes',
+    ctaCatalog: 'Ver catálogo',
+    ctaBrands: 'Marcas',
+    hint: 'Toque em qualquer ponto do ecrã para lançar uma chuva de faíscas',
+    scrollLabel: 'Descer para a mensagem de agradecimento',
+    marquee: [
+      'Feliz Ano Novo 2027',
+      'Obrigado pela vossa confiança',
+      'Por um ano cheio de curvas e bom som',
+      'Escapes y Más',
+    ],
+    letterBadge: 'A nossa mensagem para si',
+    letterTitle: 'Um 2027 com mais estrada, mais projetos e o mesmo atendimento próximo',
+    letterP1: 'Durante todo o ano de 2026 alargámos o catálogo, afinámos a pesquisa por modelo de mota e melhorámos cada detalhe da loja para que encontre exatamente o que encaixa na sua máquina sem perder tempo.',
+    letterP2Before: 'Obrigado a quem já é cliente, a quem nos escreveu para tirar uma dúvida técnica e a quem nos visitou pela primeira vez através do Google ou das redes sociais. Em ',
+    letterP2After: ' continuamos ao seu lado em cada passeio e em cada troca de peça.',
+    sign: 'Gás e saúde para todos! — A equipa da Escapes y Más',
+    season: 'Época',
+    cards: [
+      {
+        title: 'Milhares de motards',
+        text: 'Obrigado por escolher as nossas páginas por modelo e guias de compatibilidade em 2026.',
+      },
+      {
+        title: 'Catálogo ampliado',
+        text: 'Escapes, travões, filtros de ar, suspensões e peças das marcas que já conhece.',
+      },
+      {
+        title: 'Sempre ao seu lado',
+        text: 'Em 2027 continuamos a melhorar prazos, stock em direto e apoio direto através do chat.',
+      },
+    ],
+    bottomTitle: 'A preparar o primeiro passeio de 2027?',
+    bottomText: 'Toda a loja continua aberta com stock atualizado e envio grátis a partir de 200 €.',
+    bottomCta: 'Ir para a loja',
+  },
+} as const;
+
+export default function NewYear2027Landing({ locale = 'es' }: { locale?: 'es' | 'pt' }) {
+  const clockLabel = useNewYearClock(locale);
+  const c = COPY[locale];
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#09090b] text-slate-100">
@@ -355,7 +451,7 @@ export default function NewYear2027Landing() {
         {/* Año 2027 protagonista con efecto shimmer dorado */}
         <div className="ny-rise ny-rise-delay-1 relative select-none">
           <p className="mb-2 font-mono text-xs font-bold uppercase tracking-[0.35em] text-yellow-400/90 md:text-sm">
-            Feliz Año Nuevo
+            {c.eyebrow}
           </p>
           <h1 className="ny-shimmer-text ny-float text-[clamp(5.2rem,20vw,13rem)] font-black leading-[0.88] tracking-tighter">
             2027
@@ -365,10 +461,10 @@ export default function NewYear2027Landing() {
         {/* Mensaje de agradecimiento */}
         <div className="ny-rise ny-rise-delay-2 mx-auto mt-6 max-w-2xl space-y-3">
           <h2 className="text-balance text-2xl font-extrabold tracking-tight text-white md:text-4xl">
-            Gracias por rodar con nosotros este 2026
+            {c.heroTitle}
           </h2>
           <p className="text-pretty text-sm leading-relaxed text-slate-300 md:text-base">
-            A cada motero que visitó nuestra web, nos consultó por su moto, confió su pedido o simplemente vino buscando el sonido perfecto: <strong className="font-semibold text-yellow-300">este año nuevo es también vuestro</strong>.
+            {c.heroLeadBefore}<strong className="font-semibold text-yellow-300">{c.heroLeadStrong}</strong>.
           </p>
         </div>
 
@@ -379,7 +475,7 @@ export default function NewYear2027Landing() {
             className="group inline-flex items-center gap-2 rounded-md bg-yellow-400 px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 shadow-[0_0_28px_rgba(250,204,21,0.3)] transition-all hover:scale-[1.03] hover:bg-yellow-300"
           >
             <Flame className="h-4 w-4" aria-hidden="true" />
-            Explorar escapes
+            {c.ctaEscapes}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </Link>
           <Link
@@ -387,24 +483,24 @@ export default function NewYear2027Landing() {
             className="inline-flex items-center gap-2 rounded-md border border-slate-700 bg-white/5 px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-white backdrop-blur-sm transition-all hover:border-yellow-400/60 hover:bg-yellow-400/10"
           >
             <Wrench className="h-4 w-4 text-yellow-300" aria-hidden="true" />
-            Ver catálogo
+            {c.ctaCatalog}
           </Link>
           <Link
             href="/marcas"
             className="inline-flex items-center gap-2 rounded-md border border-slate-800 px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-slate-300 transition-all hover:border-slate-600 hover:text-white"
           >
             <Compass className="h-4 w-4 text-yellow-300" aria-hidden="true" />
-            Marcas
+            {c.ctaBrands}
           </Link>
         </div>
 
         <p className="mt-6 font-mono text-[11px] tracking-wide text-slate-500">
-          Toca cualquier punto de la pantalla para lanzar una lluvia de chispas
+          {c.hint}
         </p>
 
         <a
           href="#gracias"
-          aria-label="Bajar al mensaje de agradecimiento"
+          aria-label={c.scrollLabel}
           className="mt-8 inline-flex items-center justify-center rounded-full border border-slate-800 p-2 text-slate-400 transition-colors hover:border-yellow-400/50 hover:text-yellow-300"
         >
           <ChevronDown className="h-4 w-4" aria-hidden="true" />
@@ -419,14 +515,12 @@ export default function NewYear2027Landing() {
         <div className="ny-marquee-track flex w-max gap-10 font-mono text-xs font-bold uppercase tracking-[0.22em] text-yellow-200">
           {[0, 1].map((dup) => (
             <div key={dup} className="flex items-center gap-10">
-              <span>Feliz Año Nuevo 2027</span>
-              <span className="text-yellow-400">✦</span>
-              <span>Gracias por vuestra confianza</span>
-              <span className="text-yellow-400">✦</span>
-              <span>Por un año lleno de curvas y buen sonido</span>
-              <span className="text-yellow-400">✦</span>
-              <span>Escapes y Más</span>
-              <span className="text-yellow-400">✦</span>
+              {c.marquee.map((phrase) => (
+                <React.Fragment key={phrase}>
+                  <span>{phrase}</span>
+                  <span className="text-yellow-400">✦</span>
+                </React.Fragment>
+              ))}
             </div>
           ))}
         </div>
@@ -437,31 +531,31 @@ export default function NewYear2027Landing() {
         <div className="relative overflow-hidden rounded-2xl border border-yellow-400/25 bg-gradient-to-br from-slate-900/90 via-[#111214]/95 to-slate-950/95 p-8 shadow-2xl md:p-12">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-yellow-400/10 blur-3xl"
+            className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.12)_0%,transparent_70%)]"
           />
           <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div className="max-w-2xl space-y-4">
               <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-yellow-300">
                 <Heart className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" aria-hidden="true" />
-                Nuestro mensaje para ti
+                {c.letterBadge}
               </div>
               <h2 className="text-2xl font-extrabold tracking-tight text-white md:text-3xl">
-                Un 2027 con más carretera, más proyectos y el mismo trato cercano
+                {c.letterTitle}
               </h2>
               <p className="text-sm leading-relaxed text-slate-300 md:text-base">
-                Durante todo 2026 hemos ampliado el catálogo, afinado la búsqueda por modelo de moto y mejorado cada detalle de la tienda para que encuentres exactamente lo que encaja con tu máquina sin perder tiempo.
+                {c.letterP1}
               </p>
               <p className="text-sm leading-relaxed text-slate-300 md:text-base">
-                Gracias a los que ya sois clientes, a los que nos escribisteis para resolver una duda técnica y a quienes entrasteis por primera vez desde Google o redes sociales. En <strong className="text-white">2027</strong> seguimos a vuestro lado en cada salida y en cada cambio de pieza.
+                {c.letterP2Before}<strong className="text-white">2027</strong>{c.letterP2After}
               </p>
               <p className="pt-2 font-mono text-xs font-bold uppercase tracking-widest text-yellow-300">
-                ¡Gas y salud para todos! — El equipo de Escapes y Más
+                {c.sign}
               </p>
             </div>
 
             <div className="shrink-0 rounded-xl border border-yellow-400/25 bg-yellow-400/5 px-6 py-5 text-center md:min-w-[200px]">
               <p className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-slate-400">
-                Temporada
+                {c.season}
               </p>
               <p className="mt-1 bg-gradient-to-b from-yellow-200 to-yellow-500 bg-clip-text font-mono text-4xl font-black text-transparent">
                 2027
@@ -475,54 +569,41 @@ export default function NewYear2027Landing() {
 
         {/* 3 TARJETAS DE HITOS */}
         <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {[
-            {
-              icon: Sparkles,
-              title: 'Miles de moteros',
-              text: 'Gracias por elegir nuestras páginas por modelo y guías de compatibilidad en 2026.',
-            },
-            {
-              icon: Wrench,
-              title: 'Catálogo ampliado',
-              text: 'Escapes, frenos, filtros de aire, suspensiones y recambios de las marcas que ya conoces.',
-            },
-            {
-              icon: ShieldCheck,
-              title: 'Siempre a tu lado',
-              text: 'En 2027 seguimos mejorando tiempos, stock en vivo y atención directa desde el chat.',
-            },
-          ].map(({ icon: Icon, title, text }) => (
-            <div
-              key={title}
-              className="group relative overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-yellow-400/40"
-            >
-              <div className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-gradient-to-r from-yellow-400 to-amber-500 transition-transform duration-300 group-hover:scale-x-100" />
-              <Icon className="mb-3 h-5 w-5 text-yellow-400" aria-hidden="true" />
-              <h3 className="font-mono text-sm font-bold uppercase tracking-wider text-white">
-                {title}
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                {text}
-              </p>
-            </div>
-          ))}
+          {[Sparkles, Wrench, ShieldCheck].map((Icon, i) => {
+            const card = c.cards[i];
+            return (
+              <div
+                key={card.title}
+                className="group relative overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-yellow-400/40"
+              >
+                <div className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-gradient-to-r from-yellow-400 to-amber-500 transition-transform duration-300 group-hover:scale-x-100" />
+                <Icon className="mb-3 h-5 w-5 text-yellow-400" aria-hidden="true" />
+                <h3 className="font-mono text-sm font-bold uppercase tracking-wider text-white">
+                  {card.title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                  {card.text}
+                </p>
+              </div>
+            );
+          })}
         </div>
 
         {/* ACCESOS DIRECTOS A LA TIENDA */}
         <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/50 px-6 py-6 text-center md:flex-row md:text-left">
           <div>
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-yellow-300">
-              ¿Preparando la primera salida de 2027?
+              {c.bottomTitle}
             </p>
             <p className="mt-1 text-sm text-slate-300">
-              Toda la tienda sigue abierta con stock actualizado y envío gratis desde 200 €.
+              {c.bottomText}
             </p>
           </div>
           <Link
             href="/universales"
             className="inline-flex shrink-0 items-center gap-2 rounded-md bg-yellow-400 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 transition-all hover:bg-yellow-300"
           >
-            Ir a la tienda
+            {c.bottomCta}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
