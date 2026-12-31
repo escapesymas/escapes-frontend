@@ -5,24 +5,24 @@ import Link from '../lib/i18n/Link';
 import { ArrowRight, Flame, Sparkles, Compass, ShieldCheck, Heart, Wrench, ChevronDown } from 'lucide-react';
 import Header from './Header';
 
-interface Spark {
+const PALETTE = ['#facc15', '#eab308', '#fde047', '#fef08a', '#fb923c', '#ffffff'];
+
+interface SpriteSpark {
   x: number;
   y: number;
   vx: number;
   vy: number;
   alpha: number;
   decay: number;
-  radius: number;
-  color: string;
+  size: number;
+  spriteIdx: number;
   gravity: number;
 }
 
-const PALETTE = ['#facc15', '#eab308', '#fde047', '#fef08a', '#fb923c', '#ffffff'];
-
 /**
  * Fondo animado de fuegos artificiales y chispas doradas en Canvas 2D.
- * Al hacer clic o tocar la pantalla se lanza un destello adicional en ese punto.
- * Respeta la preferencia `prefers-reduced-motion` del sistema.
+ * Optimizado con sprites pre-renderizados, delta-time y capa GPU dedicada
+ * para ir fluido incluso en móvil y pantallas de alta densidad.
  */
 function FireworksCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -33,122 +33,156 @@ function FireworksCanvas() {
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
-    let rafId = 0;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    // Pre-renderizar un sprite circular con halo suave por cada color (una sola vez)
+    const SPRITE_SIZE = 32;
+    const sprites = PALETTE.map((color) => {
+      const off = document.createElement('canvas');
+      off.width = SPRITE_SIZE;
+      off.height = SPRITE_SIZE;
+      const octx = off.getContext('2d');
+      if (octx) {
+        const half = SPRITE_SIZE / 2;
+        const g = octx.createRadialGradient(half, half, 0, half, half, half);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.28, color);
+        g.addColorStop(0.65, color + '55');
+        g.addColorStop(1, color + '00');
+        octx.fillStyle = g;
+        octx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+      }
+      return off;
+    });
 
-    const sparks: Spark[] = [];
-    const embers: Spark[] = [];
+    let rafId = 0;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, width < 768 ? 1.5 : 2);
+
+    const sparks: SpriteSpark[] = [];
+    const embers: SpriteSpark[] = [];
+    const MAX_SPARKS = 260;
 
     const resize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, width < 768 ? 1.5 : 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    window.addEventListener('resize', resize);
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
 
     // Brasas doradas flotando continuamente hacia arriba
     const initEmbers = () => {
       embers.length = 0;
-      const count = Math.min(48, Math.max(20, Math.floor(width / 32)));
+      const count = Math.min(36, Math.max(16, Math.floor(width / 42)));
       for (let i = 0; i < count; i++) {
         embers.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: -(0.25 + Math.random() * 0.55),
-          alpha: 0.15 + Math.random() * 0.55,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -(16 + Math.random() * 28),
+          alpha: 0.2 + Math.random() * 0.5,
           decay: 0,
-          radius: 0.8 + Math.random() * 1.8,
-          color: PALETTE[Math.floor(Math.random() * 3)],
+          size: 6 + Math.random() * 8,
+          spriteIdx: Math.floor(Math.random() * 3),
           gravity: 0,
         });
       }
     };
     initEmbers();
 
-    const burst = (cx: number, cy: number, amount = 46) => {
+    const burst = (cx: number, cy: number, amount = 38) => {
+      // Mantener un tope para no saturar móviles con toques rápidos
+      if (sparks.length > MAX_SPARKS) {
+        sparks.splice(0, sparks.length - MAX_SPARKS);
+      }
       for (let i = 0; i < amount; i++) {
-        const angle = (Math.PI * 2 * i) / amount + (Math.random() - 0.5) * 0.2;
-        const speed = 1.4 + Math.random() * 4.4;
+        const angle = (Math.PI * 2 * i) / amount + (Math.random() - 0.5) * 0.22;
+        const speed = 85 + Math.random() * 210;
         sparks.push({
           x: cx,
           y: cy,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           alpha: 1,
-          decay: 0.011 + Math.random() * 0.012,
-          radius: 1.2 + Math.random() * 2,
-          color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-          gravity: 0.045,
+          decay: 0.68 + Math.random() * 0.55,
+          size: 9 + Math.random() * 11,
+          spriteIdx: Math.floor(Math.random() * sprites.length),
+          gravity: 135,
         });
       }
     };
 
     // Primer saludo luminoso al entrar
     const initialTimers = [
-      setTimeout(() => burst(width * 0.22, height * 0.26, 48), 250),
-      setTimeout(() => burst(width * 0.78, height * 0.22, 52), 700),
-      setTimeout(() => burst(width * 0.5, height * 0.18, 56), 1250),
+      setTimeout(() => burst(width * 0.22, height * 0.26, 38), 220),
+      setTimeout(() => burst(width * 0.78, height * 0.22, 40), 650),
+      setTimeout(() => burst(width * 0.5, height * 0.18, 42), 1150),
     ];
 
-    // Fuegos periódicos automáticos
-    let lastAuto = performance.now();
+    let lastTime = performance.now();
+    let lastAuto = lastTime;
+
     const onPointerDown = (e: PointerEvent) => {
-      // Solo lanzar chispas en clics fuera de botones o enlaces
       const target = e.target as HTMLElement | null;
       if (target && target.closest('a, button, header')) return;
-      burst(e.clientX, e.clientY, 52);
+      burst(e.clientX, e.clientY, 40);
     };
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
 
     const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
       ctx.clearRect(0, 0, width, height);
 
-      if (now - lastAuto > 2600) {
+      if (now - lastAuto > 2800) {
         lastAuto = now;
-        burst(width * (0.14 + Math.random() * 0.72), height * (0.14 + Math.random() * 0.34), 42);
+        burst(width * (0.14 + Math.random() * 0.72), height * (0.14 + Math.random() * 0.34), 34);
       }
 
       // Dibujar brasas flotantes
-      for (const em of embers) {
-        em.x += em.vx;
-        em.y += em.vy;
-        if (em.y < -10) {
-          em.y = height + 10;
+      for (let i = 0; i < embers.length; i++) {
+        const em = embers[i];
+        em.x += em.vx * dt;
+        em.y += em.vy * dt;
+        if (em.y < -20) {
+          em.y = height + 20;
           em.x = Math.random() * width;
         }
-        if (em.x < -10) em.x = width + 10;
-        if (em.x > width + 10) em.x = -10;
+        if (em.x < -20) em.x = width + 20;
+        if (em.x > width + 20) em.x = -20;
 
         ctx.globalAlpha = em.alpha;
-        ctx.fillStyle = em.color;
-        ctx.beginPath();
-        ctx.arc(em.x, em.y, em.radius, 0, Math.PI * 2);
-        ctx.fill();
+        const s = em.size;
+        ctx.drawImage(sprites[em.spriteIdx], em.x - s / 2, em.y - s / 2, s, s);
       }
 
       // Dibujar chispas de fuegos artificiales
+      const drag = Math.pow(0.28, dt);
       for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i];
-        s.vx *= 0.985;
-        s.vy = s.vy * 0.985 + s.gravity;
-        s.x += s.vx;
-        s.y += s.vy;
-        s.alpha -= s.decay;
+        const sp = sparks[i];
+        sp.vx *= drag;
+        sp.vy = sp.vy * drag + sp.gravity * dt;
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.alpha -= sp.decay * dt;
 
-        if (s.alpha <= 0) {
+        if (sp.alpha <= 0) {
           sparks.splice(i, 1);
           continue;
         }
 
-        ctx.globalAlpha = Math.max(0, s.alpha);
-        ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = sp.alpha > 1 ? 1 : sp.alpha;
+        const s = sp.size * (0.65 + 0.35 * sp.alpha);
+        ctx.drawImage(sprites[sp.spriteIdx], sp.x - s / 2, sp.y - s / 2, s, s);
       }
 
       ctx.globalAlpha = 1;
@@ -169,7 +203,7 @@ function FireworksCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full"
+      className="pointer-events-none fixed inset-0 z-0 h-full w-full will-change-transform [transform:translateZ(0)]"
     />
   );
 }
@@ -286,14 +320,14 @@ export default function NewYear2027Landing() {
 
       {/* HERO PRINCIPAL */}
       <section className="relative z-10 flex min-h-[calc(100dvh-92px)] flex-col items-center justify-center overflow-hidden px-4 py-14 text-center md:py-20">
-        {/* Resplandores ambientales */}
+        {/* Resplandores ambientales con radial-gradient (sin filter:blur sobre el canvas) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-yellow-400/15 blur-[110px] md:h-[620px] md:w-[620px]"
+          className="pointer-events-none absolute -top-24 left-1/2 h-[480px] w-[480px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.16)_0%,transparent_70%)] md:h-[680px] md:w-[680px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 right-1/4 h-[260px] w-[260px] rounded-full bg-amber-500/10 blur-[100px]"
+          className="pointer-events-none absolute bottom-0 right-1/4 h-[320px] w-[320px] rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.12)_0%,transparent_70%)]"
         />
 
         {/* Rayas de velocidad inspiradas en competición */}
