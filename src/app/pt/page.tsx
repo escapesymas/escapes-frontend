@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import NewYear2027Landing from '../../components/NewYear2027Landing';
+import ReyesMagos2027Landing from '../../components/ReyesMagos2027Landing';
 import { BASE_URL, idiomasAlternos } from '../../lib/i18n/hreflang';
 
-// Portada temporal de Ano Novo 2027 em português.
+// Portada temporal de Dia de Reis 2027 em português.
 // Para restaurar a loja normal, copiar `src/app/_archive/page-home-pt-original.tsx.bak`.
-const titulo = 'Feliz Ano Novo 2027! · Escapes y Más';
-const descripcion = 'Obrigado por rodar connosco em 2026. Desejamos um 2027 cheio de curvas, bom som e estradas inesquecíveis.';
+const titulo = 'Feliz Dia de Reis 2027! · Escapes y Más';
+const descripcion = 'A noite mais mágica sobre duas rodas. Obrigado por nos acompanhar em cada quilómetro.';
 
 export const metadata: Metadata = {
   title: titulo,
@@ -31,5 +31,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePagePt() {
-  return <NewYear2027Landing locale="pt" />;
+  return <ReyesMagos2027Landing locale="pt" />;
 }
