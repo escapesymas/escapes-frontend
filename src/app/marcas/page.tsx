@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Marcas de Escapes, Recambios y Equipamiento de Moto | Escapes y Más',
     description:
-      'Explora más de 200 fabricantes de escapes, recambios y accesorios de moto con stock en tiempo real, garantía de 3 años y envío gratis desde 200 €.',
+      'Explora más de 200 fabricantes de escapes, recambios y accesorios de moto con stock en tiempo real, garantía de 3 años y envío gratis desde 100 €.',
     url: 'https://escapesymas.com/marcas',
     type: 'website',
   },

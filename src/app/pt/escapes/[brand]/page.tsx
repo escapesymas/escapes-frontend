@@ -37,7 +37,7 @@ export async function generateMetadata({
 
   return {
     title: `Escapes para ${brand.name} — Silenciosos Homologados e Peças por Modelo | Escapes y Más`,
-    description: `Catálogo de ${escapeMention}peças compatíveis para ${brand.activeModelCount} modelos de ${brand.name}. Escolha o seu modelo e ano com portes grátis a partir de 200 €.`,
+    description: `Catálogo de ${escapeMention}peças compatíveis para ${brand.activeModelCount} modelos de ${brand.name}. Escolha o seu modelo e ano com portes grátis a partir de 100 €.`,
     alternates: { canonical: `${BASE_URL}${rutaPt}`, languages: idiomasAlternos(rutaEs, rutaPt) },
     ...(!hasActiveModels ? { robots: { index: false, follow: true } } : {}),
     openGraph: {

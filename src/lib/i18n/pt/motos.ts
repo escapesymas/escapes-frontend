@@ -92,7 +92,7 @@ export const motos: Record<string, string> = {
   "{n} ref.": "{n} ref.",
   "Explora {modelos} modelos ({refs} referencias) de la marca {marca}": "Explore {modelos} modelos ({refs} referências) da marca {marca}",
   ", con {n} unidades disponibles en stock": ", com {n} unidades disponíveis em stock",
-  "Envío gratis desde 200 € y garantía de 3 años.": "Envio grátis a partir de 200 € e garantia de 3 anos.",
+  "Envío gratis desde 100 € y garantía de 3 años.": "Envio grátis a partir de 100 € e garantia de 3 anos.",
   "Todo {marca}": "Todo {marca}",
   "Buscar dentro de {marca} (modelo, moto o referencia)…": "Pesquisar dentro de {marca} (modelo, mota ou referência)…",
   "Buscar productos de {marca}": "Pesquisar produtos de {marca}",

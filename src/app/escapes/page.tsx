@@ -15,7 +15,7 @@ export const revalidate = 1800;
 export const metadata: Metadata = {
   title: 'Escapes por Marca y Modelo de Moto — Homologados y Racing | Escapes y Más',
   description:
-    'Encuentra escapes completos, silenciosos homologados y de competición, colectores y recambios verificados para tu marca, modelo y año de moto. Envío gratis desde 200 €.',
+    'Encuentra escapes completos, silenciosos homologados y de competición, colectores y recambios verificados para tu marca, modelo y año de moto. Envío gratis desde 100 €.',
   alternates: {
     canonical: '/escapes',
     languages: idiomasAlternos('/escapes', '/pt/escapes'),

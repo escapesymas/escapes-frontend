@@ -141,7 +141,7 @@ export default function MarcaLandingClient({
               <p className="text-xs md:text-sm text-text-muted leading-relaxed">
                 {t('Explora {modelos} modelos ({refs} referencias) de la marca {marca}', { modelos: brand.modelCount.toLocaleString('es-ES'), refs: brand.productCount.toLocaleString('es-ES'), marca: brand.name })}
                 {brand.inStockCount > 0 ? t(', con {n} unidades disponibles en stock', { n: brand.inStockCount.toLocaleString('es-ES') }) : ''}.
-                {t('Envío gratis desde 200 € y garantía de 3 años.')}
+                {t('Envío gratis desde 100 € y garantía de 3 años.')}
               </p>
             </div>
 

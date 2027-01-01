@@ -8,7 +8,7 @@ export { default } from '../../escapes/page';
 
 const titulo = 'Escapes por Marca e Modelo de Mota — Homologados e Racing | Escapes y Más';
 const descripcion =
-  'Encontre escapes completos, silenciosos homologados e de competição, coletores e peças de substituição verificadas para a marca, o modelo e o ano da sua mota. Portes grátis a partir de 200 €.';
+  'Encontre escapes completos, silenciosos homologados e de competição, coletores e peças de substituição verificadas para a marca, o modelo e o ano da sua mota. Portes grátis a partir de 100 €.';
 
 export const metadata: Metadata = {
   title: titulo,

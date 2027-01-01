@@ -32,12 +32,12 @@ const COPY_PT: Record<string, { title: string; description: string }> = {
   'equipamiento-piloto/guantes': {
     title: 'Luvas de mota: RST, Troy Lee Designs e Fly Racing',
     description:
-      'Luvas de mota de estrada (sport, urbano, touring, adventure, vintage) e de motocross e enduro: RST, Troy Lee Designs e Fly Racing, também de mulher e infantis. Portes grátis a partir de 200 €.',
+      'Luvas de mota de estrada (sport, urbano, touring, adventure, vintage) e de motocross e enduro: RST, Troy Lee Designs e Fly Racing, também de mulher e infantis. Portes grátis a partir de 100 €.',
   },
   cascos: {
     title: 'Capacetes de mota: Arai, Bell, Troy Lee Designs e Fly Racing',
     description:
-      'Capacetes de mota Arai, Bell, Troy Lee Designs e Fly Racing para estrada, motocross e enduro, com peças sobresselentes, viseiras Pinlock e intercomunicadores Sena. Portes grátis a partir de 200 €.',
+      'Capacetes de mota Arai, Bell, Troy Lee Designs e Fly Racing para estrada, motocross e enduro, com peças sobresselentes, viseiras Pinlock e intercomunicadores Sena. Portes grátis a partir de 100 €.',
   },
 };
 
@@ -72,13 +72,13 @@ export async function generateMetadata({
     description = copy.description;
   } else if (sub && parent) {
     title = `${sub.name} · ${parent.name} para Mota${pageSuffix} — Escapes y Más`;
-    description = `${sub.name} (${parent.name}) para a sua mota: primeiras marcas, preços com IVA, stock em tempo real e portes grátis a partir de 200 € na Escapes y Más.`;
+    description = `${sub.name} (${parent.name}) para a sua mota: primeiras marcas, preços com IVA, stock em tempo real e portes grátis a partir de 100 € na Escapes y Más.`;
   } else if (parent) {
     title = `${parent.name} para Mota${pageSuffix} — Catálogo e Promoções | Escapes y Más`;
-    description = `Compre ${parent.name.toLowerCase()} para mota na Escapes y Más: preços com IVA incluído, stock em tempo real, garantia de 3 anos e portes grátis a partir de 200 €.`;
+    description = `Compre ${parent.name.toLowerCase()} para mota na Escapes y Más: preços com IVA incluído, stock em tempo real, garantia de 3 anos e portes grátis a partir de 100 €.`;
   } else {
     title = `Catálogo de Peças, Escapes, Capacetes e Acessórios de Mota${pageSuffix} — Escapes y Más`;
-    description = 'Explore o nosso catálogo completo de peças, escapes, capacetes, travões, pneus e equipamento para mota com portes grátis a partir de 200 €.';
+    description = 'Explore o nosso catálogo completo de peças, escapes, capacetes, travões, pneus e equipamento para mota com portes grátis a partir de 100 €.';
   }
 
   return {

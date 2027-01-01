@@ -272,7 +272,7 @@ export function getProductSchema(product: {
         ? 'https://schema.org/InStock'
         : 'https://schema.org/OutOfStock',
       url: product.url || BASE_URL,
-      // Política fija (AGENTS.md §1 y constants.ts): 19,99 € en España, gratis desde 200 €, entrega 5-10 días.
+      // Política fija (AGENTS.md §1 y constants.ts): 19,99 € en España, gratis desde 100 €, entrega 5-10 días.
       shippingDetails: {
         '@type': 'OfferShippingDetails',
         shippingRate: {

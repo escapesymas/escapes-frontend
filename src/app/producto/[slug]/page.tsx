@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import ProductDetailClient from './ProductDetailClient';
-import { DELIVERY_ES } from '../../../lib/constants';
+import { DELIVERY_ES, FREE_SHIPPING_MIN } from '../../../lib/constants';
 import { isExcludedSupplierBrand, slugifyManufacturerBrand } from '../../../lib/brandSeo';
 import { getProductSchema, getBreadcrumbSchema, jsonLd } from '../../../components/SchemaMarkup';
 import { effectivePrice } from '../../../lib/pricing';
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const brandPrefix = publicBrand && !cleanedName.toLowerCase().includes(publicBrand.toLowerCase()) ? `${publicBrand} ` : '';
   const title = `${brandPrefix}${cleanedName}${titleBadge} | Escapes y Más`;
 
-  const isFreeShip = Number(price) >= 200;
+  const isFreeShip = Number(price) >= FREE_SHIPPING_MIN;
   const shipBadge = isFreeShip ? 'Envío gratis.' : `Envío estándar en ${DELIVERY_ES}.`;
   const refText = product.sku && !product.name.toUpperCase().includes(String(product.sku).toUpperCase()) ? ` Ref. ${product.sku}.` : '';
   const description = `${brandPrefix}${cleanedName} a ${price}€.${refText} ${product.inStock ? `En stock. ${shipBadge}` : 'Sin stock ahora mismo.'}${compat ? ` Compatible con ${compat} ${compat === 1 ? 'modelo' : 'modelos'} de moto.` : ''} Garantía de 3 años.`;

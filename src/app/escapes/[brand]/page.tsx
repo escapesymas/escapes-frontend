@@ -41,7 +41,7 @@ export async function generateMetadata({
 
   return {
     title: `Escapes para ${brand.name} — Silenciosos ITV y Recambios por Modelo | Escapes y Más`,
-    description: `Catálogo de ${escapeMention}recambios compatibles para ${brand.activeModelCount} modelos de ${brand.name}. Elige tu modelo y año con envío gratis desde 200 €.`,
+    description: `Catálogo de ${escapeMention}recambios compatibles para ${brand.activeModelCount} modelos de ${brand.name}. Elige tu modelo y año con envío gratis desde 100 €.`,
     alternates: { canonical, languages: idiomasAlternos(canonical, `/pt${canonical}`) },
     ...(!hasActiveModels ? { robots: { index: false, follow: true } } : {}),
     openGraph: {

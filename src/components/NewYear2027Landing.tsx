@@ -284,7 +284,7 @@ const COPY = {
       },
     ],
     bottomTitle: '¿Preparando la primera salida de 2027?',
-    bottomText: 'Toda la tienda sigue abierta con stock actualizado y envío gratis desde 200 €.',
+    bottomText: 'Toda la tienda sigue abierta con stock actualizado y envío gratis desde 100 €.',
     bottomCta: 'Ir a la tienda',
   },
   pt: {
@@ -325,7 +325,7 @@ const COPY = {
       },
     ],
     bottomTitle: 'A preparar o primeiro passeio de 2027?',
-    bottomText: 'Toda a loja continua aberta com stock atualizado e envio grátis a partir de 200 €.',
+    bottomText: 'Toda a loja continua aberta com stock atualizado e envio grátis a partir de 100 €.',
     bottomCta: 'Ir para a loja',
   },
 } as const;

@@ -43,14 +43,14 @@ const CATEGORY_COPY: Record<string, {
 }> = {
   'equipamiento-piloto/guantes': {
     title: 'Guantes de moto: RST, Troy Lee Designs y Fly Racing',
-    description: 'Guantes de moto de carretera (sport, urbano, touring, adventure, vintage) y de motocross y enduro: RST, Troy Lee Designs y Fly Racing, también de mujer e infantiles. Envío gratis desde 200 €.',
+    description: 'Guantes de moto de carretera (sport, urbano, touring, adventure, vintage) y de motocross y enduro: RST, Troy Lee Designs y Fly Racing, también de mujer e infantiles. Envío gratis desde 100 €.',
     heading: 'Guantes de moto para carretera y para motocross',
     text: 'Los guantes de RST son de moto de carretera (sport, urbano, competición, vintage, touring y adventure), con modelos de mujer e impermeables. Los de Troy Lee Designs y Fly Racing son de motocross y enduro, y hay también infantiles. En cada ficha verás la talla, el color y la homologación que informa el fabricante.',
     brands: [{ name: 'RST', slug: 'rst' }, { name: 'Troy Lee Designs', slug: 'troy-lee-designs' }, { name: 'Fly Racing', slug: 'fly-racing' }],
   },
   cascos: {
     title: 'Cascos de moto: Arai, Bell, Troy Lee Designs y Fly Racing',
-    description: 'Cascos de moto Arai, Bell, Troy Lee Designs y Fly Racing para carretera, motocross y enduro, con recambios, pantallas Pinlock e intercomunicadores Sena. Envío gratis desde 200 €.',
+    description: 'Cascos de moto Arai, Bell, Troy Lee Designs y Fly Racing para carretera, motocross y enduro, con recambios, pantallas Pinlock e intercomunicadores Sena. Envío gratis desde 100 €.',
     heading: 'Cascos de moto, recambios e intercomunicadores',
     text: 'Cascos Arai (RX-7V, Tour-X5, Quantic, MX-V, SZ-R, Concept-XE), Bell, Troy Lee Designs y Fly Racing para carretera, motocross y enduro. También hay recambios de casco (viseras, pantallas, interiores, carrilleras), pantallas antivaho Pinlock e intercomunicadores Sena. La ficha de cada casco indica la homologación que informa el fabricante.',
     brands: [{ name: 'Arai', slug: 'arai' }, { name: 'Bell', slug: 'bell' }, { name: 'Troy Lee Designs', slug: 'troy-lee-designs' }, { name: 'Fly Racing', slug: 'fly-racing' }, { name: 'Sena', slug: 'sena' }, { name: 'Pinlock', slug: 'pinlock' }],
@@ -89,13 +89,13 @@ export async function generateMetadata({
     description = copy.description;
   } else if (sub && parent) {
     title = `${sub.name} · ${parent.name} para Moto${pageSuffix} — Escapes y Más`;
-    description = `${sub.name} (${parent.name}) para tu moto: primeras marcas, precios con IVA, stock en tiempo real y envío gratis desde 200 € en Escapes y Más.`;
+    description = `${sub.name} (${parent.name}) para tu moto: primeras marcas, precios con IVA, stock en tiempo real y envío gratis desde 100 € en Escapes y Más.`;
   } else if (parent) {
     title = `${parent.name} para Moto${pageSuffix} — Catálogo y Ofertas | Escapes y Más`;
-    description = `Compra ${parent.name.toLowerCase()} para moto en Escapes y Más: precios con IVA incluido, stock en tiempo real, garantía de 3 años y envío gratis desde 200 €.`;
+    description = `Compra ${parent.name.toLowerCase()} para moto en Escapes y Más: precios con IVA incluido, stock en tiempo real, garantía de 3 años y envío gratis desde 100 €.`;
   } else {
     title = `Catálogo de Recambios, Escapes, Cascos y Accesorios de Moto${pageSuffix} — Escapes y Más`;
-    description = 'Explora nuestro catálogo completo de recambios, escapes, cascos, frenos, neumáticos y equipamiento para moto con envío gratis desde 200 €.';
+    description = 'Explora nuestro catálogo completo de recambios, escapes, cascos, frenos, neumáticos y equipamiento para moto con envío gratis desde 100 €.';
   }
 
   return {

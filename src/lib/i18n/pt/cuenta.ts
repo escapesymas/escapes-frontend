@@ -228,7 +228,7 @@ export const cuenta: Record<string, string> = {
   'Lo de siempre': 'O habitual',
   '14 días para devolverlo, sin usar ni montar.': '14 dias para devolver, sem uso nem montagem.',
   '3 años de garantía legal para particulares.': '3 anos de garantia legal para particulares.',
-  'Envío gratis desde 200 € y 5-10 días laborables en España.': 'Envio grátis a partir de 200 € e 6-12 dias úteis em Portugal continental.',
+  'Envío gratis desde 100 € y 5-10 días laborables en España.': 'Envio grátis a partir de 100 € e 6-12 dias úteis em Portugal continental.',
   'Pago seguro gestionado por Stripe.': 'Pagamento seguro gerido pela Stripe.',
   'Política de devoluciones': 'Política de devoluções',
   'Términos y condiciones': 'Termos e condições',

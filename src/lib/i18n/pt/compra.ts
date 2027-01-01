@@ -228,7 +228,7 @@ export const compra: Record<string, string> = {
   "5-10 días": "5 a 10 dias",
   "5-10 días laborables": "5 a 10 dias úteis",
   "6-12 días laborables": "6 a 12 dias úteis",
-  "Envío gratis desde 200 €": "Envio grátis a partir de 200 €",
+  "Envío gratis desde 100 €": "Envio grátis a partir de 100 €",
   "Ya tienes {n} producto en tu carrito. ¿Cómo quieres hacer este pedido?": "Tem {n} produto no seu carrinho. Como quer fazer esta encomenda?",
   "Ya tienes {n} productos en tu carrito. ¿Cómo quieres hacer este pedido?": "Tem {n} produtos no seu carrinho. Como quer fazer esta encomenda?",
   "Sin intereses ni comisiones si pagas a tiempo": "Sem juros nem taxas se pagar a tempo",

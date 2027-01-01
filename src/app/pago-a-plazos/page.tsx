@@ -126,7 +126,7 @@ export default function PagoAPlazosPage() {
             <ul className="list-disc pl-5 space-y-1">
               <li><T texto="14 días para devolverlo, sin usar ni montar." /></li>
               <li><T texto="3 años de garantía legal para particulares." /></li>
-              <li><T texto="Envío gratis desde 200 € y 5-10 días laborables en España." /></li>
+              <li><T texto="Envío gratis desde 100 € y 5-10 días laborables en España." /></li>
               <li><T texto="Pago seguro gestionado por Stripe." /></li>
             </ul>
             <p className="mt-3">

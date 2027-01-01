@@ -260,12 +260,12 @@ const COPY = {
     cardBadge: 'Nuestra carta a los Reyes',
     cardTitle: 'Gracias por formar parte de este viaje en 2026 y 2027',
     cardP1: 'Desde Escapes y Más queremos desearos una noche de Reyes llena de ilusión junto a los vuestros. Nosotros ya hemos pedido lo nuestro: seguir trayéndoos el mejor catálogo, compatibilidad por modelo y el trato cercano de siempre.',
-    cardP2: 'Si este año toca regalar —o autoregalarse— esa pieza que llevas meses mirando, la tienda sigue abierta con envío gratis desde 200 €.',
+    cardP2: 'Si este año toca regalar —o autoregalarse— esa pieza que llevas meses mirando, la tienda sigue abierta con envío gratis desde 100 €.',
     sign: '¡Felices Reyes, gas y salud! — El equipo de Escapes y Más',
     pillars: [
       { title: 'Escapes homologados', text: 'Encuentra los modelos compatibles exactamente con tu marca, modelo y año.' },
       { title: 'Catálogo completo', text: 'Frenos, filtros, suspensiones y recambios de las marcas líderes.' },
-      { title: 'Envío gratis desde 200 €', text: 'Compra segura y atención directa desde el chat si tienes cualquier duda.' },
+      { title: 'Envío gratis desde 100 €', text: 'Compra segura y atención directa desde el chat si tienes cualquier duda.' },
     ],
   },
   pt: {
@@ -287,12 +287,12 @@ const COPY = {
     cardBadge: 'A nossa mensagem de Reis',
     cardTitle: 'Obrigado por fazer parte desta viagem em 2026 e 2027',
     cardP1: 'Da equipa da Escapes y Más desejamos uma noite de Reis cheia de alegria junto dos seus. Continuamos empenhados em trazer o melhor catálogo, compatibilidade por modelo e o atendimento próximo de sempre.',
-    cardP2: 'Se este ano é altura de oferecer — ou oferecer a si próprio — aquela peça que anda a ver há meses, a loja continua aberta com envio grátis a partir de 200 €.',
+    cardP2: 'Se este ano é altura de oferecer — ou oferecer a si próprio — aquela peça que anda a ver há meses, a loja continua aberta com envio grátis a partir de 100 €.',
     sign: 'Feliz Dia de Reis, gás e saúde! — A equipa da Escapes y Más',
     pillars: [
       { title: 'Escapes homologados', text: 'Encontre os modelos compatíveis exatamente com a marca, modelo e ano da sua mota.' },
       { title: 'Catálogo completo', text: 'Travões, filtros, suspensões e peças das marcas de referência.' },
-      { title: 'Envio grátis a partir de 200 €', text: 'Compra segura e apoio direto no chat para qualquer dúvida.' },
+      { title: 'Envio grátis a partir de 100 €', text: 'Compra segura e apoio direto no chat para qualquer dúvida.' },
     ],
   },
 } as const;

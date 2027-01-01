@@ -59,7 +59,7 @@ export default function TopAnnouncementBar() {
           ) : (
             <div className="flex items-center justify-center gap-2 text-text-muted text-[11px]">
               <span className="inline-flex items-center gap-1 text-accent font-bold">
-                <Sparkles className="w-3 h-3 text-accent" /> {t('Envío gratis desde 200 €')}
+                <Sparkles className="w-3 h-3 text-accent" /> {t('Envío gratis desde 100 €')}
               </span>
               <span className="hidden sm:inline">·</span>
               <span className="hidden sm:inline-flex items-center gap-1">

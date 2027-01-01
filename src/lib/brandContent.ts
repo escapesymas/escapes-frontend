@@ -23,7 +23,7 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
   arai: {
     title: 'Casco Arai: RX-7V, Tour-X5, Quantic, MX-V y recambios',
     h1: 'Cascos y recambios Arai',
-    description: 'Cascos Arai (RX-7V, Tour-X5, Quantic, MX-V, SZ-R, Concept-XE) y recambios sueltos: viseras, pantallas, interiores y ventilación. Envío gratis desde 200 €.',
+    description: 'Cascos Arai (RX-7V, Tour-X5, Quantic, MX-V, SZ-R, Concept-XE) y recambios sueltos: viseras, pantallas, interiores y ventilación. Envío gratis desde 100 €.',
     intro: 'Aquí tienes los cascos Arai que hay en la tienda y, aparte, los recambios para cuidarlos o cambiarles piezas: viseras, pantallas, interiores, carrilleras, ventilación, difusores y spoilers. Para una pieza, busca el modelo de tu casco (por ejemplo RX-7V) dentro de la marca. La ficha de cada casco indica la homologación que informa el fabricante.',
     groups: [
       { heading: 'Modelos de casco', links: [link('RX-7V'), link('Tour-X5'), link('Quantic'), link('MX-V'), link('SZ-R'), link('Concept-XE')] },
@@ -37,7 +37,7 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
   rst: {
     title: 'Guantes, chaquetas, pantalones y botas RST para moto',
     h1: 'Guantes y equipación RST',
-    description: 'Guantes, chaquetas, pantalones y botas RST para moto, también de mujer. Homologación indicada en la ficha. Precios con IVA y envío gratis desde 200 €.',
+    description: 'Guantes, chaquetas, pantalones y botas RST para moto, también de mujer. Homologación indicada en la ficha. Precios con IVA y envío gratis desde 100 €.',
     intro: 'Equipación RST para moto: guantes, chaquetas, pantalones, botas y monos, además de ropa casual. Los guantes se pueden elegir por uso (sport, urbano, competición, vintage, touring o adventure) y hay modelos de mujer e impermeables. Cada ficha muestra la talla, el color y la homologación que informa el fabricante.',
     groups: [
       { heading: 'Equipación', links: [link('Guantes'), link('Chaquetas', 'chaqueta'), link('Pantalones', 'pantalón'), link('Botas'), link('Monos', 'mono')] },
@@ -51,7 +51,7 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
   sena: {
     title: 'Intercomunicadores Sena para moto: 5S, 10S, 30K, 50S, 60S',
     h1: 'Intercomunicadores Sena',
-    description: 'Intercomunicadores Bluetooth y Mesh Sena para casco de moto (5S, 10S, 30K, 50S, 60S, SF2, SF4) y accesorios: altavoces, kits de fijación y cables. Envío gratis desde 200 €.',
+    description: 'Intercomunicadores Bluetooth y Mesh Sena para casco de moto (5S, 10S, 30K, 50S, 60S, SF2, SF4) y accesorios: altavoces, kits de fijación y cables. Envío gratis desde 100 €.',
     intro: 'Intercomunicadores Sena para hablar con el pasajero u otros motoristas, con modelos Bluetooth y Mesh, sueltos o en pack dual. También hay accesorios (altavoces, kits de fijación al casco, cables) y cascos con intercomunicador. Elige el modelo y comprueba en la ficha qué incluye.',
     groups: [
       { heading: 'Modelos', links: [link('5S'), link('10S'), link('30K'), link('50S'), link('60S'), link('SF2'), link('SF4'), link('Spider ST1', 'Spider')] },
@@ -65,7 +65,7 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
   shad: {
     title: 'Baúles, fijaciones y soportes Shad para moto',
     h1: 'Baúles y fijaciones Shad',
-    description: 'Baúles, bolsas y respaldos Shad y fijaciones y soportes específicos por modelo de moto. Compatibilidad por marca, modelo y año. Envío gratis desde 200 €.',
+    description: 'Baúles, bolsas y respaldos Shad y fijaciones y soportes específicos por modelo de moto. Compatibilidad por marca, modelo y año. Envío gratis desde 100 €.',
     intro: 'La mayor parte de lo que tenemos de Shad son las fijaciones y soportes que permiten montar el baúl o las maletas en tu moto concreta, además de baúles, bolsas, respaldos y kits de montaje. Selecciona tu moto para ver solo lo compatible con tu modelo y año.',
     groups: [
       { heading: 'Qué buscas', links: [link('Baúles', 'baúl'), link('Fijaciones', 'fijaciones'), link('Soportes', 'soporte'), link('Respaldos', 'respaldo'), link('Bolsas', 'bolsa')] },
@@ -77,7 +77,7 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
   'troy-lee-designs': {
     title: 'Troy Lee Designs: cascos, guantes y equipación de motocross',
     h1: 'Troy Lee Designs: cascos, guantes y ropa de cross',
-    description: 'Cascos (SE5, GP), guantes, pantalones, camisetas y protecciones Troy Lee Designs para motocross y enduro. Precios con IVA y envío gratis desde 200 €.',
+    description: 'Cascos (SE5, GP), guantes, pantalones, camisetas y protecciones Troy Lee Designs para motocross y enduro. Precios con IVA y envío gratis desde 100 €.',
     intro: 'Equipación Troy Lee Designs para motocross y enduro: cascos, guantes (también infantiles), pantalones, camisetas, sudaderas, petos y protecciones, además de recambios para cascos (viseras, interiores y carrilleras). Cada ficha indica la talla, el color y, en los cascos, la homologación que informa el fabricante.',
     groups: [
       { heading: 'Equipación', links: [link('Cascos', 'casco'), link('Guantes'), link('Pantalones', 'pantalón'), link('Camisetas', 'camiseta'), link('Petos', 'peto')] },
@@ -90,7 +90,7 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
   'fly-racing': {
     title: 'Fly Racing: cascos, guantes y equipación de motocross',
     h1: 'Fly Racing: cascos, guantes y ropa de cross',
-    description: 'Cascos, guantes, pantalones, camisetas y botas Fly Racing para motocross y enduro. Precios con IVA y envío gratis desde 200 €.',
+    description: 'Cascos, guantes, pantalones, camisetas y botas Fly Racing para motocross y enduro. Precios con IVA y envío gratis desde 100 €.',
     intro: 'Equipación Fly Racing para motocross y enduro: pantalones, camisetas, guantes y cascos, además de botas, petos y protecciones. Cada ficha indica la talla y el color y, en los cascos, la homologación que informa el fabricante.',
     groups: [
       { heading: 'Equipación', links: [link('Cascos', 'casco'), link('Guantes'), link('Pantalones', 'pantalón'), link('Camisetas', 'camiseta'), link('Botas')] },
@@ -100,7 +100,7 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
   bell: {
     title: 'Cascos Bell: Moto-9S Flex, MX-9 Mips, TX501, Broozer',
     h1: 'Cascos Bell',
-    description: 'Cascos Bell: Moto-9S Flex, MX-9 Mips, MX-9 Adventure, TX501, Broozer y Bullitt, con tallas y colores. Envío gratis desde 200 €.',
+    description: 'Cascos Bell: Moto-9S Flex, MX-9 Mips, MX-9 Adventure, TX501, Broozer y Bullitt, con tallas y colores. Envío gratis desde 100 €.',
     intro: 'Cascos Bell que hay en la tienda: Moto-9S Flex, MX-9 Mips, MX-9 Adventure, TX501, Broozer y Bullitt, con sus tallas y colores. La ficha de cada casco indica la homologación que informa el fabricante.',
     groups: [
       { heading: 'Modelos', links: [link('Moto-9S Flex', 'Moto-9S'), link('MX-9 Mips'), link('MX-9 Adventure'), link('TX501'), link('Broozer'), link('Bullitt')] },
@@ -110,7 +110,7 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
   pinlock: {
     title: 'Pantallas Pinlock antivaho para casco de moto',
     h1: 'Pantallas Pinlock',
-    description: 'Lentes antivaho Pinlock para pantallas de casco de moto. Compatibilidad según el modelo de casco indicado en cada ficha. Envío gratis desde 200 €.',
+    description: 'Lentes antivaho Pinlock para pantallas de casco de moto. Compatibilidad según el modelo de casco indicado en cada ficha. Envío gratis desde 100 €.',
     intro: 'Lentes antivaho Pinlock que se instalan en la pantalla del casco. Cada ficha indica los modelos de casco con los que es compatible; comprueba el tuyo antes de pedir.',
     groups: [],
     faqs: [],
@@ -118,7 +118,7 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
   polini: {
     title: 'Polini: variadores, rodillos, kits de cilindro, escapes y más',
     h1: 'Recambios Polini para moto y scooter',
-    description: 'Polini: variadores, rodillos, correas, embragues, kits, pistones, carburadores, escapes y colectores. Compatibilidad por modelo. Envío gratis desde 200 €.',
+    description: 'Polini: variadores, rodillos, correas, embragues, kits, pistones, carburadores, escapes y colectores. Compatibilidad por modelo. Envío gratis desde 100 €.',
     intro: 'Recambios Polini para moto y scooter: transmisión (variadores, rodillos, correas, embragues, campanas, muelles) y motor (kits, pistones, carburadores, escapes, colectores, filtros y centralitas). Elige tu moto para ver solo lo compatible con tu modelo y año.',
     groups: [
       { heading: 'Transmisión', links: [link('Variadores', 'variador'), link('Rodillos'), link('Correas', 'correa'), link('Embragues', 'embrague')] },
@@ -129,7 +129,7 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
   malossi: {
     title: 'Malossi: variadores, rodillos, embragues, kits y más',
     h1: 'Recambios Malossi para moto y scooter',
-    description: 'Malossi: variadores, rodillos, embragues, correas, kits, centralitas, cigüeñales y cilindros. Compatibilidad por modelo. Envío gratis desde 200 €.',
+    description: 'Malossi: variadores, rodillos, embragues, correas, kits, centralitas, cigüeñales y cilindros. Compatibilidad por modelo. Envío gratis desde 100 €.',
     intro: 'Recambios Malossi para moto y scooter: variadores, rodillos, embragues, correas y muelles, además de kits, centralitas, cigüeñales y cilindros. Elige tu moto para ver solo lo compatible con tu modelo y año.',
     groups: [
       { heading: 'Qué buscas', links: [link('Variadores', 'variador'), link('Rodillos'), link('Embragues', 'embrague'), link('Correas', 'correa'), link('Kits', 'kit'), link('Centralitas', 'centralita')] },
@@ -139,7 +139,7 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
   ufo: {
     title: 'UFO: guardabarros, kits de plásticos, paneles y portanúmeros',
     h1: 'Plásticos y accesorios UFO',
-    description: 'UFO: guardabarros, kits de plásticos, paneles, portanúmeros, protectores, guiacadenas y paramanos para modelos concretos de moto. Envío gratis desde 200 €.',
+    description: 'UFO: guardabarros, kits de plásticos, paneles, portanúmeros, protectores, guiacadenas y paramanos para modelos concretos de moto. Envío gratis desde 100 €.',
     intro: 'Plásticos y accesorios UFO para modelos concretos de moto: guardabarros, kits de plásticos, paneles, portanúmeros, protectores, guiacadenas, patines y paramanos. Elige tu moto para ver solo lo compatible con tu modelo y año.',
     groups: [
       { heading: 'Qué buscas', links: [link('Guardabarros'), link('Kits', 'kit'), link('Paneles', 'paneles'), link('Portanúmeros'), link('Protectores', 'protector'), link('Guiacadenas'), link('Paramanos')] },
@@ -149,7 +149,7 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
   polisport: {
     title: 'Polisport: protectores, paramanos, guardabarros y kits de plásticos',
     h1: 'Plásticos y protecciones Polisport',
-    description: 'Polisport: protectores, paramanos, guardabarros, aletines, paneles y kits de plásticos para modelos concretos de moto. Envío gratis desde 200 €.',
+    description: 'Polisport: protectores, paramanos, guardabarros, aletines, paneles y kits de plásticos para modelos concretos de moto. Envío gratis desde 100 €.',
     intro: 'Protectores, paramanos, guardabarros, aletines, paneles y kits de plásticos Polisport para modelos concretos de moto. Elige tu moto para ver solo lo compatible con tu modelo y año.',
     groups: [
       { heading: 'Qué buscas', links: [link('Protectores', 'protector'), link('Paramanos'), link('Guardabarros'), link('Aletines'), link('Kits', 'kit'), link('Paneles', 'paneles')] },
@@ -159,7 +159,7 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
   'r-g-racing': {
     title: 'R&G Racing: protectores, portamatrículas, cubrecárter y diábolos',
     h1: 'Protectores y accesorios R&G Racing',
-    description: 'R&G Racing: protectores de moto, portamatrículas, cubrecárter y diábolos para modelos concretos de moto. Envío gratis desde 200 €.',
+    description: 'R&G Racing: protectores de moto, portamatrículas, cubrecárter y diábolos para modelos concretos de moto. Envío gratis desde 100 €.',
     intro: 'Protectores, portamatrículas, cubrecárter y diábolos R&G Racing para modelos concretos de moto. Elige tu moto para ver solo lo compatible con tu modelo y año.',
     groups: [
       { heading: 'Qué buscas', links: [link('Protectores', 'protector'), link('Portamatrículas'), link('Cubrecárter'), link('Diábolos')] },
@@ -169,7 +169,7 @@ export const BRAND_CONTENT: Record<string, BrandContent> = {
   athena: {
     title: 'Athena: kits, juntas y filtros para moto y scooter',
     h1: 'Recambios Athena para moto y scooter',
-    description: 'Athena: kits, juntas y filtros para moto y scooter. Compatibilidad por modelo y año. Envío gratis desde 200 €.',
+    description: 'Athena: kits, juntas y filtros para moto y scooter. Compatibilidad por modelo y año. Envío gratis desde 100 €.',
     intro: 'Recambios Athena para moto y scooter: kits, juntas y filtros. Elige tu moto para ver solo lo compatible con tu modelo y año.',
     groups: [
       { heading: 'Qué buscas', links: [link('Kits', 'kit'), link('Juntas', 'junta'), link('Filtros', 'filtro')] },

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Marcas de Escapes, Peças e Equipamento de Mota | Escapes y Más',
     description:
-      'Explore mais de 200 fabricantes de escapes, peças e acessórios de mota com stock em tempo real, garantia de 3 anos e portes grátis a partir de 200 €.',
+      'Explore mais de 200 fabricantes de escapes, peças e acessórios de mota com stock em tempo real, garantia de 3 anos e portes grátis a partir de 100 €.',
     url: `${BASE_URL}/pt/marcas`,
     type: 'website',
     locale: 'pt_PT',

@@ -41,7 +41,7 @@ export const comun: Record<string, string> = {
   '5% DTO en tu primera compra': '5% de desconto na sua primeira compra',
   'Usa el código': 'Use o código',
   'Crear cuenta gratis': 'Criar conta grátis',
-  'Envío gratis desde 200 €': 'Envio grátis a partir de 200 €',
+  'Envío gratis desde 100 €': 'Envio grátis a partir de 100 €',
   'Garantía de 3 años': 'Garantia de 3 anos',
   'Cerrar aviso promocional': 'Fechar aviso promocional',
   'Necesarias': 'Necessários',

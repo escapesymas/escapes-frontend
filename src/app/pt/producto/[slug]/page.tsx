@@ -4,7 +4,7 @@ import ProductDetailClient from '../../../producto/[slug]/ProductDetailClient';
 import {
   SITE_URL, decodeSlug, fetchProductBySlug, fetchRelatedLinks, fetchTraduccionProducto, cleanProductTitle,
 } from '../../../producto/[slug]/datos';
-import { DELIVERY_ES } from '../../../../lib/constants';
+import { DELIVERY_ES, FREE_SHIPPING_MIN } from '../../../../lib/constants';
 import { isExcludedSupplierBrand, slugifyManufacturerBrand } from '../../../../lib/brandSeo';
 import { getProductSchema, getBreadcrumbSchema, jsonLd } from '../../../../components/SchemaMarkup';
 import { effectivePrice } from '../../../../lib/pricing';
@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const brandPrefix = publicBrand && !cleanedName.toLowerCase().includes(publicBrand.toLowerCase()) ? `${publicBrand} ` : '';
   const title = `${brandPrefix}${cleanedName}${titleBadge} | Escapes y Más`;
 
-  const isFreeShip = Number(price) >= 200;
+  const isFreeShip = Number(price) >= FREE_SHIPPING_MIN;
   const shipBadge = isFreeShip ? 'Envio grátis.' : `Envio standard em ${DELIVERY_ES.replace('días laborables', 'dias úteis')}.`;
   const refText = product.sku && !nombre.toUpperCase().includes(String(product.sku).toUpperCase()) ? ` Ref. ${product.sku}.` : '';
   const description = `${brandPrefix}${cleanedName} por ${price}€.${refText} ${product.inStock ? `Em stock. ${shipBadge}` : 'Sem stock de momento.'}${compat ? ` Compatível com ${compat} ${compat === 1 ? 'modelo' : 'modelos'} de mota.` : ''} Garantia de 3 anos.`;
