@@ -16,14 +16,14 @@ export const metadata: Metadata = {
     siteName: 'Escapes y Más',
     locale: 'es_ES',
     images: [
-      { url: 'https://escapesymas.com/og-2027.png', width: 1200, height: 630, alt: '¡Felices Reyes Magos 2027! · Escapes y Más' },
+      { url: 'https://escapesymas.com/reyes-magos-rally.jpg', width: 1200, height: 675, alt: 'Este año los Reyes Magos vienen en moto · Escapes y Más' },
     ],
   },
   twitter: {
     card: 'summary_large_image',
     title: '¡Felices Reyes Magos 2027! · Escapes y Más',
-    description: 'La noche más mágica sobre dos ruedas. Gracias por acompañarnos en cada kilómetro.',
-    images: ['https://escapesymas.com/og-2027.png'],
+    description: 'Este año los Reyes Magos vienen en moto. Gracias por acompañarnos en cada kilómetro.',
+    images: ['https://escapesymas.com/reyes-magos-rally.jpg'],
   },
 };
 

@@ -278,8 +278,8 @@ function useReyesClock(locale: 'es' | 'pt') {
 const COPY = {
   es: {
     eyebrow: 'La noche más mágica sobre dos ruedas',
-    titleLine1: '¡Felices',
-    titleAccent: 'Reyes Magos',
+    titleLine1: 'Este año los Reyes Magos',
+    titleAccent: 'vienen en moto',
     lead: 'Que este 6 de enero te traigan mucha salud, rutas inolvidables y, si se portan bien, el sonido perfecto para tu moto.',
     ctaEscapes: 'Ver escapes',
     ctaCatalog: 'Explorar catálogo',
@@ -305,8 +305,8 @@ const COPY = {
   },
   pt: {
     eyebrow: 'A noite mais mágica sobre duas rodas',
-    titleLine1: 'Feliz Dia',
-    titleAccent: 'de Reis',
+    titleLine1: 'Este ano os Reis Magos',
+    titleAccent: 'vêm de mota',
     lead: 'Que este 6 de janeiro lhe traga muita saúde, estradas inesquecíveis e, se tudo correr bem, o som perfeito para a sua mota.',
     ctaEscapes: 'Ver escapes',
     ctaCatalog: 'Explorar catálogo',
@@ -379,66 +379,81 @@ export default function ReyesMagos2027Landing({ locale = 'es' }: { locale?: 'es'
         <Header />
       </div>
 
-      {/* HERO */}
-      <section className="relative z-10 flex min-h-[calc(100dvh-92px)] flex-col items-center justify-center overflow-hidden px-4 py-14 text-center md:py-20">
+      {/* HERO CON ILUSTRACIÓN DE LOS REYES MAGOS EN MOTOS RALLY */}
+      <section className="relative z-10 flex min-h-[calc(100dvh-92px)] items-center overflow-hidden px-4 py-14 md:px-10 md:py-20">
+        {/* Imagen de fondo: Reyes Magos en motos adventure/rally por el desierto */}
+        <img
+          src="/reyes-magos-rally.jpg"
+          alt="Silueta de los Reyes Magos cruzando las dunas del desierto en motos adventure rally bajo la Estrella de Oriente"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_center] md:object-right"
+        />
+        {/* Velo oscuro degradado para garantizar lectura perfecta sin tapar la silueta */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 h-[480px] w-[480px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(250,204,21,0.16)_0%,transparent_70%)] md:h-[680px] md:w-[680px]"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070914]/92 via-[#070914]/65 to-[#070914]/15 md:via-[#070914]/45 md:to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#09090b] to-transparent"
         />
 
-        <div className="reyes-rise relative mb-6 inline-flex items-center gap-2 rounded-full border border-yellow-400/35 bg-yellow-400/10 px-4 py-1.5 backdrop-blur-sm">
-          <Crown className="h-3.5 w-3.5 text-yellow-300" aria-hidden="true" />
-          <span className="font-mono text-[11px] font-bold tracking-[0.16em] text-yellow-200">
-            {clockLabel}
-          </span>
+        <div className="relative z-10 mx-auto w-full max-w-[1320px]">
+          <div className="max-w-xl text-center md:text-left">
+            <div className="reyes-rise mb-5 inline-flex items-center gap-2 rounded-full border border-yellow-400/35 bg-[#070914]/65 px-4 py-1.5 backdrop-blur-sm">
+              <Crown className="h-3.5 w-3.5 text-yellow-300" aria-hidden="true" />
+              <span className="font-mono text-[11px] font-bold tracking-[0.16em] text-yellow-200">
+                {clockLabel}
+              </span>
+            </div>
+
+            <p className="reyes-rise reyes-d1 mb-2 font-mono text-xs font-bold uppercase tracking-[0.26em] text-yellow-300/95 md:text-sm">
+              {c.eyebrow}
+            </p>
+
+            <h1 className="reyes-rise reyes-d1 text-4xl font-black leading-[1.02] tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)] md:text-6xl">
+              {c.titleLine1}{' '}
+              <span className="reyes-shimmer block">{c.titleAccent}</span>
+            </h1>
+
+            <p className="reyes-rise reyes-d2 mt-5 text-pretty text-sm leading-relaxed text-slate-200 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] md:text-base">
+              {c.lead}
+            </p>
+
+            <div className="reyes-rise reyes-d3 mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start">
+              <Link
+                href="/escapes"
+                className="group inline-flex items-center gap-2 rounded-md bg-yellow-400 px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 shadow-[0_0_28px_rgba(250,204,21,0.3)] transition-all hover:scale-[1.03] hover:bg-yellow-300"
+              >
+                <Flame className="h-4 w-4" aria-hidden="true" />
+                {c.ctaEscapes}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/universales"
+                className="inline-flex items-center gap-2 rounded-md border border-slate-500/70 bg-[#070914]/55 px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-white backdrop-blur-sm transition-all hover:border-yellow-400/70 hover:bg-yellow-400/15"
+              >
+                <Wrench className="h-4 w-4 text-yellow-300" aria-hidden="true" />
+                {c.ctaCatalog}
+              </Link>
+              <Link
+                href="/marcas"
+                className="inline-flex items-center gap-2 rounded-md border border-slate-700/80 bg-[#070914]/45 px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-slate-200 backdrop-blur-sm transition-all hover:border-slate-500 hover:text-white"
+              >
+                <Compass className="h-4 w-4 text-yellow-300" aria-hidden="true" />
+                {c.ctaBrands}
+              </Link>
+            </div>
+
+            <p className="mt-5 font-mono text-[11px] tracking-wide text-slate-300/80">
+              {c.hint}
+            </p>
+          </div>
         </div>
-
-        <p className="reyes-rise reyes-d1 mb-2 font-mono text-xs font-bold uppercase tracking-[0.28em] text-yellow-300/90 md:text-sm">
-          {c.eyebrow}
-        </p>
-
-        <h1 className="reyes-rise reyes-d1 text-5xl font-black leading-[0.95] tracking-tight text-white md:text-7xl">
-          {c.titleLine1}{' '}
-          <span className="reyes-shimmer block md:inline">{c.titleAccent}</span>
-        </h1>
-
-        <p className="reyes-rise reyes-d2 mx-auto mt-6 max-w-2xl text-pretty text-sm leading-relaxed text-slate-300 md:text-base">
-          {c.lead}
-        </p>
-
-        <div className="reyes-rise reyes-d3 mt-9 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/escapes"
-            className="group inline-flex items-center gap-2 rounded-md bg-yellow-400 px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 shadow-[0_0_28px_rgba(250,204,21,0.28)] transition-all hover:scale-[1.03] hover:bg-yellow-300"
-          >
-            <Flame className="h-4 w-4" aria-hidden="true" />
-            {c.ctaEscapes}
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-          </Link>
-          <Link
-            href="/universales"
-            className="inline-flex items-center gap-2 rounded-md border border-slate-700 bg-white/5 px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-white transition-all hover:border-yellow-400/60 hover:bg-yellow-400/10"
-          >
-            <Wrench className="h-4 w-4 text-yellow-300" aria-hidden="true" />
-            {c.ctaCatalog}
-          </Link>
-          <Link
-            href="/marcas"
-            className="inline-flex items-center gap-2 rounded-md border border-slate-800 px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-slate-300 transition-all hover:border-slate-600 hover:text-white"
-          >
-            <Compass className="h-4 w-4 text-yellow-300" aria-hidden="true" />
-            {c.ctaBrands}
-          </Link>
-        </div>
-
-        <p className="mt-6 font-mono text-[11px] tracking-wide text-slate-400/80">
-          {c.hint}
-        </p>
 
         <a
           href="#carta"
           aria-label={c.scrollLabel}
-          className="mt-8 inline-flex items-center justify-center rounded-full border border-slate-700 p-2 text-slate-300 transition-colors hover:border-yellow-400/50 hover:text-yellow-300"
+          className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 inline-flex items-center justify-center rounded-full border border-slate-600/70 bg-[#070914]/50 p-2 text-slate-200 backdrop-blur-sm transition-colors hover:border-yellow-400/60 hover:text-yellow-300"
         >
           <ChevronDown className="h-4 w-4" aria-hidden="true" />
         </a>

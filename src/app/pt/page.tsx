@@ -19,14 +19,14 @@ export const metadata: Metadata = {
     siteName: 'Escapes y Más',
     locale: 'pt_PT',
     images: [
-      { url: `${BASE_URL}/og-2027-pt.png`, width: 1200, height: 630, alt: titulo },
+      { url: `${BASE_URL}/reyes-magos-rally.jpg`, width: 1200, height: 675, alt: titulo },
     ],
   },
   twitter: {
     card: 'summary_large_image',
     title: titulo,
     description: descripcion,
-    images: [`${BASE_URL}/og-2027-pt.png`],
+    images: [`${BASE_URL}/reyes-magos-rally.jpg`],
   },
 };
 
