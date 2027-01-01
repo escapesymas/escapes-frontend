@@ -103,13 +103,14 @@ function StarryNightCanvas() {
     }
 
     const spawnShooting = (startX?: number, startY?: number) => {
-      const sx = typeof startX === 'number' ? startX : Math.random() * width * 0.75;
+      const sx = typeof startX === 'number' ? startX : width * (0.35 + Math.random() * 0.65);
       const sy = typeof startY === 'number' ? startY : Math.random() * height * 0.35;
       shoots.push({
         x: sx,
         y: sy,
-        vx: 460 + Math.random() * 240,
-        vy: 150 + Math.random() * 120,
+        // De derecha a izquierda y en descendente
+        vx: -(480 + Math.random() * 240),
+        vy: 165 + Math.random() * 125,
         life: 0,
         maxLife: 0.9 + Math.random() * 0.4,
         len: 145 + Math.random() * 80,
@@ -120,8 +121,8 @@ function StarryNightCanvas() {
     const onPointerDown = (e: PointerEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && t.closest('a, button, header')) return;
-      // Nace ligeramente a la izquierda/arriba para cruzar exactamente el punto tocado
-      spawnShooting(e.clientX - 90, e.clientY - 32);
+      // Nace ligeramente a la derecha y arriba para cruzar el punto tocado en diagonal descendente
+      spawnShooting(e.clientX + 95, e.clientY - 34);
     };
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
 
@@ -199,7 +200,7 @@ function StarryNightCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-full w-full will-change-transform [transform:translateZ(0)]"
+      className="pointer-events-none fixed inset-0 z-[5] h-full w-full will-change-transform [transform:translateZ(0)]"
     />
   );
 }
@@ -344,21 +345,21 @@ export default function ReyesMagos2027Landing({ locale = 'es' }: { locale?: 'es'
       </div>
 
       {/* HERO CON ILUSTRACIÓN DE LOS REYES MAGOS EN MOTOS RALLY */}
-      <section className="relative z-10 flex min-h-[calc(100dvh-92px)] items-center overflow-hidden px-4 py-14 md:px-10 md:py-20">
+      <section className="relative flex min-h-[calc(100dvh-92px)] items-center overflow-hidden px-4 py-14 md:px-10 md:py-20">
         {/* Imagen de fondo: Reyes Magos en motos adventure/rally por el desierto */}
         <img
           src="/reyes-magos-rally.jpg"
           alt="Silueta de los Reyes Magos cruzando las dunas del desierto en motos adventure rally bajo la Estrella de Oriente"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_center] md:object-right"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-[72%_center] md:object-right"
         />
         {/* Velo oscuro degradado para garantizar lectura perfecta sin tapar la silueta */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070914]/92 via-[#070914]/65 to-[#070914]/15 md:via-[#070914]/45 md:to-transparent"
+          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#070914]/92 via-[#070914]/65 to-[#070914]/15 md:via-[#070914]/45 md:to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#09090b] to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-28 bg-gradient-to-t from-[#09090b] to-transparent"
         />
 
         <div className="relative z-10 mx-auto w-full max-w-[1320px]">
