@@ -73,7 +73,6 @@ function StarryNightCanvas() {
 
     const stars: StarSprite[] = [];
     const shoots: ShootingStar[] = [];
-    const bursts: Array<{ x: number; y: number; vx: number; vy: number; alpha: number; decay: number; size: number; spriteIdx: number }> = [];
 
     const resize = () => {
       width = window.innerWidth;
@@ -103,43 +102,26 @@ function StarryNightCanvas() {
       });
     }
 
-    const spawnShooting = () => {
-      const startX = Math.random() * width * 0.75;
-      const startY = Math.random() * height * 0.35;
+    const spawnShooting = (startX?: number, startY?: number) => {
+      const sx = typeof startX === 'number' ? startX : Math.random() * width * 0.75;
+      const sy = typeof startY === 'number' ? startY : Math.random() * height * 0.35;
       shoots.push({
-        x: startX,
-        y: startY,
-        vx: 420 + Math.random() * 220,
-        vy: 140 + Math.random() * 110,
+        x: sx,
+        y: sy,
+        vx: 460 + Math.random() * 240,
+        vy: 150 + Math.random() * 120,
         life: 0,
-        maxLife: 0.85 + Math.random() * 0.4,
-        len: 120 + Math.random() * 70,
+        maxLife: 0.9 + Math.random() * 0.4,
+        len: 145 + Math.random() * 80,
       });
-    };
-
-    const spawnBurst = (cx: number, cy: number) => {
-      if (bursts.length > 180) bursts.splice(0, bursts.length - 180);
-      const n = 26;
-      for (let i = 0; i < n; i++) {
-        const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.25;
-        const spd = 70 + Math.random() * 165;
-        bursts.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          alpha: 1,
-          decay: 0.85 + Math.random() * 0.6,
-          size: 8 + Math.random() * 10,
-          spriteIdx: i % 3,
-        });
-      }
+      if (shoots.length > 14) shoots.splice(0, shoots.length - 14);
     };
 
     const onPointerDown = (e: PointerEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && t.closest('a, button, header')) return;
-      spawnBurst(e.clientX, e.clientY);
+      // Nace ligeramente a la izquierda/arriba para cruzar exactamente el punto tocado
+      spawnShooting(e.clientX - 90, e.clientY - 32);
     };
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
 
@@ -198,24 +180,6 @@ function StarryNightCanvas() {
         ctx.lineTo(sh.x, sh.y);
         ctx.stroke();
         ctx.drawImage(sprites[0], sh.x - 9, sh.y - 9, 18, 18);
-      }
-
-      // Chispas interactivas al tocar
-      const drag = Math.pow(0.32, dt);
-      for (let i = bursts.length - 1; i >= 0; i--) {
-        const b = bursts[i];
-        b.vx *= drag;
-        b.vy = b.vy * drag + 90 * dt;
-        b.x += b.vx * dt;
-        b.y += b.vy * dt;
-        b.alpha -= b.decay * dt;
-        if (b.alpha <= 0) {
-          bursts.splice(i, 1);
-          continue;
-        }
-        ctx.globalAlpha = Math.max(0, b.alpha);
-        const s = b.size * (0.6 + 0.4 * b.alpha);
-        ctx.drawImage(sprites[b.spriteIdx], b.x - s / 2, b.y - s / 2, s, s);
       }
 
       ctx.globalAlpha = 1;
@@ -284,7 +248,7 @@ const COPY = {
     ctaEscapes: 'Ver escapes',
     ctaCatalog: 'Explorar catálogo',
     ctaBrands: 'Marcas',
-    hint: 'Toca el cielo para lanzar destellos de la Estrella de Oriente',
+    hint: 'Toca el cielo para lanzar una estrella fugaz',
     scrollLabel: 'Bajar al mensaje de Reyes',
     marquee: [
       'Felices Reyes Magos 2027',
@@ -311,7 +275,7 @@ const COPY = {
     ctaEscapes: 'Ver escapes',
     ctaCatalog: 'Explorar catálogo',
     ctaBrands: 'Marcas',
-    hint: 'Toque no céu para lançar brilhos da Estrela do Oriente',
+    hint: 'Toque no céu para lançar uma estrela cadente',
     scrollLabel: 'Descer para a mensagem de Reis',
     marquee: [
       'Feliz Dia de Reis 2027',
