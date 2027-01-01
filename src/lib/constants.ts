@@ -9,9 +9,10 @@ export const DELIVERY_ES = '5-10 días laborables';
 export const DELIVERY_EU = '6-12 días laborables';
 
 export const MARKETING_TIERS = {
-  BRONCE: { min: 0, discount: 0, label: 'BRONCE', shipping: SHIPPING_COST },
-  PLATA: { min: 150, discount: 5, label: 'PLATA', shipping: SHIPPING_COST },
-  ORO: { min: 300, discount: 10, label: 'ORO', shipping: 0 },
+  BASE: { min: 0, discount: 0, label: '', shipping: SHIPPING_COST },
+  BRONCE: { min: 150, discount: 3, label: 'BRONCE', shipping: SHIPPING_COST },
+  PLATA: { min: 300, discount: 5, label: 'PLATA', shipping: SHIPPING_COST },
+  ORO: { min: 500, discount: 8, label: 'ORO', shipping: 0 },
 } as const;
 
 /** Máximo del descuento del carrito sumando cupones (MAX_EXTRA_DISCOUNT_PERCENT del backend). */

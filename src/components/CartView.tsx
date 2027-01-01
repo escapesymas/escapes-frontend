@@ -580,7 +580,8 @@ export default function CartView({ onContinueShopping, initialStep = 'cart' }: C
   const getTier = (amount: number) => {
     if (amount >= MARKETING_TIERS.ORO.min) return MARKETING_TIERS.ORO;
     if (amount >= MARKETING_TIERS.PLATA.min) return MARKETING_TIERS.PLATA;
-    return MARKETING_TIERS.BRONCE;
+    if (amount >= MARKETING_TIERS.BRONCE.min) return MARKETING_TIERS.BRONCE;
+    return MARKETING_TIERS.BASE;
   };
 
   const currentTier = getTier(subtotal);

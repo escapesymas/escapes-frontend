@@ -15,9 +15,10 @@ export default function CartProgressBar({ subtotal, discountCapped }: CartProgre
   const { idioma, t } = useIdioma();
   const locale = idioma === 'pt' ? 'pt-PT' : 'es-ES';
   const tiers = [
-    { threshold: FREE_SHIPPING_MIN, label: 'Envío Gratis', icon: Truck, color: 'bg-zinc-500' },
-    { threshold: MARKETING_TIERS.PLATA.min, label: 'Descuento 5%', icon: Percent, color: 'bg-zinc-500' },
-    { threshold: MARKETING_TIERS.ORO.min, label: 'Descuento 10%', icon: Trophy, color: 'bg-accent' },
+    { threshold: FREE_SHIPPING_MIN, label: 'Envío Gratis', short: 'Envío Gratis', icon: Truck },
+    { threshold: MARKETING_TIERS.BRONCE.min, label: 'Descuento 3%', short: '3% DTO', icon: Percent },
+    { threshold: MARKETING_TIERS.PLATA.min, label: 'Descuento 5%', short: '5% DTO', icon: Percent },
+    { threshold: MARKETING_TIERS.ORO.min, label: 'Descuento 8%', short: '8% DTO', icon: Trophy },
   ];
 
   // Logic to determine current status
@@ -31,7 +32,7 @@ export default function CartProgressBar({ subtotal, discountCapped }: CartProgre
           </div>
           <div>
             <p className="text-sm font-bold text-foreground uppercase italic">{t('Nivel Máximo Alcanzado: ORO')}</p>
-            <p className="text-xs text-accent-text font-bold uppercase tracking-widest">{discountCapped ? t('HASTA 10% DTO + ENVÍO GRATIS APLICADO') : t('10% DTO + ENVÍO GRATIS APLICADO')}</p>
+            <p className="text-xs text-accent-text font-bold uppercase tracking-widest">{discountCapped ? t('HASTA 8% DTO + ENVÍO GRATIS APLICADO') : t('8% DTO + ENVÍO GRATIS APLICADO')}</p>
           </div>
         </div>
       </div>
@@ -84,27 +85,18 @@ export default function CartProgressBar({ subtotal, discountCapped }: CartProgre
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-text-muted text-[10px] font-bold uppercase tracking-tight">
-          <div className="flex items-center gap-1.5">
-            <div className={`p-1 rounded-full ${subtotal >= FREE_SHIPPING_MIN ? 'bg-accent text-slate-950' : 'bg-slate-950 text-text-muted'}`}>
-              <Truck className="w-3 h-3" />
-            </div>
-            <span className={subtotal >= FREE_SHIPPING_MIN ? 'text-foreground' : ''}>{t('Envío Gratis')}</span>
-          </div>
-          <div className="w-2 h-px bg-card-border"></div>
-          <div className="flex items-center gap-1.5">
-            <div className={`p-1 rounded-full ${subtotal >= MARKETING_TIERS.PLATA.min ? 'bg-accent text-slate-950' : 'bg-slate-950 text-text-muted'}`}>
-              <Percent className="w-3 h-3" />
-            </div>
-            <span className={subtotal >= MARKETING_TIERS.PLATA.min ? 'text-foreground' : ''}>{t('5% DTO')}</span>
-          </div>
-          <div className="w-2 h-px bg-card-border"></div>
-          <div className="flex items-center gap-1.5">
-            <div className={`p-1 rounded-full ${subtotal >= MARKETING_TIERS.ORO.min ? 'bg-accent text-slate-950' : 'bg-slate-950 text-text-muted'}`}>
-              <Trophy className="w-3 h-3" />
-            </div>
-            <span className={subtotal >= MARKETING_TIERS.ORO.min ? 'text-foreground' : ''}>{t('10% DTO')}</span>
-          </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-text-muted text-[10px] font-bold uppercase tracking-tight">
+          {tiers.map((tier, i) => (
+            <React.Fragment key={tier.label}>
+              {i > 0 && <div className="w-2 h-px bg-card-border"></div>}
+              <div className="flex items-center gap-1.5">
+                <div className={`p-1 rounded-full ${subtotal >= tier.threshold ? 'bg-accent text-slate-950' : 'bg-slate-950 text-text-muted'}`}>
+                  <tier.icon className="w-3 h-3" />
+                </div>
+                <span className={subtotal >= tier.threshold ? 'text-foreground' : ''}>{t(tier.short)}</span>
+              </div>
+            </React.Fragment>
+          ))}
         </div>
       </div>
     </div>
